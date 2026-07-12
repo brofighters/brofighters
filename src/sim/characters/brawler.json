@@ -1,7 +1,7 @@
 {
   "id": "brawler",
   "name": "Template Guy",
-  "portrait": "/assets/icons/template-guy-cutout.png",
+  "portrait": null,
   "spriteSheet": "/sprites/template-clean-row-sheet.png",
   "body": {
     "w": 22,
@@ -153,8 +153,8 @@
     {
       "id": "block0",
       "spriteRect": [
-        384,
-        1628,
+        0,
+        2072,
         96,
         148
       ],
@@ -347,7 +347,7 @@
         96,
         148
       ],
-      "durationTicks": 5,
+      "durationTicks": 18,
       "hitboxes": [
         {
           "x": 34,
@@ -615,7 +615,7 @@
           "w": 34,
           "d": 22,
           "hh": 28,
-          "damage": 50,
+          "damage": 20,
           "hitstun": 24,
           "knockbackX": 12,
           "knockbackH": 8,
@@ -747,7 +747,7 @@
         "jump2",
         "jump3"
       ],
-      "loop": true,
+      "loop": false,
       "control": "free"
     },
     "block": {
@@ -773,7 +773,7 @@
         "kd3",
         "kd4"
       ],
-      "loop": true,
+      "loop": false,
       "control": "locked"
     },
     "punch1": {
@@ -813,10 +813,7 @@
       "frames": [
         "sp_0",
         "sp_1",
-        "sp_2",
-        "sp_3",
-        "sp_4",
-        "sp_5"
+        "sp_2"
       ],
       "control": "locked",
       "attack": true,
@@ -826,8 +823,7 @@
       "frames": [
         "dj_0",
         "dj_1",
-        "dj_2",
-        "dj_3"
+        "dj_2"
       ],
       "loop": true,
       "control": "locked"

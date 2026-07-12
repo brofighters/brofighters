@@ -319,7 +319,12 @@ describe("basic combat", () => {
 
     const before = s.fighters[1].health;
     for (let t = 0; t < 8; t++) step(s, { 0: emptyIn(), 1: emptyIn() });
-    expect(before - s.fighters[1].health).toBe(50);
+    // The aerial dash attack must out-damage every ground punch (6/7/12);
+    // read the tuned value from the data instead of hardcoding it.
+    const djaDamage = CHARACTERS.brawler.frames.find((f) => f.id === "dja_1")!
+      .hitboxes![0].damage;
+    expect(djaDamage).toBeGreaterThan(12);
+    expect(before - s.fighters[1].health).toBe(djaDamage);
   });
 });
 

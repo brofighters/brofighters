@@ -153,8 +153,8 @@
     {
       "id": "block0",
       "spriteRect": [
-        384,
-        1628,
+        0,
+        2072,
         96,
         148
       ],
@@ -327,13 +327,13 @@
         {
           "x": 36,
           "z": 0,
-          "h": 86,
-          "w": 26,
-          "d": 22,
-          "hh": 40,
-          "damage": 16,
+          "h": 100,
+          "w": 24,
+          "d": 20,
+          "hh": 46,
+          "damage": 17,
           "hitstun": 24,
-          "knockbackX": 6,
+          "knockbackX": 3,
           "knockbackH": 12,
           "knockdown": true
         }
@@ -347,22 +347,7 @@
         96,
         148
       ],
-      "durationTicks": 5,
-      "hitboxes": [
-        {
-          "x": 34,
-          "z": 0,
-          "h": 96,
-          "w": 24,
-          "d": 22,
-          "hh": 30,
-          "damage": 4,
-          "hitstun": 20,
-          "knockbackX": 4,
-          "knockbackH": 8,
-          "knockdown": true
-        }
-      ]
+      "durationTicks": 18
     },
     {
       "id": "sp_3",
@@ -615,7 +600,7 @@
           "w": 34,
           "d": 22,
           "hh": 28,
-          "damage": 50,
+          "damage": 20,
           "hitstun": 24,
           "knockbackX": 12,
           "knockbackH": 8,
@@ -702,6 +687,124 @@
         96,
         148
       ]
+    },
+    {
+      "id": "b1_0",
+      "spriteRect": [
+        0,
+        1628,
+        96,
+        148
+      ],
+      "durationTicks": 4
+    },
+    {
+      "id": "b1_1",
+      "spriteRect": [
+        96,
+        1628,
+        96,
+        148
+      ],
+      "durationTicks": 4,
+      "hitboxes": [
+        {
+          "x": 40,
+          "z": 0,
+          "h": 76,
+          "w": 24,
+          "d": 20,
+          "hh": 26,
+          "damage": 11,
+          "hitstun": 18,
+          "knockbackX": 14,
+          "knockbackH": 2
+        }
+      ]
+    },
+    {
+      "id": "b1_2",
+      "spriteRect": [
+        192,
+        1628,
+        96,
+        148
+      ],
+      "durationTicks": 5
+    },
+    {
+      "id": "b1_3",
+      "spriteRect": [
+        288,
+        1628,
+        96,
+        148
+      ],
+      "durationTicks": 5
+    },
+    {
+      "id": "b1_4",
+      "spriteRect": [
+        384,
+        1628,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
+      "id": "b1_5",
+      "spriteRect": [
+        480,
+        1628,
+        96,
+        148
+      ],
+      "durationTicks": 10
+    },
+    {
+      "id": "c1_0",
+      "spriteRect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "durationTicks": 5
+    },
+    {
+      "id": "c1_1",
+      "spriteRect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "durationTicks": 6,
+      "hitboxes": [
+        {
+          "x": 40,
+          "z": 0,
+          "h": 76,
+          "w": 24,
+          "d": 20,
+          "hh": 26,
+          "damage": 13,
+          "hitstun": 20,
+          "knockbackX": 5,
+          "knockbackH": 6
+        }
+      ]
+    },
+    {
+      "id": "c1_2",
+      "spriteRect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "durationTicks": 10
     }
   ],
   "states": {
@@ -747,7 +850,7 @@
         "jump2",
         "jump3"
       ],
-      "loop": true,
+      "loop": false,
       "control": "free"
     },
     "block": {
@@ -773,7 +876,7 @@
         "kd3",
         "kd4"
       ],
-      "loop": true,
+      "loop": false,
       "control": "locked"
     },
     "punch1": {
@@ -813,10 +916,7 @@
       "frames": [
         "sp_0",
         "sp_1",
-        "sp_2",
-        "sp_3",
-        "sp_4",
-        "sp_5"
+        "sp_2"
       ],
       "control": "locked",
       "attack": true,
@@ -826,8 +926,7 @@
       "frames": [
         "dj_0",
         "dj_1",
-        "dj_2",
-        "dj_3"
+        "dj_2"
       ],
       "loop": true,
       "control": "locked"
@@ -840,6 +939,39 @@
         "dja_3",
         "dja_4",
         "dja_5"
+      ],
+      "control": "locked",
+      "attack": true,
+      "next": "idle"
+    },
+    "special1": {
+      "frames": [
+        "sp_0",
+        "sp_1",
+        "sp_2"
+      ],
+      "control": "locked",
+      "attack": true,
+      "next": "idle"
+    },
+    "special2": {
+      "frames": [
+        "b1_0",
+        "b1_1",
+        "b1_2",
+        "b1_3",
+        "b1_4",
+        "b1_5"
+      ],
+      "control": "locked",
+      "attack": true,
+      "next": "idle"
+    },
+    "special3": {
+      "frames": [
+        "c1_0",
+        "c1_1",
+        "c1_2"
       ],
       "control": "locked",
       "attack": true,
@@ -858,11 +990,31 @@
       "name": "Divine Diagnosis",
       "inputSequence": [
         "block",
-        "back",
+        "up",
+        "punch"
+      ],
+      "windowTicks": 30,
+      "state": "special1"
+    },
+    {
+      "name": "Excommunicate",
+      "inputSequence": [
+        "block",
+        "forward",
+        "punch"
+      ],
+      "windowTicks": 30,
+      "state": "special2"
+    },
+    {
+      "name": "Miracle Cure",
+      "inputSequence": [
+        "block",
+        "down",
         "jump"
       ],
       "windowTicks": 30,
-      "state": "special"
+      "state": "special3"
     }
   ]
 }
