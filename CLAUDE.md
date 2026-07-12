@@ -6,7 +6,7 @@ This file is the project context for Claude Code. Read it at the start of every 
 
 A 2.5D multiplayer brawler in the spirit of **Little Fighters 2** (NOT Street Fighter — this is a loose, chaotic, free-movement brawler, not a frame-perfect 1v1 fighter). Up to 10 fighters in a free-for-all. Each fighter is one of our real friends (we supply the sprites). Browser-based so we can share a URL.
 
-Combat model: discrete key-combo specials (e.g. block+back+jump), NOT motion inputs (no quarter-circles). Moves: walk, jump, punch, block, simple combos (punch-punch-punch), and 3-4 special moves per character triggered by short input sequences. (LF2 fidelity: 3 action buttons — Attack/Jump/Defend — so there is intentionally NO dedicated kick button. Kicks were removed; if reintroduced later they should come from Attack contextually, e.g. a jump+attack flying kick.)
+Combat model: discrete key-combo specials (e.g. block+back+jump), NOT motion inputs (no quarter-circles). **Special-move input format (decided 2026-07-09): every special is `block + [direction] + [attack or jump]` — see SPECIALS.md for the format spec and the per-character move plan.** Moves: walk, jump, punch, block, simple combos (punch-punch-punch), and 3-4 special moves per character triggered by short input sequences. (LF2 fidelity: 3 action buttons — Attack/Jump/Defend — so there is intentionally NO dedicated kick button. Kicks were removed; if reintroduced later they should come from Attack contextually, e.g. a jump+attack flying kick.)
 
 ## Scope right now: PvP only, local couch multiplayer
 
@@ -14,10 +14,14 @@ We are building **versus mode only, running locally on one machine for in-person
 
 **Do NOT build yet** (these come later, do not write code or stubs for them now beyond the architecture hooks described below):
 - Online networking / internet multiplayer (OPTIONAL FUTURE — not planned, but the architecture below keeps the door open)
-- Beat-em-up / stage / campaign mode
-- Enemy AI / CPU opponents
 - Weapons or item pickups
 - Sound polish, menus beyond a basic character select
+
+**Stage mode (Level 1-1) — design approved 2026-07-10, build only when Galvin says go.**
+The full spec lives in LEVEL-1-1.md: co-op beat-em-up stage vs RI-uniform student
+baddies and a teacher mini-boss. Enemy AI must be deterministic and input-driven
+(AI emits InputStates; see the spec's architecture rules). Until Galvin green-lights
+implementation, stage mode and enemy AI remain design-only.
 
 ## NON-NEGOTIABLE architecture constraints
 
