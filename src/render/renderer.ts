@@ -284,12 +284,15 @@ export class Renderer {
     const gap = 16;
     const totalW = n * barW + (n - 1) * gap;
     let x = (W - totalW) / 2;
-    const y = 18;
+    const y = 34;
 
     for (const f of state.fighters) {
+      const char = state.characters[f.characterId];
       const color = this.colorFor(view, f.id);
       const label = view.players.find((p) => p.id === f.id)?.label ?? `P${f.id}`;
-      const pct = Math.max(0, f.health) / MAX_HEALTH;
+      const maxHealth = char.maxHealth ?? MAX_HEALTH;
+      const health = Math.max(0, Math.ceil(f.health));
+      const pct = Math.max(0, f.health) / maxHealth;
 
       ctx.fillStyle = "#00000066";
       ctx.fillRect(x - 2, y - 2, barW + 4, 22);
@@ -303,7 +306,13 @@ export class Renderer {
       ctx.fillStyle = "#e6e6f0";
       ctx.font = "12px ui-monospace, monospace";
       ctx.textBaseline = "top";
-      ctx.fillText(`${label}  ${Math.max(0, Math.ceil(f.health))}`, x + 4, y + 24);
+      ctx.fillText(`${label} · ${char.name}`, x, y - 18);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`${health}`, x + barW - 4, y + 3);
+      ctx.textAlign = "left";
 
       x += barW + gap;
     }
