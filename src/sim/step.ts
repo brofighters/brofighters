@@ -47,8 +47,12 @@ export function step(state: GameState, inputs: InputMap): GameState {
 
   if (state.phase === "roundOver") {
     if (state.resetTicks > 0) state.resetTicks--;
-    // Let bodies settle but accept no further combat input.
-    for (const f of state.fighters) settlePhysics(state, f);
+    // Let bodies settle and animations play out (the loser finishes falling,
+    // the winner keeps idling), but accept no further combat input.
+    for (const f of state.fighters) {
+      advanceAnimation(f, state.characters[f.characterId]);
+      settlePhysics(state, f);
+    }
     return state;
   }
 
@@ -73,9 +77,11 @@ export function step(state: GameState, inputs: InputMap): GameState {
 
 function updateFighter(state: GameState, f: Fighter, input: InputState): void {
   // Hitstop freezes a fighter completely (animation + physics) for a few ticks.
+  // prevInput is deliberately NOT updated here: a button pressed during the
+  // freeze still registers as a rising edge on the first unfrozen tick, so
+  // combo presses aren't eaten.
   if (f.hitstop > 0) {
     f.hitstop--;
-    f.prevInput = input;
     return;
   }
 
@@ -382,10 +388,9 @@ function advanceAnimation(f: Fighter, char: CharacterDef): void {
   } else if (def.next && char.states[def.next]) {
     enterState(f, char, def.next);
   } else {
-    // Default: attacks and one-shots fall back to idle.
-    f.comboKey = null;
-    f.comboIndex = 0;
-    enterState(f, char, "idle");
+    // One-shot with no follow-up: hold the final frame (knockdown lying on the
+    // ground, jump falling) until other logic changes state.
+    f.frameTicks = currentFrame(f, char).durationTicks;
   }
 }
 
@@ -624,7 +629,9 @@ function applyHit(state: GameState, atk: Fighter, vic: Fighter, hb: HitBox): voi
   }
 
   if (blocked) {
-    vic.vx += atk.facing * (hb.knockbackX * 0.25);
+    // Nudge position directly: vx would be overwritten by the block state's
+    // movement handling before physics ever applied it.
+    vic.x += atk.facing * (hb.knockbackX * 0.25);
     enterState(vic, vicChar, "block", true);
     return;
   }
