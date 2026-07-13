@@ -1,0 +1,172 @@
+# SPRITE_FIXES.md — sheet audit results & regeneration prompts
+
+_Audit run 2026-07-13: every cell of all 11 sheets was pixel-scanned (bounding
+boxes, feet baselines, alpha quality) and the flagged frames visually inspected._
+
+## The three problems, in plain language
+
+1. **The character changes size mid-move.** For "action" frames (jump peaks,
+   punch actives, specials), the image generator drew a zoomed-out action
+   *scene* — small character plus big effects — instead of the same-size
+   character in a new pose. The game draws every frame at the same scale, so
+   the fighter visibly shrinks to 40-70% for a few frames and pops back.
+2. **"Transparent parts."** Two causes: (a) some frames contain **no character
+   at all** — just an effect splat or debris — so the fighter blinks out
+   of existence for those frames; (b) effect streaks are chopped off at the
+   frame edge, leaving hard cut lines. (Good news: the alpha channels
+   themselves are clean — 0% semi-transparent fringing measured on all sheets.
+   The problem is missing/wrong content, not bad transparency.)
+3. **Not enough frames.** Block is a single pose on every sheet, there is no
+   get-up or victory animation, and the 10 "move 3" specials have no art at
+   all (currently colored boxes).
+
+One more, invisible until you look for it: **Dentist Ivan floats.** His feet
+baseline sits 4-10px higher than every other character (art bottom at y=129-135
+in the cell vs the standard 139). This one I can fix programmatically by
+shifting his art down — no regeneration needed.
+
+## Exact broken frames per character (P0 — regenerate these first)
+
+Verified visually, not just by the scanner. Row/col are 0-indexed cells on the
+sheet (each cell 96x148).
+
+| Character | Frame(s) | What's wrong |
+| --- | --- | --- |
+| Dotard Yao | Jump r5c2, r5c3 | c2: character shrunk ~50% behind a data-stream effect; c3: tiny ~34px blob, no real character. c3 is the held falling pose, so he shrinks then almost vanishes mid-air. |
+| Lewd | Punch2 r9c1 | The active hit frame of his combo — character drawn at ~60% size, so he shrinks mid-punch. |
+| Lewd | Jump r5c3 | Effect debris only, no character (held falling pose). |
+| Pope Benedict Max | Special r12c0 | The special's windup frame shows him **lying flat on the floor** — wrong pose entirely. |
+| Pope Benedict Max | DashAtk r11c0-c4 | Cells contain mini-scenes with two small overlapping figures instead of one full-size pose. |
+| Baller Bin | Jump r5c3 | Oil-splat blob, no character (held falling pose). |
+| Baller Bin | DashAtk r11c1 | Mostly empty; small debris + partial figure. |
+| Lawyer VD | Special r12c1, DashAtk r11c1 | **Character completely absent** — just a floating purple scales-of-justice effect. He vanishes during Verdict Dealer/Subpoena actives. |
+| Lawyer VD | Jump r5c2, r5c3 | c2: buried in purple effect; c3: face-down defeated pose used as the falling frame. |
+| Lossy | Jump r5c2 | Him posing beside a gold stock chart — a scene, not a jump pose. |
+| Gastro Sian | DashAtk r11c1 | Character shrunk to ~70%. |
+| Dentist Ivan | (whole sheet) | Floats 4-10px above the ground line — **I fix this in code, skip regeneration.** |
+
+Clean sheets needing no P0 work: **Radio Yap, All-In Bay, Template Guy.**
+
+Secondary (P1, cosmetic): effect streaks clipped at cell edges on Lewd, Pope,
+Yao, Ivan (punch/dash/special rows). Looks scruffy but doesn't break gameplay
+readability. Regenerate opportunistically with the same prompts below.
+
+## Why the prompts below are written the way they are
+
+The failures all trace to the generator treating a frame as an *illustration*
+instead of a *sprite*. Every prompt therefore hammers five rules:
+
+1. One full-body character per image, ALWAYS the same size (attach the idle
+   frame as the size/style reference every single time).
+2. The pose changes; the camera never does. No zooming out for drama.
+3. Effects are garnish attached to the character, never a replacement for the
+   character, and must fit fully inside the canvas with margin.
+4. Transparent background, nothing else in the scene: no ground, no shadow,
+   no props that aren't held, no text, no borders.
+5. Character faces RIGHT.
+
+## Master prompt template (copy-paste into ChatGPT)
+
+Attach the character's **idle frame** (I can export crisp idle PNGs for each
+character on request — ask me for "reference exports") plus this text, filling
+the [BRACKETS]:
+
+```
+Create ONE sprite frame for a 2D fighting game, as a PNG with a fully
+transparent background.
+
+Reference image attached: this exact character, art style, and SIZE. Your
+output must show the SAME character at the SAME scale — same head-to-body
+ratio, same total height. Do not zoom out, do not shrink the character to fit
+effects in.
+
+Pose for this frame: [POSE DESCRIPTION]
+
+Rules:
+- Exactly one full-body character, facing RIGHT, centered horizontally.
+- Feet at the bottom quarter of the image (standing baseline), unless the pose
+  is airborne or on the ground.
+- Any effect (energy, motion streak, object) must be small, attached to the
+  character, and fully inside the image with clear margin from every edge.
+- Transparent background. No floor, no shadow, no scenery, no text, no frame,
+  no border, no grid.
+- Match the reference's chibi proportions, clean outlines, and cel shading
+  exactly.
+```
+
+After generating, drop the PNGs into `art/incoming/<character-id>/` with any
+filename that says what it is (e.g. `jump3.png`). **I do the rest
+programmatically** — downscale to 96x128, align feet to the baseline, verify
+the size against the character's idle, and pack into the sheet. Do not try to
+resize or pack them yourself.
+
+## Per-character pose prompts (P0 fixes)
+
+Use the master template; these are the [POSE DESCRIPTION] lines.
+
+**Dotard Yao — Jump frames 3 & 4** (attach yao idle)
+- jump2: "At the top of a jump: knees tucked up, arms slightly out for balance, hair lifted. A few tiny cyan pixel-sparks around his hands only."
+- jump3: "Falling: legs extended down and slightly apart, arms raised loosely above shoulders, jacket flaring up."
+
+**Lewd — Punch2 active & Jump fall** (attach lewd idle)
+- p2_1: "Mid straight cross-punch with the rear hand, full extension toward the right, front foot planted, slight lean forward. A small cyan spark at the fist only."
+- jump3: "Falling: body upright, knees bent, one arm up one arm out, hoodie strings flying up."
+
+**Pope Benedict Max — Special row (3 frames) & Dash attack row (up to 6 frames)** (attach pope idle)
+- sp_0: "Windup: standing, both arms raised to the sky holding a glowing bible, head tilted up, robe billowing."
+- sp_1: "Casting: one palm thrust forward at chest height, a compact column of golden light around the forearm only."
+- sp_2: "Follow-through: arm lowered halfway, faint golden sparkles fading around the hand."
+- dashAtk 0-5: "A 6-pose sequence of a charging shoulder-rush: (1) lean-in start, (2) full sprint lean, (3) shoulder impact pose with small golden burst at the shoulder, (4) arms swinging through, (5) braking with robe swirling, (6) upright recovery." (Generate as 6 separate images with the template, one pose each.)
+
+**Baller Bin — Jump fall & Dash attack active** (attach bin idle)
+- jump3: "Falling: knees tucked, one hand holding his cap, jacket flapping upward."
+- dashAtk1: "Running low alongside a rolling oil barrel, both hands pushing it, body fully visible at normal size, barrel no taller than his chest."
+
+**Lawyer VD — Special active, Dash attack active, Jump peak & fall** (attach lawyer idle)
+- sp_1: "Slamming a gavel forward two-handed at chest height; a SMALL purple glow around the gavel head only — the lawyer stays the main subject."
+- dashAtk1: "Lunging forward thrusting a folded document like a sword; small purple trail behind the document only."
+- jump2: "At the top of a jump: knees bent, one arm holding his briefcase tight, tie flying."
+- jump3: "Falling: upright, legs slightly apart, free arm raised, suit jacket flaring."
+
+**Lossy — Jump peak** (attach lossy idle)
+- jump2: "At the top of a jump: knees tucked, one fist raised triumphantly, cap brim lifting."
+
+**Gastro Sian — Dash attack active** (attach gastro idle)
+- dashAtk1: "Lunging forward at full body size whipping a coiled black endoscope cable forward; the cable stays thin and inside the frame."
+
+## P1 — the 10 missing "move 3" special animations (see SPECIALS.md)
+
+Each needs 3 frames (windup / active / recover) with the master template.
+One-line themes — expand each into 3 pose lines when generating:
+
+| Character | Move | Theme |
+| --- | --- | --- |
+| Baller Bin | Market Crash | slams barrel down, small oil shockwave at his feet |
+| Dotard Yao | Rage Quit | smashes a keyboard down, small lightning burst both sides |
+| Radio Yap | Full Body Scan | raises an X-ray panel, brief radiation pulse ring around him |
+| Gastro Sian | Probe Launch | leaping lunge leading with the scope |
+| Lawyer VD | Objection! | points skyward dramatically, small "!" energy flash above |
+| Lossy | Moon Shot | rocket-boosted rising uppercut, small flame at the fist |
+| Lewd | Hotfix | rapid keyboard-jab straight ahead, tiny code glyphs at impact |
+| Pope Benedict Max | Miracle Cure | quick prayer clasp, then radiant palm strike |
+| Dentist Ivan | Anaesthesia | sprays a small numbing mist cloud ahead of him |
+| All-In Bay | River Bluff | ducks low, hops back, then springs forward low to the ground |
+
+## P2 — more frames for existing actions (nice-to-have, not broken)
+
+Per character, in priority order:
+1. **Block**: 2 more frames — block-enter (arms coming up) and block-hit
+   (guard flinch). Currently a single static pose.
+2. **Get up**: 2 frames (push off ground, rise to crouch). Currently fighters
+   teleport from lying to standing.
+3. **Victory**: 2 frames (pose + loop) for the round-over screen.
+4. **Heavy hit**: 2 frames (big recoil) to distinguish heavy hits from jabs.
+
+Walk (6), run (8), idle (3), knockdown (5) have enough frames — don't redo them.
+
+## What I can fix in code right now (no art needed) — ask me
+
+- Shift Dentist Ivan's art down to the standard baseline (kills the floating).
+- Stopgap-retarget the blob/wrong frames (e.g. point yao/lewd/bin `jump3` at a
+  good neighboring frame) so nobody vanishes mid-jump while you generate
+  replacements.

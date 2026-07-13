@@ -1,6 +1,40 @@
 # HANDOFF.md — session state
 
-_Last updated: 2026-07-10_
+_Last updated: 2026-07-13_
+
+## Update 2026-07-13: sprite audit + fix prompts
+
+Full pixel-scan of all 11 sheets (bounding boxes, feet baselines, alpha).
+Results + ready-to-paste ChatGPT regeneration prompts live in
+**SPRITE_FIXES.md**. Headlines:
+
+- Root cause of "weird sizes during moves": action frames were generated as
+  zoomed-out scenes — character shrinks to 40-70% (or is absent entirely,
+  e.g. Lawyer VD's special actives are a character-less purple effect;
+  yao/lewd/bin jump3 are blobs with no person).
+- Alpha channels are clean (0% fringing) — "transparency" complaints are
+  missing/wrong content, not bad alpha.
+- Dentist Ivan floats 4-10px above the shared feet baseline (y=139) —
+  fixable programmatically, offered, not yet done.
+- Clean sheets: radio-yap, all-in-bay, template.
+- Workflow agreed: Galvin generates frames with ChatGPT using the prompts,
+  drops PNGs in art/incoming/<char-id>/, and a session normalizes/packs them
+  (96x128, feet baseline, size check vs idle).
+
+Offered but NOT yet applied (awaiting Galvin): Ivan baseline shift; stopgap
+retargets of blob frames (yao/lewd/bin jump3 etc.) to good neighbors.
+
+## Update 2026-07-12: Move List screen + no-back specials
+
+- Main menu gained a third button "Move List" (hotkey M): browse every
+  fighter's 3 specials with portrait + plain-language inputs, arrows to flip
+  characters. Could not be screenshot-verified (preview tab reports hidden →
+  rAF never fires); layout hand-checked, tsc + 47 tests green. Galvin should
+  eyeball it once.
+- Galvin narrowed the special format: **`back` is banned** — specials are
+  `block + forward/up/down + attack/jump` (6 combos). Rising Fist →
+  block+up+jump; River Bluff → block+down+jump. SPECIALS.md + CLAUDE.md
+  updated; specials test derives inputs from data so it auto-covers this.
 
 ## Where the project is
 
