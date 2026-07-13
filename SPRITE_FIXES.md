@@ -154,13 +154,36 @@ One-line themes — expand each into 3 pose lines when generating:
 
 ## P2 — more frames for existing actions (nice-to-have, not broken)
 
-Per character, in priority order:
+### The LF2 hit-reaction set (important: this is LINEAR, not exponential)
+
+LF2-style games do NOT have victim art per attack — each character has one
+small fixed set of hurt reactions, and every attack in the game triggers one
+of them (the attack data picks which; physics does the rest). Adding a new
+attack never requires new victim sprites. The full set per character:
+
+| Reaction | Status | Frames needed | Pose prompt seed |
+| --- | --- | --- | --- |
+| Light hit flinch | HAVE (2) | 0 | — |
+| Heavy hit recoil | missing | 2 | "staggering backward, head snapped back / doubled over clutching stomach" |
+| Air hit (juggled) | missing | 2 | "knocked upward mid-air, body arched back, limbs flailing" |
+| Fly back + land flat | HAVE (5) | 0 | — |
+| Get up | missing | 2 | "pushing off the ground with one hand / rising to a crouch" |
+
+That's ~6 frames per character for complete LF2 reaction fidelity. The sheet
+layout already reserves rows for them (Air Hit r13, Heavy Hit r16, Get Up
+r18) — they're empty on every character sheet today. Frozen/burning-style
+status looks (if ever wanted) should be renderer color tints over normal
+poses, not per-character art.
+
+Wiring heavy-hit/air-hit into the engine once art exists is a small data+sim
+addition (a `reaction` field on hitboxes picking which hurt state to enter).
+
+### Other extra frames, in priority order
+
 1. **Block**: 2 more frames — block-enter (arms coming up) and block-hit
    (guard flinch). Currently a single static pose.
-2. **Get up**: 2 frames (push off ground, rise to crouch). Currently fighters
-   teleport from lying to standing.
+2. **Get up / Heavy hit / Air hit**: see the reaction table above.
 3. **Victory**: 2 frames (pose + loop) for the round-over screen.
-4. **Heavy hit**: 2 frames (big recoil) to distinguish heavy hits from jabs.
 
 Walk (6), run (8), idle (3), knockdown (5) have enough frames — don't redo them.
 
