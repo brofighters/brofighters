@@ -31,7 +31,7 @@ const ASSET_VERSION = "pope-height-20260623";
 const W = 960;
 const H = 540;
 
-type Screen = "mainMenu" | "keyConfig" | "characterSelect" | "arenaSelect" | "play";
+type Screen = "mainMenu" | "keyConfig" | "characterSelect" | "arenaSelect" | "play" | "moveList";
 type UiButton = { id: string; label: string; x: number; y: number; w: number; h: number };
 type ConfigField = { player: "p1" | "p2"; action: KeyAction };
 
@@ -87,6 +87,7 @@ let draftKeyConfig = cloneConfig(keyConfig);
 let awaitingKey: ConfigField | null = null;
 let selectedCharacterIndexes = [0, 0];
 let selectedArenaIndex = 0;
+let selectedMoveListIndex = 0;
 let arenaImage: HTMLImageElement | null = null;
 const characterPortraits = new Map<string, HTMLImageElement>();
 const spriteSheets = new Map<string, HTMLImageElement>();
@@ -141,6 +142,7 @@ function handleKeyDown(e: KeyboardEvent): void {
   if (screen === "mainMenu") {
     if (e.code === "Enter") goToCharacterSelect();
     if (e.code === "KeyC") goToKeyConfig();
+    if (e.code === "KeyM") goToMoveList();
   } else if (screen === "keyConfig") {
     if (e.code === "Enter") saveKeyConfig();
   } else if (screen === "characterSelect") {
@@ -155,6 +157,9 @@ function handleKeyDown(e: KeyboardEvent): void {
     if (e.code === "ArrowLeft") selectArena(-1);
     if (e.code === "ArrowRight") selectArena(1);
     if (e.code === "Enter" || e.code === "KeyF" || e.code === keyConfig.p1.punch) startMatch();
+  } else if (screen === "moveList") {
+    if (e.code === "ArrowLeft") selectMoveListCharacter(-1);
+    if (e.code === "ArrowRight") selectMoveListCharacter(1);
   }
 }
 
@@ -169,7 +174,10 @@ function handleClick(e: MouseEvent): void {
 
   if (hit.id === "start") goToCharacterSelect();
   else if (hit.id === "keys") goToKeyConfig();
+  else if (hit.id === "moves") goToMoveList();
   else if (hit.id === "back") screen = "mainMenu";
+  else if (hit.id === "moveLeft") selectMoveListCharacter(-1);
+  else if (hit.id === "moveRight") selectMoveListCharacter(1);
   else if (hit.id === "saveKeys") saveKeyConfig();
   else if (hit.id === "resetKeys") {
     draftKeyConfig = cloneConfig(DEFAULT_KEYBOARD_CONFIG);
@@ -196,6 +204,14 @@ function goToKeyConfig(): void {
 function goToCharacterSelect(): void {
   ensureDefaultRoster();
   screen = "characterSelect";
+}
+
+function goToMoveList(): void {
+  screen = "moveList";
+}
+
+function selectMoveListCharacter(delta: number): void {
+  selectedMoveListIndex = wrap(selectedMoveListIndex + delta, CHARACTER_LIST.length);
 }
 
 function saveKeyConfig(): void {
@@ -291,6 +307,7 @@ function drawCurrentScreen(): void {
   else if (screen === "keyConfig") drawKeyConfig();
   else if (screen === "characterSelect") drawCharacterSelect();
   else if (screen === "arenaSelect") drawArenaSelect();
+  else if (screen === "moveList") drawMoveList();
 }
 
 function beginMenu(title: string, subtitle = ""): void {
@@ -318,7 +335,8 @@ function drawMainMenu(): void {
   beginMenu("BRO FIGHTERS", "Local couch brawler prototype");
   drawButton("start", "Start Game", W / 2 - 140, 205, 280, 54, true);
   drawButton("keys", "Configure Keys", W / 2 - 140, 275, 280, 54);
-  drawSmallHint("Enter: start  |  C: configure keys", 455);
+  drawButton("moves", "Move List", W / 2 - 140, 345, 280, 54);
+  drawSmallHint("Enter: start  |  C: configure keys  |  M: move list", 455);
 }
 
 function drawKeyConfig(): void {
@@ -418,6 +436,72 @@ function drawArenaSelect(): void {
   ctx.font = "bold 22px ui-monospace, monospace";
   ctx.fillText(arena.name, W / 2, 445);
   drawButton("fight", "Fight", W / 2 - 80, 472, 160, 42, true);
+}
+
+const INPUT_TOKEN_LABELS: Record<string, string> = {
+  block: "Block",
+  forward: "Forward",
+  back: "Back",
+  up: "Up",
+  down: "Down",
+  jump: "Jump",
+  punch: "Attack",
+  kick: "Attack",
+};
+
+function drawMoveList(): void {
+  const char = CHARACTER_LIST[selectedMoveListIndex];
+  const portrait = characterPortraits.get(char.id);
+
+  beginMenu("MOVE LIST", `${char.name}  (${selectedMoveListIndex + 1} / ${CHARACTER_LIST.length})`);
+
+  ctx.fillStyle = "rgba(12,18,28,0.58)";
+  ctx.strokeStyle = "#61708d";
+  ctx.lineWidth = 2;
+  roundRect(ctx, 60, 150, 220, 230, 8);
+  ctx.fill();
+  ctx.stroke();
+  if (portrait?.complete) {
+    ctx.drawImage(portrait, 85, 165, 170, 170);
+  }
+  drawButton("moveLeft", "<", 60, 390, 100, 40);
+  drawButton("moveRight", ">", 180, 390, 100, 40);
+
+  const listX = 320;
+  let y = 155;
+  if (char.specials.length === 0) {
+    ctx.fillStyle = "#9fa9b8";
+    ctx.font = "16px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("No special moves yet.", listX, y + 20);
+  } else {
+    for (const sp of char.specials) {
+      ctx.fillStyle = "rgba(12,18,28,0.5)";
+      ctx.strokeStyle = "#3c4a63";
+      ctx.lineWidth = 1;
+      roundRect(ctx, listX, y, 580, 78, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f4f7ff";
+      ctx.font = "bold 18px ui-monospace, monospace";
+      ctx.fillText(sp.name, listX + 16, y + 26);
+
+      const inputLabel = sp.inputSequence
+        .map((token) => INPUT_TOKEN_LABELS[token] ?? token)
+        .join("  +  ");
+      ctx.fillStyle = "#9fd8ff";
+      ctx.font = "15px ui-monospace, monospace";
+      ctx.fillText(inputLabel, listX + 16, y + 54);
+
+      y += 92;
+    }
+  }
+  ctx.textAlign = "center";
+
+  drawButton("back", "Back", W / 2 - 80, 480, 160, 42, true);
+  drawSmallHint("Left/Right: change bro", 460);
 }
 
 function drawButton(
