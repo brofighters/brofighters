@@ -5,23 +5,28 @@ JSON files and covered by `test/specials.test.ts` (each move is fired via its re
 input sequence and, if it deals damage, verified to land). Three moves shipped as
 simplified versions — see "Simplified on implementation" at the bottom.
 
-## Input format (decided by Galvin, 2026-07-09)
+## Input format (decided by Galvin, 2026-07-09; narrowed 2026-07-10)
 
 Every special move is a **3-button combination**:
 
 ```
-block + [direction] + [attack OR jump]
+block + [forward / up / down] + [attack OR jump]
 ```
 
-- Directions: `forward`, `back`, `up`, `down` (forward/back are relative to the way
-  the fighter is facing — the engine handles this automatically).
-- That gives 8 possible combos per character (4 directions x 2 buttons), so up to
-  8 specials without ever clashing.
+- **`back` is not used for specials** (Galvin's call, 2026-07-10) — only
+  `forward`, `up`, `down`. `forward` is relative to the way the fighter is
+  facing; the engine handles that automatically.
+- That's 6 possible combos per character (3 directions x 2 buttons), so up to
+  6 specials without ever clashing. The two moves that originally used `back`
+  were reassigned: Template Guy's **Rising Fist** is now `block+up+jump`, and
+  All-In Bay's **River Bluff** is now `block+down+jump`.
 - Buttons are pressed in sequence (block, then direction, then button) within a
-  0.5-second window (`windowTicks: 30`) — same as today's Rising Fist.
+  0.5-second window (`windowTicks: 30`).
 - The engine already supports this format: each special in a character's JSON lists
   its `inputSequence`, e.g. `["block", "forward", "punch"]`. No engine changes needed
-  to add more specials — only character data + animation frames.
+  to add more specials — only character data + animation frames. (`back` remains a
+  valid token in the engine's command-buffer vocabulary for other uses; it's just
+  excluded from special-move design by convention.)
 
 ## Art status
 
@@ -104,10 +109,10 @@ marked *(needs art)*.
 | --- | --- | --- |
 | All-In | block + forward + attack | High-risk shove: the biggest single-hit damage of any special, but very long recovery on whiff (row 12 art). |
 | Card Fan | block + up + attack | Fan of cards thrown upward — multi-hit anti-air (row 11 art). |
-| River Bluff | block + back + jump | Feint hop backward, then instantly lunges forward — bait-and-punish tool. *(needs art)* |
+| River Bluff | block + down + jump | Duck-feint, hops back, then instantly lunges forward — bait-and-punish tool. *(needs art)* |
 
 ### Template Guy (dev reference character)
-Keeps the current **Rising Fist** (block + back + jump) plus whatever is being
+Keeps the current **Rising Fist** (block + up + jump) plus whatever is being
 prototyped — he's the test bench, not a real fighter.
 
 ## Damage/knockback reference (as implemented 2026-07-10)

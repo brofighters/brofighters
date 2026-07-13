@@ -854,7 +854,7 @@
       "name": "Rising Fist",
       "inputSequence": [
         "block",
-        "back",
+        "up",
         "jump"
       ],
       "windowTicks": 30,

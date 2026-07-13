@@ -1003,7 +1003,7 @@
       "name": "River Bluff",
       "inputSequence": [
         "block",
-        "back",
+        "down",
         "jump"
       ],
       "windowTicks": 30,
