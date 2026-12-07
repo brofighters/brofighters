@@ -1,26 +1,44 @@
 /**
- * Background music player (Web Audio, gapless loops). Lives outside the
- * simulation: it never reads or writes game state. See AUDIO.md.
+ * Background music player. Lives outside the simulation: it never reads or
+ * writes game state. See AUDIO.md.
+ *
+ * - The menu theme is decoded once and looped gaplessly (Web Audio buffer).
+ * - Playlists (fight music) are streamed through an <audio> element, one song
+ *   after another, so ten minutes of music is never held in memory at once.
  *
  * Browsers block sound until the player presses a key or clicks, so the
  * player stays "locked" until unlock() is called from such an event.
  */
 
-import { MUSIC_FADE_SECONDS, MUSIC_MUTED_STORAGE, MUSIC_VOLUME, TRACKS, type TrackId } from "./tracks";
+import {
+  MUSIC_FADE_SECONDS,
+  MUSIC_MUTED_STORAGE,
+  MUSIC_VOLUME,
+  PLAYLISTS,
+  TRACKS,
+  type MusicTarget,
+  type TrackId,
+} from "./tracks";
 
 export interface MusicStatus {
   state: "locked" | "loading" | "playing" | "stopped" | "error";
   muted: boolean;
-  wanted: TrackId | null;
+  wanted: MusicTarget | null;
   playing: TrackId | null;
+  /** Position in the fight playlist of the song for the current / last fight. */
+  fightIndex: number;
   error: string | null;
   log: string[];
 }
 
 interface Playing {
+  target: MusicTarget;
   id: TrackId;
-  source: AudioBufferSourceNode;
   gain: GainNode;
+  /** Stop and release everything at AudioContext time `at`. */
+  stop(at: number): void;
+  /** Streamed songs only: the element, for the debug skip. */
+  el?: HTMLAudioElement;
 }
 
 export class MusicPlayer {
@@ -29,7 +47,7 @@ export class MusicPlayer {
   private readonly bytes = new Map<TrackId, Promise<ArrayBuffer>>();
   private readonly buffers = new Map<TrackId, AudioBuffer>();
   private current: Playing | null = null;
-  private starting: TrackId | null = null;
+  private starting: MusicTarget | null = null;
   readonly status: MusicStatus;
 
   constructor(private readonly resolveUrl: (path: string) => string) {
@@ -38,14 +56,17 @@ export class MusicPlayer {
       muted: readMuted(),
       wanted: null,
       playing: null,
+      fightIndex: -1,
       error: null,
       log: [],
     };
-    (window as unknown as { __broMusic: MusicStatus }).__broMusic = this.status;
+    const w = window as unknown as { __broMusic: MusicStatus; __broMusicPlayer: MusicPlayer };
+    w.__broMusic = this.status;
+    w.__broMusicPlayer = this; // debug: __broMusicPlayer.debugSkipNearEnd()
     this.log(`ready, muted=${this.status.muted}`);
   }
 
-  /** Start downloading a track early so it is ready the moment sound unlocks. */
+  /** Start downloading a looping track early so it is ready the moment sound unlocks. */
   preload(id: TrackId): void {
     if (this.bytes.has(id)) return;
     const url = this.resolveUrl(TRACKS[id].path);
@@ -75,12 +96,16 @@ export class MusicPlayer {
     this.sync();
   }
 
-  /** Which track should be playing (null = silence). Cheap to call every frame. */
-  want(id: TrackId | null): void {
-    if (this.status.wanted === id) return;
-    this.status.wanted = id;
-    this.log(`want ${id ?? "silence"}`);
-    if (id) this.preload(id);
+  /** What should be playing (null = silence). Cheap to call every frame. */
+  want(target: MusicTarget | null): void {
+    if (this.status.wanted === target) return;
+    if (target && target !== "menu") {
+      // A new fight starts on the next song in the playlist.
+      this.status.fightIndex = (this.status.fightIndex + 1) % PLAYLISTS[target].length;
+    }
+    this.status.wanted = target;
+    this.log(`want ${target ?? "silence"}`);
+    if (target === "menu") this.preload("menu");
     this.sync();
   }
 
@@ -100,23 +125,38 @@ export class MusicPlayer {
     this.log(this.status.muted ? "muted" : "unmuted");
   }
 
+  /** Debug only: jump a streamed song to `seconds` before its end. */
+  debugSkipNearEnd(seconds = 2): void {
+    const el = this.current?.el;
+    if (el && Number.isFinite(el.duration)) {
+      el.currentTime = Math.max(0, el.duration - seconds);
+      this.log(`debug skip ${this.current!.id} to ${el.currentTime.toFixed(1)} s`);
+    }
+  }
+
   private sync(): void {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== "running") return;
     const wanted = this.status.wanted;
-    if (this.current && this.current.id !== wanted) this.fadeOut();
+    if (this.current && this.current.target !== wanted) this.fadeOut();
     if (!wanted) {
       if (this.status.state !== "error") this.status.state = "stopped";
       return;
     }
-    if (this.current?.id === wanted || this.starting === wanted) return;
-    this.starting = wanted;
-    this.status.state = "loading";
-    void this.decode(wanted).then((buffer) => {
-      if (this.starting === wanted) this.starting = null;
-      if (!buffer || this.status.wanted !== wanted || this.current?.id === wanted) return;
-      this.start(wanted, buffer);
-    });
+    if (this.current?.target === wanted || this.starting === wanted) return;
+
+    if (wanted === "menu") {
+      this.starting = wanted;
+      this.status.state = "loading";
+      void this.decode("menu").then((buffer) => {
+        if (this.starting === wanted) this.starting = null;
+        if (!buffer || this.status.wanted !== wanted || this.current?.target === wanted) return;
+        this.startLooping(buffer);
+      });
+    } else {
+      const list = PLAYLISTS[wanted];
+      this.startStream(wanted, list[this.status.fightIndex % list.length]);
+    }
   }
 
   private async decode(id: TrackId): Promise<AudioBuffer | null> {
@@ -136,22 +176,72 @@ export class MusicPlayer {
     }
   }
 
-  private start(id: TrackId, buffer: AudioBuffer): void {
+  private startLooping(buffer: AudioBuffer): void {
     const ctx = this.ctx!;
-    const track = TRACKS[id];
+    const loop = TRACKS.menu.loop;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = track.loopStart;
-    source.loopEnd = Math.min(track.loopEnd, buffer.duration);
+    source.loopStart = loop.start;
+    source.loopEnd = Math.min(loop.end, buffer.duration);
     const gain = ctx.createGain();
-    gain.gain.value = 1;
     source.connect(gain).connect(this.master!);
     source.start();
-    this.current = { id, source, gain };
-    this.status.playing = id;
+    this.current = { target: "menu", id: "menu", gain, stop: (at) => source.stop(at) };
+    this.status.playing = "menu";
     this.status.state = "playing";
-    this.log(`playing ${id}`);
+    this.log("playing menu");
+  }
+
+  private startStream(target: MusicTarget, id: TrackId): void {
+    const ctx = this.ctx!;
+    const el = new Audio(this.resolveUrl(TRACKS[id].path));
+    el.preload = "auto";
+    const node = ctx.createMediaElementSource(el);
+    const gain = ctx.createGain();
+    node.connect(gain).connect(this.master!);
+
+    const playing: Playing = {
+      target,
+      id,
+      gain,
+      el,
+      stop: (at) => {
+        const ms = Math.max(0, (at - ctx.currentTime) * 1000);
+        window.setTimeout(() => {
+          el.pause();
+          el.removeAttribute("src");
+          el.load();
+          node.disconnect();
+          gain.disconnect();
+        }, ms);
+      },
+    };
+    el.addEventListener("playing", () => {
+      if (this.current === playing) this.status.state = "playing";
+    });
+    el.addEventListener("ended", () => {
+      if (this.current !== playing) return;
+      this.log(`ended ${id}`);
+      playing.stop(ctx.currentTime);
+      this.current = null;
+      this.status.playing = null;
+      if (target !== "menu") {
+        this.status.fightIndex = (this.status.fightIndex + 1) % PLAYLISTS[target].length;
+      }
+      this.sync();
+    });
+    el.addEventListener("error", () => {
+      if (this.current === playing) this.fail(`stream ${id}: media error ${el.error?.code ?? "?"}`);
+    });
+
+    this.current = playing;
+    this.status.playing = id;
+    this.status.state = "loading";
+    this.log(`streaming ${id} (song ${this.status.fightIndex + 1})`);
+    el.play().catch((err) => {
+      if (this.current === playing) this.fail(`play ${id}: ${String(err)}`);
+    });
   }
 
   private fadeOut(): void {
@@ -160,7 +250,7 @@ export class MusicPlayer {
     const now = this.ctx.currentTime;
     cur.gain.gain.setValueAtTime(cur.gain.gain.value, now);
     cur.gain.gain.linearRampToValueAtTime(0, now + MUSIC_FADE_SECONDS);
-    cur.source.stop(now + MUSIC_FADE_SECONDS + 0.05);
+    cur.stop(now + MUSIC_FADE_SECONDS + 0.05);
     this.current = null;
     this.status.playing = null;
     this.log(`fade out ${cur.id}`);

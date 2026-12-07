@@ -2,6 +2,28 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: fight music playlist DONE (not yet on Cloudflare)
+
+Galvin asked for the RI anthem (YouTube instrumental he linked) + other songs,
+~10 min, looping. Rules + track table in **AUDIO.md**.
+- 5 fight songs, 9.9 min total, `public/assets/music/fight-*.ogg` (~7.6 MB):
+  RI anthem remix (E major, 132 BPM), Recess Rumble, Canteen Chaos, Detention
+  Showdown, Sports Day Sprint (originals). All rendered by
+  `python scripts/make_music.py fight` (new song engine: `Sec`, `render_song`,
+  `tune("E5:4 ...")`). Menu file NOT re-rendered.
+- Anthem tune: YouTube audio downloaded to the session scratchpad on Galvin's OK,
+  transcribed with Spotify Basic Pitch (scratch venv), cleaned to quarter notes +
+  chords (`RI_ANTHEM_*`). Recording deleted, never committed. **Approximation —
+  needs Galvin's ear.** Self-check: chord/melody match vs the original scored
+  0.132 against 0.18 for scrambled versions (lower = closer).
+- Player: playlist songs stream through an `<audio>` element; songs play back to
+  back, list loops, each new fight starts on the next song (`fightIndex`).
+  Debug: `__broMusicPlayer.debugSkipNearEnd()` jumps to a song's end.
+- Verified in dev server: fight 1 = anthem, skip -> Recess Rumble, Esc -> menu
+  theme, fight 2 -> Canteen Chaos, skips -> Detention -> Sprint -> anthem again.
+  221/221 tests, tsc clean, build OK.
+- Next: Galvin listens; deploy to Cloudflare on his yes.
+
 ## Update 2026-12-07: phone mode (touch controls) DONE + deployed
 
 Built MOBILE.md's build brief; details in MOBILE.md "As built".

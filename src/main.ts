@@ -709,7 +709,7 @@ function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, MAX_ACCUM);
   lastTime = now;
 
-  music.want(screen === "play" ? null : "menu");
+  music.want(screen === "play" ? "fight" : "menu");
   if (touch) {
     touch.setMode(screen === "play" ? "play" : "menu");
     touch.syncTextField(screen === "online" ? online.textField() : null);
