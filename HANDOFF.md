@@ -7,7 +7,7 @@ _Last updated: 2026-12-07_
 Host picks arena in the lobby -> Start Fight -> everyone in the room fights in
 one shared match (server = referee running step() at 60/s, clients predict).
 Details, files and how to test: **ONLINE.md "Phase 2"**.
-- Verified: 229 tests (new `test/netplay.test.ts`), both tsc configs,
+- Verified: 225 tests (new `test/netplay.test.ts`), both tsc configs,
   `npm run smoke:fight` + `node scripts/online-smoke.mjs` PASS locally AND on
   play.brofighters.workers.dev (0 drift, 60 frames/s), two-tab browser test,
   couch play still fine. Deployed commit fd939a7.
