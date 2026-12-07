@@ -2,6 +2,12 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: GitHub Pages publish fixed
+
+It failed after wrangler was added: the workflow's Node 20 (npm 10) rejected the
+lockfile written by this PC's npm 11. `.github/workflows/deploy.yml` now uses
+Node 24; keep it in step with this PC's Node version.
+
 ## Update 2026-12-07: TASKS.md Task 2 DONE (drawing fixes)
 
 `src/render/renderer.ts` + `index.html`: depth scaling removed, whole-pixel
