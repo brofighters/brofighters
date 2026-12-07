@@ -37,8 +37,9 @@ Originals kept in `art/arenas/<name>/<name>-original.png`.
   **Atrium stylized art swapped in** (1584x672, native size; `ASSET_VERSION`
   bumped to `atrium-art-20261207`), checked in a live match.
   **Classrooms stylized art swapped in** too (1584x672, `ASSET_VERSION`
-  `arena-art-20261207`), checked in a live match. Not yet deployed to
-  Cloudflare (needs Galvin's yes).
+  `arena-art-20261207`), checked in a live match. Deployed to Cloudflare
+  2026-12-07 on Galvin's yes; both arena PNGs checked byte-for-byte on
+  play.brofighters.workers.dev.
 - Verified in the dev server: both show in the picker and behind a live match.
   tsc clean. No sim change, so tests not affected.
 - Deployed to Cloudflare 2026-12-07 on Galvin's yes (`npm run deploy:cf -- game`),
