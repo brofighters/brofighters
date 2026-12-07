@@ -39,6 +39,10 @@ Built MOBILE.md's build brief; details in MOBILE.md "As built".
   Start Game = touch pad as P1 vs an idle keyboard P2 (for trying the buttons).
 - Not verified: fullscreen on a real Android, iPhone Safari fit, real thumbs.
 - Deployed to play.brofighters.workers.dev 2026-12-07 (commit 2c0d6d2).
+- Galvin asked for touch buttons left to right: Attack, Jump, Guard (a19c59e,
+  in MOBILE.md). Deployed from a clean worktree of a19c59e because another
+  session's fight-music work was uncommitted in the folder (one deploy briefly
+  included it, then got replaced). Fight music (b9afcaf) is NOT live yet.
 
 ## Update 2026-12-07: menu music (BGM) DONE
 
