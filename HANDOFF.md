@@ -2,6 +2,16 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: TASKS.md Task 2 DONE (drawing fixes)
+
+`src/render/renderer.ts` + `index.html`: depth scaling removed, whole-pixel
+draws, feet row `SPRITE_FEET_Y` = 139 sits on the floor (F1 boxes share the same
+projection), sprite blinks while `invulnTicks > 0`, hint line updated.
+New `test/renderer.test.ts`; 68/68 green, tsc clean, screenshot-verified at
+back/middle/front.
+Left for Task 3b: Dentist Ivan's art still hovers 4px (feet row 135, not 139).
+Next: Task 3a / Task 4 per TASKS.md.
+
 ## Update 2026-12-07: TASKS.md Task 1 DONE (engine bugs + no auto-facing)
 
 All six items shipped in `src/sim/` (step, types, world, constants, input):

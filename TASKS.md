@@ -231,7 +231,7 @@ the fighter visibly stuck long enough to be punished.
 ## Status
 
 - [x] Task 1 — Engine bug fixes + remove auto-facing (done 2026-12-07)
-- [ ] Task 2 — Drawing fixes
+- [x] Task 2 — Drawing fixes (done 2026-12-07)
 - [ ] Task 3a — Sprite rebuild pilot
 - [ ] Task 3b — Sprite rebuild, remaining characters
 - [ ] Task 4 — MP bar

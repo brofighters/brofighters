@@ -40,6 +40,11 @@ const FLOOR_Y = 360;
 const DEPTH_Y = 0.62; // screen px of vertical drop per unit of depth
 const W = 960;
 const H = 540;
+/** Row inside a sprite cell where the feet stand; this row sits on the floor. */
+export const SPRITE_FEET_Y = 139;
+/** Get-up protection blink: ticks per on/off phase, and opacity when "off". */
+const BLINK_TICKS = 4;
+const BLINK_ALPHA = 0.25;
 
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
@@ -74,19 +79,16 @@ export class Renderer {
     return FLOOR_Y + depth * DEPTH_Y;
   }
 
-  private depthScale(depth: number): number {
-    const t = (depth - ARENA.depthMin) / (ARENA.depthMax - ARENA.depthMin);
-    return 0.85 + t * 0.3;
-  }
-
-  private projectWithCamera(
+  /** Whole-pixel screen position of a fighter. Same size anywhere on the field. */
+  private project(
     t: RenderTransform,
     cameraX: number,
-  ): { sx: number; feetY: number; scale: number } {
+  ): { sx: number; floorY: number; feetY: number } {
+    const floorY = Math.round(this.floorScreenY(t.depth));
     return {
-      sx: t.x - cameraX,
-      feetY: this.floorScreenY(t.depth) - t.height,
-      scale: this.depthScale(t.depth),
+      sx: Math.round(t.x - cameraX),
+      floorY,
+      feetY: floorY - Math.round(t.height),
     };
   }
 
@@ -149,17 +151,16 @@ export class Renderer {
     cameraX: number,
     view: RenderView,
   ): void {
-    const { sx, feetY, scale } = this.projectWithCamera(t, cameraX);
-    const bodyW = char.body.w * 2 * scale;
-    const bodyH = char.body.h * 2 * scale;
+    const { sx, floorY, feetY } = this.project(t, cameraX);
+    const bodyW = char.body.w * 2;
+    const bodyH = char.body.h * 2;
 
     // Shadow on the floor (tracks x/depth, not height).
-    const floorY = this.floorScreenY(t.depth);
     ctx.save();
     ctx.globalAlpha = 0.3;
     ctx.fillStyle = "#000";
     ctx.beginPath();
-    ctx.ellipse(sx, floorY, bodyW * 0.55, 8 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, floorY, bodyW * 0.55, 8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -170,11 +171,14 @@ export class Renderer {
     const downed = f.state === "knockdown";
     ctx.save();
     if (!f.alive) ctx.globalAlpha = 0.55;
+    else if (f.invulnTicks > 0 && Math.floor(f.invulnTicks / BLINK_TICKS) % 2 === 0) {
+      ctx.globalAlpha = BLINK_ALPHA;
+    }
 
     const sheet = view.spriteSheets?.get(f.characterId);
     const frame = this.currentFrame(f, char);
     if (sheet?.complete && sheet.naturalWidth > 0 && frame && frame.spriteRect[2] > 0) {
-      this.drawSpriteFrame(ctx, sheet, frame.spriteRect, sx, feetY, scale, t.facing);
+      this.drawSpriteFrame(ctx, sheet, frame.spriteRect, sx, feetY, t.facing);
       ctx.restore();
       return;
     }
@@ -184,14 +188,14 @@ export class Renderer {
     if (downed) {
       ctx.fillRect(sx - bodyH / 2, feetY - bodyW, bodyH, bodyW);
     } else {
-      this.roundRect(ctx, left, top, bodyW, bodyH, 6 * scale);
+      this.roundRect(ctx, left, top, bodyW, bodyH, 6);
       ctx.fill();
 
       // State tint flash on attack/hit so the action reads clearly.
       const flash = STATE_FLASH[f.state];
       if (flash) {
         ctx.fillStyle = flash;
-        this.roundRect(ctx, left, top, bodyW, bodyH, 6 * scale);
+        this.roundRect(ctx, left, top, bodyW, bodyH, 6);
         ctx.fill();
       }
 
@@ -215,32 +219,23 @@ export class Renderer {
     rect: readonly [number, number, number, number],
     sx: number,
     feetY: number,
-    scale: number,
     facing: number,
   ): void {
+    // Cells are drawn 1:1 (no inset, no scaling), centred on the fighter with the
+    // feet line on the floor.
     const [srcX, srcY, srcW, srcH] = rect;
-    // No inset: the source frames are clean (baseline lines removed), so crop the
-    // full cell 1:1. A non-zero inset shaved the top of the hair / bottom of the
-    // feet on poses that fill the cell, and added a slight stretch distortion.
-    const inset = 0;
-    const cropX = srcX + inset;
-    const cropY = srcY + inset;
-    const cropW = srcW - inset * 2;
-    const cropH = srcH - inset * 2;
-    const drawW = srcW * scale;
-    const drawH = srcH * scale;
-    const drawX = sx - drawW / 2;
-    const drawY = feetY - drawH;
+    const offsetX = -Math.floor(srcW / 2);
+    const drawY = feetY - SPRITE_FEET_Y;
 
     ctx.imageSmoothingEnabled = false;
     if (facing < 0) {
       ctx.save();
       ctx.translate(sx, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(sheet, cropX, cropY, cropW, cropH, -drawW / 2, drawY, drawW, drawH);
+      ctx.drawImage(sheet, srcX, srcY, srcW, srcH, offsetX, drawY, srcW, srcH);
       ctx.restore();
     } else {
-      ctx.drawImage(sheet, cropX, cropY, cropW, cropH, drawX, drawY, drawW, drawH);
+      ctx.drawImage(sheet, srcX, srcY, srcW, srcH, sx + offsetX, drawY, srcW, srcH);
     }
   }
 
@@ -270,8 +265,8 @@ export class Renderer {
     color: string,
     cameraX: number,
   ): void {
-    const cx = t.x + t.facing * b.x - cameraX;
-    const feetY = this.floorScreenY(t.depth) - t.height;
+    const { sx, feetY } = this.project(t, cameraX);
+    const cx = sx + t.facing * b.x;
     const cy = feetY - b.h;
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
