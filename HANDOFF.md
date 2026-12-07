@@ -1,6 +1,77 @@
 # HANDOFF.md — session state
 
-_Last updated: 2026-07-13_
+_Last updated: 2026-12-07_
+
+## Update 2026-12-07: full review — task list PROPOSED, nothing changed yet
+
+Galvin reported: buggy, sprites unresponsive, inconsistent sprite size, moves
+have no downside, game too fast vs LF2. Review done (code read, headless sim
+probes, every sprite frame measured + eyeballed). **No code or art was
+changed.** Awaiting Galvin's go on the list below. 47/47 tests + tsc green
+before starting.
+
+### A. Engine bugs (measured, no product decision needed)
+
+- A1 **Momentum never stops.** `vx` is only reset in free-control states.
+  Walk→punch slides 50px, run→punch 74px; a victim walking into a punch keeps
+  drifting INTO the attacker; a knocked-down fighter is carried ~280px, much of
+  it sliding flat on the floor; a KO'd body slid 835px to the arena wall.
+  Fix: zero/decay x-speed on entering attack/hit, ground friction in
+  `applyPhysics` for locked states and round-over.
+- A2 **Attack in mid-air** plays the ground punch in the air, then stands in
+  "idle" while falling (`handleFreeControl` punch check has no grounded test).
+- A3 **Accidental specials.** `matchSequence` only needs block *tapped* within
+  30 ticks: tap block, release, walk forward, punch → special fires. Fix:
+  require block held when the final button is pressed.
+- A4 **Player 1 wins every trade** — `resolveHits` applies hits in list order,
+  so simultaneous punches only damage P2. Fix: collect hits, then apply.
+- A5 **Knockdown**: 40-tick timer starts at the hit (includes air time), no
+  get-up animation, no get-up protection.
+- A6 **Feet float ~9px above the shadow** (renderer anchors the cell bottom;
+  feet are at y=139 of 148). `special1` frames float a further ~14px.
+- A7 **Depth scaling** draws fighters at 85%–115% depending on field position
+  (35% bigger at the front) with nearest-neighbour resampling at fractional
+  scales → size changes + pixel shimmer. LF2 has none. Remove (`depthScale`).
+- A8 On-page hint still says "Special: block+back+jump" (stale).
+
+### B. Pace / commitment (first-pass numbers, Galvin to confirm direction)
+
+Current: every attack starts in 50–83 ms (specials 67 ms — same as a jab, 3x
+damage + knockdown), special whiff recovery 300 ms, specials are free and
+chain back-to-back every 0.45 s, block cuts all damage 80% forever.
+
+- B1 Movement: walk 4.2→3.0, run 6.2→5.0, depth 2.6→2.0; floatier jump
+  (air time 0.5 s → ~0.65 s, same height).
+- B2 Commitment: specials wind-up → ~250 ms, whiff recovery → 500 ms+;
+  punch startup 50→80 ms; finisher recovery longer.
+- B3 Special cost: LF2-style MP bar (recommended) — specials cost MP, slow
+  regen. NEEDS GALVIN'S DECISION.
+- B4 Block downside: guard meter that breaks, and/or no blocking from behind.
+- B5 Dash-jump landing recovery 0.1 s → ~0.3 s.
+- B6 Auto-facing the nearest opponent (flips the fighter, changes what
+  "forward" means) vs LF2 "face where you last pressed". NEEDS DECISION.
+
+### C. Sprites
+
+- C1 **Root cause of size changes is the packer, not the art.** Every
+  character's frame heights are identical to Template Guy's for that frame
+  (punch rows: 84/82/80/77/68/59/85/63/88/89 px vs idle 112) — each frame was
+  squashed into Template Guy's silhouette box, so an upright pose shrinks to
+  50–75%. The source sheets in `art/<char>/` show the character at a
+  consistent size. Fix: re-pack from source at ONE scale per character. No new
+  art needed for most frames. (SPRITE_FIXES.md understated this — e.g. it
+  calls Radio Yap clean; his punch3 shrinks to 53%.)
+- C2 Wrong frames wired: Lawyer "run" is a gavel lunge; Pope and Ivan
+  walk/run alternate two sizes every step (strobe); Pope hit0 is a glowing
+  book with no character; Yao block is an attack pose; knockdown flying frames
+  are thumbnails (10–15% of idle area) on most sheets. Re-pick during C1.
+- C3 After C1/C2, regenerate only what is truly missing (10 move-3 specials,
+  get-up, extra block frames) — prompts in SPRITE_FIXES.md.
+- C4 Quality ceiling: All-In Bay (drawn against Template Guy's pose rows) is
+  the most consistent friend sheet; that workflow is the upgrade path if C1
+  still looks muddy.
+
+Recommended order: A → C1/C2 → B → playtest.
 
 ## Update 2026-07-13: sprite audit + fix prompts
 
