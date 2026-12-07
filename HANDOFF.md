@@ -2,6 +2,19 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: ONLINE FIGHTS (phase 2) DONE + deployed
+
+Host picks arena in the lobby -> Start Fight -> everyone in the room fights in
+one shared match (server = referee running step() at 60/s, clients predict).
+Details, files and how to test: **ONLINE.md "Phase 2"**.
+- Verified: 229 tests (new `test/netplay.test.ts`), both tsc configs,
+  `npm run smoke:fight` + `node scripts/online-smoke.mjs` PASS locally AND on
+  play.brofighters.workers.dev (0 drift, 60 frames/s), two-tab browser test,
+  couch play still fine. Deployed commit fd939a7.
+- Not verified: real friends on separate PCs/phones, 8 at once, mobile data.
+- Next: Galvin plays a real online fight with a friend and reports feel
+  (input lag, snapping). Phase 3 (rejoin after a dropped connection) not built.
+
 ## Update 2026-12-07: fight music playlist DONE + deployed
 
 Galvin asked for the RI anthem (YouTube instrumental he linked) + other songs,
@@ -275,7 +288,7 @@ free-plan budget in **ONLINE.md**; CLAUDE.md scope updated to match.
   Room Durable Object), small hooks in `src/main.ts`. Verified: 72 tests,
   both tsc configs, `scripts/online-smoke.mjs` 14/14 locally AND live,
   two-tab lobby screenshot locally, live lobby in Chrome.
-- Next: phase 2 (online fights) per ONLINE.md. It will run step() in the Room,
+- Phase 2 (online fights) DONE — see the newer update at the top. It runs step() in the Room,
   so the engine bug fixes (TASKS.md) flow into online automatically.
 - Flagged, not done: portrait cutouts are ~17 MB of the 28 MB first download.
 

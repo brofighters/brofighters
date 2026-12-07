@@ -105,7 +105,23 @@ Success criteria:
 
 Not in phase 1: the fight itself over the network (phase 2), reconnect (phase 3).
 
-### Phase 2 — online fights (started 2026-12-07)
+### Phase 2 — online fights (DONE + live 2026-12-07, commit fd939a7)
+
+As built:
+- `src/net/netplay.ts` shared core (button bits, `advanceFrame`, state copy),
+  `src/net/matchHost.ts` server referee, `src/net/clientMatch.ts` browser copy
+  + prediction, `src/server/room.ts` runs MatchHost on an 8 ms timer.
+- In a fight, every input device on that PC/phone counts as "you" (WASD or
+  arrows, any pad, touch). F1 shows ping / frames ahead / heals.
+- Verified: `test/netplay.test.ts` (clients identical to server incl. 400 ms
+  laggy player + late joiner); `npm run smoke:fight [-- url]` two bots fight
+  12 s — PASS locally and live (60 frames/s, ping ~10 ms from Galvin's PC,
+  0 heals); two-tab browser test (same positions on both screens, host Esc
+  returns both to the lobby); couch play unchanged.
+- Measured traffic: ~5-6 button messages/s per player while fighting hard,
+  plus 1 ping/s — inside the free-plan budget below.
+- Not verified: two different real PCs/phones over the internet, 8 players at
+  once, a phone on mobile data.
 
 Goal: the host presses Start in the lobby and everyone in the room fights in
 one shared match, each controlling their own bro from their own PC or phone.
