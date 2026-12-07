@@ -33,7 +33,8 @@ and free-plan budget in **ONLINE.md** — read it before any network work.
 **Do NOT build yet** (these come later, do not write code or stubs for them now beyond the architecture hooks described below):
 - Mobile / touch controls (online is PC-only — see ONLINE.md)
 - Weapons or item pickups
-- Sound polish, menus beyond a basic character select
+- Sound effects polish, menus beyond a basic character select
+  (Background music is APPROVED 2026-12-07 — rules in AUDIO.md.)
 
 **Stage mode (Level 1-1) — design approved 2026-07-10, build only when Galvin says go.**
 The full spec lives in LEVEL-1-1.md: co-op beat-em-up stage vs RI-uniform student

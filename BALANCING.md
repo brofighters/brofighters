@@ -98,6 +98,10 @@ Global knobs in `src/sim/constants.ts`:
 | `GUARD_REGEN_INTERVAL_TICKS` | 3 | Ticks per 1 guard point of refill while NOT blocking (20 per second, empty to full in 2 s). Holding block stops the refill. |
 | `GUARD_BREAK_STUN_TICKS` | 45 | Minimum stun (0.75 s) after a guard break. |
 
+On screen: a thin amber bar under each fighter's blue MP bar (Galvin asked
+for it 2026-12-07). It shrinks as blocked hits land and refills after block
+is released.
+
 A blocked hit drains guard by the hit's FULL damage (the defender still only
 loses 20% as chip damage). The hit that takes guard to 0 or below is taken
 unblocked — full damage, full effect — the defender is stunned for at least

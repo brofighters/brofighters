@@ -44,7 +44,10 @@ BALANCING.md ("Pace and commitment", "Guard break").
   facing away, Template Guy punched during the recovery: Bin 500 -> 494.
 - Judgment calls to confirm with Galvin: Flash and River Bluff (no hit) got
   no wind-up, so Flash stays "instant"; River Bluff got 20 more recovery
-  ticks. No guard meter on the HUD yet — players can't see guard.
+  ticks.
+- Follow-up same day: guard bar added to the HUD (amber, under the MP bar;
+  `renderer.ts` drawHud, test in `test/renderer.test.ts`). Live-checked: a
+  blocked combo drains it to near empty, releasing block refills ~half in 1 s.
 - Note: dev server picks a free port and serves under `/brofighters/`
   (e.g. http://localhost:5175/brofighters/) — check `preview_logs`.
 Next: TASKS.md has no Task 6 — Galvin playtests the new pace.

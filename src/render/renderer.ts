@@ -9,13 +9,16 @@
  * Until real sprite sheets exist, fighters are coloured placeholder rectangles.
  */
 
-import { ARENA, MAX_HEALTH, MP_MAX } from "../sim/constants";
+import { ARENA, GUARD_MAX, MAX_HEALTH, MP_MAX } from "../sim/constants";
 import type { Box, CharacterDef } from "../sim/characters/types";
 import type { Fighter, GameState } from "../sim/types";
 
 /** HUD MP bar: height and gap below the health bar, in canvas pixels. */
 const MP_BAR_H = 6;
 const MP_BAR_GAP = 3;
+/** Guard bar (Task 5 guard break): same size as the MP bar, drawn under it. */
+const GUARD_BAR_H = 6;
+export const GUARD_BAR_COLOR = "#f2b233";
 
 export interface RenderTransform {
   x: number;
@@ -294,7 +297,7 @@ export class Renderer {
       const pct = Math.max(0, f.health) / maxHealth;
 
       ctx.fillStyle = "#00000066";
-      ctx.fillRect(x - 2, y - 2, barW + 4, 22 + MP_BAR_GAP + MP_BAR_H);
+      ctx.fillRect(x - 2, y - 2, barW + 4, 22 + MP_BAR_GAP + MP_BAR_H + MP_BAR_GAP + GUARD_BAR_H);
       ctx.fillStyle = "#3a3a4a";
       ctx.fillRect(x, y, barW, 18);
       ctx.fillStyle = color;
@@ -311,6 +314,16 @@ export class Renderer {
       ctx.fillRect(x, mpY, barW * mpPct, MP_BAR_H);
       ctx.strokeStyle = "#0008";
       ctx.strokeRect(x, mpY, barW, MP_BAR_H);
+
+      // Guard: amber bar under MP. Blocked hits shrink it; at 0 guard breaks.
+      const guardY = mpY + MP_BAR_H + MP_BAR_GAP;
+      const guardPct = Math.max(0, Math.min(GUARD_MAX, f.guard)) / GUARD_MAX;
+      ctx.fillStyle = "#3a2c12";
+      ctx.fillRect(x, guardY, barW, GUARD_BAR_H);
+      ctx.fillStyle = GUARD_BAR_COLOR;
+      ctx.fillRect(x, guardY, barW * guardPct, GUARD_BAR_H);
+      ctx.strokeStyle = "#0008";
+      ctx.strokeRect(x, guardY, barW, GUARD_BAR_H);
 
       ctx.fillStyle = "#e6e6f0";
       ctx.font = "12px ui-monospace, monospace";

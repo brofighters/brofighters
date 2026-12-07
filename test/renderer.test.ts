@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Renderer, SPRITE_FEET_Y } from "../src/render/renderer";
-import { ARENA, CHARACTERS, centeredVersusSpawns, createGameState } from "../src/sim/index";
+import { GUARD_BAR_COLOR, Renderer, SPRITE_FEET_Y } from "../src/render/renderer";
+import { ARENA, CHARACTERS, GUARD_MAX, centeredVersusSpawns, createGameState } from "../src/sim/index";
 
 type Draw = { args: number[]; alpha: number };
 
@@ -56,5 +56,32 @@ describe("renderer", () => {
     const alphas = new Set<number>();
     for (let ticks = 30; ticks > 0; ticks--) alphas.add(drawFirstFighter(100, ticks).alpha);
     expect([...alphas].sort()).toEqual([0.25, 1]);
+  });
+
+  it("draws each fighter's guard bar at its current fill", () => {
+    const fills: { color: string; w: number }[] = [];
+    const ctx: Record<string, unknown> = {
+      fillStyle: "",
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      fillRect: (_x: number, _y: number, w: number) => fills.push({ color: ctx.fillStyle as string, w }),
+    };
+    const proxy = new Proxy(ctx, {
+      get: (target, key: string) => (key in target ? target[key] : () => {}),
+      set: (target, key: string, value) => ((target[key] = value), true),
+    });
+    const canvas = { getContext: () => proxy } as unknown as HTMLCanvasElement;
+    const state = createGameState(
+      CHARACTERS,
+      centeredVersusSpawns([
+        { id: 1, characterId: "bin" },
+        { id: 2, characterId: "brawler" },
+      ]),
+      1,
+    );
+    state.fighters[1].guard = GUARD_MAX / 4;
+    new Renderer(canvas).render(state, { interp: new Map(), players: [], debug: false, spriteSheets: new Map() });
+    const guard = fills.filter((f) => f.color === GUARD_BAR_COLOR).map((f) => f.w);
+    expect(guard).toHaveLength(2);
+    expect(guard[1] / guard[0]).toBeCloseTo(0.25, 5);
   });
 });
