@@ -161,6 +161,19 @@ Success criteria:
 - Free-plan check: input messages only on button change (count logged).
 - Couch play, phone touch pad and lobby unchanged.
 
+### Invite links (Galvin 2026-12-07)
+
+Galvin: "allow us to copy a link that contains the room code, so if we paste
+it in WhatsApp they can join immediately."
+- Link format: `https://play.brofighters.workers.dev/?join=ABCD`.
+- Lobby button **Copy Invite Link** (key C). PC: copies the link. Phone: opens
+  the phone's share sheet (pick WhatsApp); falls back to copying. If copying
+  is blocked, the link is shown on screen to copy by hand.
+- Opening the link: goes straight to the room. If the player already has a
+  saved name, they join at once; otherwise they see "Join room ABCD" with a
+  name box and a Join button (Enter / phone Go also joins).
+- After joining, `?join=` is removed from the address bar.
+
 ### Phase 3 — reconnect + polish
 
 ## Free-plan budget (Cloudflare docs, checked 2026-12-07)

@@ -20,7 +20,10 @@ export interface MenuUi {
   arenas: { id: string; name: string }[];
 }
 
-type Page = "menu" | "join" | "lobby";
+type Page = "menu" | "join" | "invite" | "lobby";
+/** Invite link query parameter: ?join=ABCD (ONLINE.md "Invite links"). */
+const INVITE_PARAM = "join";
+const FLASH_MS = 2500;
 const PREFS_KEY = "bro-fighters-online-v1";
 const GAME_ADDRESS = "play.brofighters.workers.dev";
 const JOIN_BOX = 72;
@@ -35,6 +38,10 @@ export class OnlineScreens {
   private name = "";
   private codeDraft = "";
   private charIndex = 0;
+  /** room code from an invite link, "" when none */
+  private inviteCode = "";
+  /** short message on the lobby's invite button ("Link copied!") */
+  private flash = { text: "", until: 0 };
 
   constructor(private readonly ui: MenuUi) {
     this.loadPrefs();
@@ -46,7 +53,65 @@ export class OnlineScreens {
 
   enter(): void {
     this.client.clearError();
-    this.page = this.client.state.status === "lobby" ? "lobby" : "menu";
+    this.page = this.client.state.status === "lobby" ? "lobby" : this.inviteCode ? "invite" : "menu";
+  }
+
+  /**
+   * Called once at startup. If the page was opened from an invite link, go
+   * straight to that room: join at once with a saved name, else ask for one.
+   * Returns true when main.ts should show the online screens.
+   */
+  openFromLink(): boolean {
+    const code = normalizeCode(new URLSearchParams(location.search).get(INVITE_PARAM) ?? "");
+    if (code.length !== CODE_LENGTH || !onlineAvailable()) return false;
+    this.inviteCode = code;
+    this.page = "invite";
+    if (this.name.trim()) this.joinInvite();
+    return true;
+  }
+
+  private joinInvite(): void {
+    if (this.client.state.status === "connecting") return;
+    this.client.join(this.inviteCode, cleanName(this.name), this.characterId());
+    // Leave a clean address bar so a later refresh doesn't re-join an old room.
+    history.replaceState(null, "", location.pathname);
+  }
+
+  private dropInvite(): void {
+    this.inviteCode = "";
+    this.client.clearError();
+    this.page = "menu";
+  }
+
+  /** The link friends open to land in this room. */
+  inviteUrl(): string {
+    return `${location.origin}${location.pathname}?${INVITE_PARAM}=${this.client.state.code}`;
+  }
+
+  /** PC: copy the link. Phone: share sheet (WhatsApp etc.), falling back to copy. */
+  private async copyInvite(): Promise<void> {
+    const url = this.inviteUrl();
+    const code = this.client.state.code;
+    const phone = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+    if (phone && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "Bro Fighters", text: `Join my Bro Fighters room ${code}`, url });
+        this.showFlash("Invite sent!");
+        return;
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return; // they closed the share sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      this.showFlash("Link copied! Paste it in WhatsApp");
+    } catch {
+      this.showFlash(url); // copying blocked: show it so they can copy by hand
+    }
+  }
+
+  private showFlash(text: string): void {
+    this.flash = { text, until: performance.now() + FLASH_MS };
   }
 
   // --- input ------------------------------------------------------------------
@@ -67,6 +132,11 @@ export class OnlineScreens {
     }
     if (e.code === "Escape") {
       e.preventDefault();
+      if (this.page === "invite" && status !== "lobby") {
+        this.client.leave();
+        this.dropInvite();
+        return "stay";
+      }
       if (this.page === "join") {
         this.client.clearError();
         this.page = "menu";
@@ -77,9 +147,11 @@ export class OnlineScreens {
       return "exit";
     }
 
-    if (this.page === "menu") {
-      if (e.code === "Enter") this.create();
-      else if (e.code === "Backspace") this.setName(this.name.slice(0, -1));
+    if (this.page === "menu" || this.page === "invite") {
+      if (e.code === "Enter") {
+        if (this.page === "invite") this.joinInvite();
+        else this.create();
+      } else if (e.code === "Backspace") this.setName(this.name.slice(0, -1));
       else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) this.setName(this.name + e.key);
       e.preventDefault();
     } else if (this.page === "join") {
@@ -96,6 +168,7 @@ export class OnlineScreens {
       if (e.code === "ArrowUp" || e.code === "KeyW") this.cycleArena(-1);
       if (e.code === "ArrowDown" || e.code === "KeyS") this.cycleArena(1);
       if (e.code === "Enter") this.start();
+      if (e.code === "KeyC") void this.copyInvite();
     }
     return "stay";
   }
@@ -113,6 +186,9 @@ export class OnlineScreens {
     else if (id === "online:arenaLeft") this.cycleArena(-1);
     else if (id === "online:arenaRight") this.cycleArena(1);
     else if (id === "online:start") this.start();
+    else if (id === "online:invite") void this.copyInvite();
+    else if (id === "online:joinInvite") this.joinInvite();
+    else if (id === "online:dropInvite") this.dropInvite();
     else if (id === "online:leave" || id === "online:exit") {
       this.client.leave();
       this.page = "menu";
@@ -127,7 +203,7 @@ export class OnlineScreens {
    *  real text field over it (brings up the phone keyboard). Null when none. */
   textField(): { kind: "name" | "code"; rect: { x: number; y: number; w: number; h: number }; value: string; maxLength: number } | null {
     const W = this.ui.W;
-    if (this.page === "menu" && onlineAvailable() && this.client.state.status !== "lobby") {
+    if ((this.page === "menu" || this.page === "invite") && onlineAvailable() && this.client.state.status !== "lobby") {
       return { kind: "name", rect: { x: W / 2 - 160, y: 190, w: 320, h: 50 }, value: this.name, maxLength: NAME_MAX };
     }
     if (this.page === "join") {
@@ -150,8 +226,10 @@ export class OnlineScreens {
 
   /** The phone keyboard's Go/Enter key. */
   submitText(kind: "name" | "code"): void {
-    if (kind === "name") this.create();
-    else this.joinDraft();
+    if (kind === "name") {
+      if (this.page === "invite") this.joinInvite();
+      else this.create();
+    } else this.joinDraft();
   }
 
   // --- drawing ----------------------------------------------------------------
@@ -159,12 +237,31 @@ export class OnlineScreens {
   draw(): void {
     // Follow the connection: joined -> lobby; dropped -> back to menu with the error.
     const status = this.client.state.status;
-    if (status === "lobby") this.page = "lobby";
-    else if (this.page === "lobby") this.page = "menu";
+    if (status === "lobby") {
+      this.page = "lobby";
+      this.inviteCode = "";
+    } else if (this.page === "lobby") this.page = "menu";
 
     if (this.page === "menu") this.drawMenu();
     else if (this.page === "join") this.drawJoin();
+    else if (this.page === "invite") this.drawInvite();
     else this.drawLobby();
+  }
+
+  private drawInvite(): void {
+    const { ui } = this;
+    const { ctx, W } = ui;
+    ui.beginMenu(`JOIN ROOM ${this.inviteCode}`, "A friend invited you. Type your name, then join.");
+    ctx.fillStyle = "#b9c4d6";
+    ctx.font = "15px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("Your name (type it)", W / 2, 172);
+    this.drawField(this.name || "", W / 2 - 160, 190, 320, 50, this.name ? "" : "type your name");
+    const busy = this.client.state.status === "connecting";
+    ui.drawButton("online:joinInvite", busy ? "Joining..." : `Join Room ${this.inviteCode}`, W / 2 - 140, 270, 280, 54, true);
+    ui.drawButton("online:dropInvite", "Back", W / 2 - 80, 340, 160, 42);
+    this.drawStatus(430);
+    ui.drawSmallHint("Enter: join  |  Esc: back", 515);
   }
 
   private drawMenu(): void {
@@ -229,7 +326,11 @@ export class OnlineScreens {
     const { ui } = this;
     const { ctx, W } = ui;
     const { code, players, you } = this.client.state;
-    ui.beginMenu(`ROOM ${code}`, `Friends: open ${GAME_ADDRESS} > Play Online > Join Room > ${code}`);
+    ui.beginMenu(`ROOM ${code}`);
+    const flashing = this.flash.text && performance.now() < this.flash.until;
+    const label = flashing ? this.flash.text : "Copy Invite Link (C)";
+    const inviteW = flashing ? Math.max(280, Math.min(W - 40, label.length * 9 + 30)) : 280;
+    ui.drawButton("online:invite", label, W / 2 - inviteW / 2, 108, inviteW, 30, !flashing);
 
     const slotW = 200;
     const slotH = 140;

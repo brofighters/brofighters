@@ -131,6 +131,8 @@ const online = new OnlineScreens({
   characters: CHARACTER_LIST,
   arenas: ARENAS,
 });
+// Opened from an invite link (?join=ABCD): go straight to that room.
+if (online.openFromLink()) screen = "online";
 
 // Phone mode (MOBILE.md): only on a touch phone. PCs never create any of this.
 const touch = detectTouchPhone()

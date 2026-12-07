@@ -2,6 +2,19 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: INVITE LINKS DONE + deployed
+
+Lobby has **Copy Invite Link (C)**: copies `play.brofighters.workers.dev/?join=CODE`
+(phone: share sheet). Opening the link joins the room at once (saved name) or
+shows "Join room CODE" with a name box. Spec: **ONLINE.md "Invite links"**.
+Code: `src/net/onlineScreens.ts` (`openFromLink`, `copyInvite`, invite page),
+`src/main.ts` (calls `openFromLink()` at start).
+- Verified locally: copy, auto-join, name-box join, bad code -> "Room not
+  found", phone share path (stubbed share). Live in real Chrome: "Link copied!"
+  and the copied link joined room in a second tab. 225 tests, both tsc, both
+  smoke scripts PASS.
+- Not verified: a real phone's share sheet / WhatsApp link preview.
+
 ## Update 2026-12-07: ONLINE FIGHTS (phase 2) DONE + deployed
 
 Host picks arena in the lobby -> Start Fight -> everyone in the room fights in
