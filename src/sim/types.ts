@@ -94,6 +94,12 @@ export interface Fighter {
   hitVictimIds: number[];
   /** true once this swing has earned its normal-punch MP (once per swing) */
   swingEarnedMp: boolean;
+  /** ticks elapsed since entering the current state (0 on the entry tick) */
+  stateTicks: number;
+  /** true once this state activation's counter stance has absorbed a hit */
+  counterConsumed: boolean;
+  /** true once this state activation's heal has fired */
+  healApplied: boolean;
 
   /** recent discrete inputs for combo/special matching */
   commandBuffer: BufferedCommand[];

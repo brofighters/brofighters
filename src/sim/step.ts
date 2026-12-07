@@ -41,7 +41,7 @@ import {
   ROUND_RESET_TICKS,
 } from "./constants";
 import { think } from "./ai";
-import type { Box, CharacterDef, Frame, HitBox } from "./characters/types";
+import type { Box, CharacterDef, CounterDef, Frame, HitBox } from "./characters/types";
 import {
   emptyInput,
   type BufferedCommand,
@@ -116,6 +116,7 @@ function updateFighter(state: GameState, f: Fighter, input: InputState): void {
     f.hitstop--;
     return;
   }
+  f.stateTicks += 1;
 
   const char = state.characters[f.characterId];
 
@@ -162,6 +163,7 @@ function updateFighter(state: GameState, f: Fighter, input: InputState): void {
   }
 
   advanceAnimation(f, char);
+  applyStateHeal(f, char);
   applyPhysics(state, f, grounded);
 
   f.prevInput = input;
@@ -470,6 +472,9 @@ function enterState(
   if (!char.states[name]) return;
   f.state = name;
   f.frameIndex = 0;
+  f.stateTicks = 0;
+  f.counterConsumed = false;
+  f.healApplied = false;
   const frame = char.frames.find((fr) => fr.id === char.states[name].frames[0]);
   f.frameTicks = frame ? frame.durationTicks : 1;
   if (frame?.impulse) applyImpulse(f, frame);
@@ -771,6 +776,16 @@ function applyHit(
 ): void {
   const vicChar = state.characters[vic.characterId];
 
+  // Counter stance: if the defender's current state has an open counter
+  // window, absorb the hit and punish the attacker instead — the defender
+  // takes no damage (beyond optional non-lethal chip) and no hitstun.
+  // Takes precedence over blocking: a counter is a read, not a guard.
+  const counter = vicChar.states[vic.state]?.counter;
+  if (counter && !vic.counterConsumed && vic.stateTicks <= counter.windowTicks) {
+    absorbCounter(state, vic, vicChar, atk, counter);
+    return;
+  }
+
   // Blocked: heavily reduced effect, no knockdown.
 
   const damage = blocked ? Math.max(1, Math.round(hb.damage * 0.2)) : hb.damage;
@@ -814,6 +829,86 @@ function knockDown(vic: Fighter, vicChar: CharacterDef, atkFacing: Facing, hb: H
   vic.vheight += Math.max(hb.knockbackH, 8);
   vic.getUpTicks = KNOCKDOWN_GET_UP_TICKS;
   enterState(vic, vicChar, "knockdown");
+}
+
+/**
+ * A counter stance absorbs the incoming hit and immediately punishes the
+ * attacker with the state's declared punish hit. The punished attacker never
+ * triggers their own counter (this path applies damage directly), so there is
+ * no recursion. One counter per state activation.
+ */
+function absorbCounter(
+  state: GameState,
+  vic: Fighter,
+  vicChar: CharacterDef,
+  atk: Fighter,
+  counter: CounterDef,
+): void {
+  vic.counterConsumed = true;
+
+  // Optional chip cost — clamped so a counter can never kill its own holder.
+  if (counter.chipDamage && counter.chipDamage > 0) {
+    vic.health = Math.max(1, vic.health - counter.chipDamage);
+  }
+
+  // Both sides freeze briefly, same as any landed hit.
+  atk.hitstop = HITSTOP_TICKS;
+  vic.hitstop = HITSTOP_TICKS;
+
+  const atkChar = state.characters[atk.characterId];
+  const p = counter.punish;
+  const punishBox: HitBox = {
+    x: 0,
+    z: 0,
+    h: 0,
+    w: 0,
+    d: 0,
+    hh: 0,
+    damage: p.damage,
+    hitstun: p.hitstun,
+    knockbackX: p.knockbackX,
+    knockbackH: p.knockbackH,
+    knockdown: p.knockdown ?? false,
+  };
+
+  // The attacker is launched away from the counter-holder.
+  const dir: Facing = atk.x >= vic.x ? 1 : -1;
+  atk.health -= p.damage;
+  if (atk.health <= 0) {
+    atk.health = 0;
+    atk.alive = false;
+    knockDown(atk, atkChar, dir, punishBox);
+    return;
+  }
+  if (p.knockdown || p.damage > HEAVY_HIT_KNOCKDOWN_DAMAGE) {
+    knockDown(atk, atkChar, dir, punishBox);
+    return;
+  }
+  // Knockback REPLACES the attacker's x-speed, same rule as applyHit: the
+  // punished swing must carry them away from the counter-holder.
+  atk.vx = dir * p.knockbackX;
+  atk.vheight += p.knockbackH;
+  enterState(atk, atkChar, "hit");
+  atk.hitstun = p.hitstun;
+
+  // The counter-holder follows through into the stance's declared follow-up
+  // (default: the state's own `next`, e.g. idle), cancelling its recovery.
+  const followUp = counter.next ?? vicChar.states[vic.state]?.next;
+  if (followUp && followUp !== vic.state) enterState(vic, vicChar, followUp);
+}
+
+/**
+ * Fire a state's heal once, when the animation reaches the declared frame.
+ * Capped at the fighter's maxHealth (character maxHealth × spawn healthScale,
+ * set in createFighter). Runs after advanceAnimation so the frame index is
+ * current; a state interrupted before that frame never heals.
+ */
+function applyStateHeal(f: Fighter, char: CharacterDef): void {
+  const def = char.states[f.state];
+  if (!def?.heal || f.healApplied) return;
+  if (f.frameIndex < (def.heal.atFrame ?? 0)) return;
+  f.health = Math.min(f.maxHealth, f.health + def.heal.amount);
+  f.healApplied = true;
 }
 
 // ---------------------------------------------------------------------------

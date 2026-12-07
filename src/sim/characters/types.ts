@@ -66,6 +66,49 @@ export interface StateDef {
   next?: string;
   /** if true this state's frames carry hitboxes (an attack) */
   attack?: boolean;
+  /** counter stance: absorb the first hit in a window, punish the attacker */
+  counter?: CounterDef;
+  /** self-heal: restore HP once when the animation reaches a frame */
+  heal?: HealDef;
+}
+
+/**
+ * A counter stance: while the state's counter window is open, the first hit
+ * that would land is absorbed (no damage to the defender, optional non-lethal
+ * chip) and the attacker is immediately punished with the declared punish hit.
+ * One counter per state activation — it does not re-open until re-entry.
+ */
+export interface CounterDef {
+  /** window length in ticks, counted from state entry (inclusive) */
+  windowTicks: number;
+  /** optional HP cost of absorbing a hit; clamped so it can never kill */
+  chipDamage?: number;
+  /** the hit applied to the attacker when the counter absorbs */
+  punish: {
+    damage: number;
+    hitstun: number;
+    knockbackX: number;
+    knockbackH: number;
+    /** force a knockdown regardless of the HEAVY_HIT_KNOCKDOWN_DAMAGE gate */
+    knockdown?: boolean;
+  };
+  /**
+   * state entered on a successful absorb; defaults to the current state's
+   * own `next` (e.g. idle), which cleanly cancels the stance's recovery
+   */
+  next?: string;
+}
+
+/**
+ * A heal: restores HP once, when the animation reaches `atFrame`. Capped at
+ * the character's maxHealth. A state interrupted before that frame simply
+ * never fires the heal.
+ */
+export interface HealDef {
+  /** HP restored */
+  amount: number;
+  /** frame index within the state that triggers the heal; default 0 */
+  atFrame?: number;
 }
 
 export interface Special {
