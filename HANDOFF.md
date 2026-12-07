@@ -2,6 +2,22 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: phone mode (touch controls) DONE + deployed
+
+Built MOBILE.md's build brief; details in MOBILE.md "As built".
+- `src/input/touchPad.ts` + `src/input/touch.ts`; touch pad = input source 200.
+  Only on a touch phone (no fine pointer); `?touch=1/0` overrides, `?debug=1` panel.
+- Verified in the browser pane (740x360 landscape, 375x812 portrait): rotate
+  cover; buttons over the arena; direction+action together, D-pad slide,
+  diagonals; Radio Yap's Guard+forward+Attack special fired (MP 100 -> 70);
+  name typed in the real text field -> Create Room -> lobby; code typed
+  lowercase -> JVNJ -> keyboard Go -> joined. PC view: no touch layer,
+  keyboard play unchanged. 221/221 tests, both tsc configs clean.
+- Online FIGHTS still don't exist (ONLINE.md phase 2), so on a phone,
+  Start Game = touch pad as P1 vs an idle keyboard P2 (for trying the buttons).
+- Not verified: fullscreen on a real Android, iPhone Safari fit, real thumbs.
+- Deployed to play.brofighters.workers.dev 2026-12-07 (commit 2c0d6d2).
+
 ## Update 2026-12-07: menu music (BGM) DONE
 
 Galvin approved background music. Rules + track list: **AUDIO.md** (retro
