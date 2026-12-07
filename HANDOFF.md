@@ -2,6 +2,37 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: TASKS.md Task 3b DONE (sprite rebuild, other 8 characters)
+
+Baller Bin, Dotard Yao, Radio Yap, Gastro Sian, Lossy, Lewd, Dentist Ivan and
+All-In Bay rebuilt from their original art at one scale each, same script and
+rules as 3a. All 10 friend characters now pass `scripts/measure_sprites.py`
+(0 failing frames, feet on row 139 everywhere — Ivan no longer floats).
+- New per character: `scripts/sprite_manifests/<char>.json` (+ `.packed.json`),
+  rebuilt sheet in `public/sprites/`, backups in `art/<char>/*-before-rebuild.*`
+  (Ivan's folder is `art/ivan/`). Only `spriteRect` values changed in the 8
+  character files. `ASSET_VERSION` = `sprite-rebuild-3b-20261207`.
+- `measure_sprites.py` gained a `lean` class (forward-leaning run / crouched
+  stance, 75-112% of idle) so those frames are still size-checked.
+- All-In Bay was rebuilt in full, not patched: his punches measured 52-79% of
+  idle and his knockdown/hit frames were wrong picks (lying flat in mid-air,
+  then a victory pose; crawling as "hit"), so "mostly fine" did not hold.
+- Verified: 72/72 tests, tsc clean, and each character driven in the dev
+  server with real inputs through `step()` + `Renderer` (idle, walk, run, jump,
+  block, 3 punches, 2 specials, dash-jump, dash attack, hit, knockdown) —
+  saved to `art/review/<char>-in-game.png`.
+- For Galvin to look at: `art/review/<char>-before-after.png` (8 new ones).
+- SPRITE_FIXES.md rewritten: now only the list of what needs new art (mainly
+  walk/run cycles with both legs, jump poses, Ivan's run, Lossy's and Lewd's
+  idle, the 10 special-3 moves) plus how the rebuild works.
+- Not done / flagged: live sites show the old sheets until a deploy
+  (`npm run deploy:cf`; GitHub Pages deploys on push). SPRITE_PRODUCTION.md and
+  `public/sprites/README.md` still describe the old fixed 96x148 grid. Sim
+  hitboxes were not touched, so a few attack boxes may no longer line up with
+  the new art (e.g. Radio Yap's X-Ray Burst hits above him, art fires forward)
+  — Task 5 / playtest territory.
+Next: Task 4 (MP bar), then Task 5. Never 4 and 5 at the same time.
+
 ## Update 2026-12-07: GitHub Pages publish fixed
 
 It failed after wrangler was added: the workflow's Node 20 (npm 10) rejected the

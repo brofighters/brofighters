@@ -238,6 +238,7 @@ the fighter visibly stuck long enough to be punished.
 - [x] Task 2 — Drawing fixes (done 2026-12-07)
 - [x] Task 3a — Sprite rebuild pilot (done 2026-12-07; **approved by Galvin 2026-12-07** —
   Task 3b may start)
-- [ ] Task 3b — Sprite rebuild, remaining characters
+- [x] Task 3b — Sprite rebuild, remaining characters (done 2026-12-07; pictures in
+  `art/review/`, awaiting Galvin's look)
 - [ ] Task 4 — MP bar
 - [ ] Task 5 — Pace, commitment, guard break

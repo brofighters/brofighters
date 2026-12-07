@@ -1,0 +1,620 @@
+{
+ "source": "art/bin/bin-sprite-sheet-draft.png",
+ "oldSheet": "art/bin/bin-row-sheet-before-rebuild.png",
+ "oldJson": "art/bin/bin-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand_a"
+ },
+ "poses": {
+  "stand_a": {
+   "box": [
+    45,
+    19,
+    115,
+    135
+   ]
+  },
+  "stand_b": {
+   "box": [
+    158,
+    19,
+    229,
+    136
+   ]
+  },
+  "walk_stride_a": {
+   "box": [
+    32,
+    150,
+    114,
+    262
+   ]
+  },
+  "walk_stride_b": {
+   "box": [
+    384,
+    149,
+    465,
+    259
+   ]
+  },
+  "walk_stride_c": {
+   "box": [
+    495,
+    149,
+    577,
+    262
+   ]
+  },
+  "walk_pass_a": {
+   "box": [
+    609,
+    150,
+    687,
+    262
+   ]
+  },
+  "walk_pass_b": {
+   "box": [
+    722,
+    150,
+    800,
+    262
+   ]
+  },
+  "run_a": {
+   "box": [
+    29,
+    273,
+    123,
+    380
+   ]
+  },
+  "run_dust_a": {
+   "box": [
+    136,
+    273,
+    248,
+    383
+   ],
+   "body": [
+    153,
+    273,
+    248,
+    383
+   ]
+  },
+  "run_dust_b": {
+   "box": [
+    270,
+    272,
+    388,
+    381
+   ],
+   "body": [
+    300,
+    272,
+    388,
+    381
+   ]
+  },
+  "run_b": {
+   "box": [
+    704,
+    273,
+    799,
+    384
+   ]
+  },
+  "run_glove": {
+   "box": [
+    837,
+    274,
+    941,
+    386
+   ]
+  },
+  "dash_punch_a": {
+   "box": [
+    433,
+    274,
+    529,
+    382
+   ]
+  },
+  "dash_punch_b": {
+   "box": [
+    568,
+    274,
+    670,
+    382
+   ]
+  },
+  "stance_glove": {
+   "box": [
+    41,
+    393,
+    116,
+    503
+   ]
+  },
+  "bottle_ready": {
+   "box": [
+    166,
+    393,
+    247,
+    503
+   ]
+  },
+  "jab": {
+   "box": [
+    280,
+    393,
+    373,
+    503
+   ]
+  },
+  "cross": {
+   "box": [
+    404,
+    393,
+    503,
+    503
+   ]
+  },
+  "bottle_swing": {
+   "box": [
+    661,
+    393,
+    779,
+    503
+   ],
+   "body": [
+    661,
+    393,
+    735,
+    503
+   ]
+  },
+  "bottle_low": {
+   "box": [
+    792,
+    392,
+    922,
+    503
+   ],
+   "body": [
+    792,
+    392,
+    870,
+    503
+   ]
+  },
+  "stance_b": {
+   "box": [
+    41,
+    514,
+    119,
+    622
+   ]
+  },
+  "bottle_hold": {
+   "box": [
+    165,
+    514,
+    251,
+    622
+   ]
+  },
+  "barrel_punch": {
+   "box": [
+    285,
+    515,
+    392,
+    622
+   ],
+   "body": [
+    285,
+    515,
+    347,
+    622
+   ]
+  },
+  "barrel_grip": {
+   "box": [
+    410,
+    514,
+    506,
+    622
+   ],
+   "body": [
+    410,
+    514,
+    457,
+    622
+   ]
+  },
+  "barrel_behind": {
+   "box": [
+    530,
+    514,
+    631,
+    622
+   ],
+   "body": [
+    530,
+    514,
+    582,
+    622
+   ]
+  },
+  "barrel_push": {
+   "box": [
+    657,
+    514,
+    763,
+    622
+   ],
+   "body": [
+    657,
+    514,
+    714,
+    622
+   ]
+  },
+  "fly": {
+   "box": [
+    798,
+    514,
+    929,
+    614
+   ]
+  },
+  "stance_c": {
+   "box": [
+    40,
+    635,
+    115,
+    738
+   ]
+  },
+  "fist_cocked": {
+   "box": [
+    162,
+    635,
+    238,
+    738
+   ]
+  },
+  "lunge_punch": {
+   "box": [
+    279,
+    635,
+    382,
+    738
+   ]
+  },
+  "guard": {
+   "box": [
+    161,
+    756,
+    243,
+    860
+   ]
+  },
+  "low_lunge": {
+   "box": [
+    293,
+    756,
+    391,
+    860
+   ]
+  },
+  "recoil": {
+   "box": [
+    159,
+    877,
+    234,
+    978
+   ]
+  },
+  "flinch": {
+   "box": [
+    272,
+    881,
+    352,
+    978
+   ]
+  },
+  "fall_back": {
+   "box": [
+    395,
+    900,
+    496,
+    978
+   ]
+  },
+  "fly_back": {
+   "box": [
+    521,
+    903,
+    615,
+    977
+   ]
+  },
+  "floor_curl": {
+   "box": [
+    643,
+    932,
+    737,
+    977
+   ]
+  },
+  "floor_flat": {
+   "box": [
+    752,
+    941,
+    860,
+    977
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_stride_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_pass_a",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_stride_b",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_pass_b",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_stride_c",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_pass_a",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_dust_b",
+   "class": "upright"
+  },
+  "run1": {
+   "pose": "run_dust_a",
+   "class": "upright"
+  },
+  "run2": {
+   "pose": "run_b",
+   "class": "upright"
+  },
+  "run3": {
+   "pose": "run_a",
+   "class": "upright"
+  },
+  "run4": {
+   "pose": "run_dust_b",
+   "class": "upright"
+  },
+  "run5": {
+   "pose": "run_dust_a",
+   "class": "upright"
+  },
+  "run6": {
+   "pose": "run_b",
+   "class": "upright"
+  },
+  "run7": {
+   "pose": "run_a",
+   "class": "upright"
+  },
+  "jump0": {
+   "pose": "run_b",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "walk_stride_a",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "walk_stride_a",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "walk_pass_a",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "guard",
+   "class": "lean"
+  },
+  "blockEnter": {
+   "pose": "guard",
+   "class": "lean"
+  },
+  "hit0": {
+   "pose": "recoil",
+   "class": "lean"
+  },
+  "hit1": {
+   "pose": "flinch",
+   "class": "low"
+  },
+  "kd0": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "fly_back",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "floor_curl",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor_flat",
+   "class": "low"
+  },
+  "kd4": {
+   "pose": "floor_flat",
+   "class": "low"
+  },
+  "p1_0": {
+   "pose": "stance_glove",
+   "class": "upright"
+  },
+  "p1_1": {
+   "pose": "jab",
+   "class": "upright"
+  },
+  "p1_2": {
+   "pose": "stance_b",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "fist_cocked",
+   "class": "lean"
+  },
+  "p2_1": {
+   "pose": "cross",
+   "class": "upright"
+  },
+  "p2_2": {
+   "pose": "stance_b",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "bottle_ready",
+   "class": "upright"
+  },
+  "p3_1": {
+   "pose": "bottle_hold",
+   "class": "upright"
+  },
+  "p3_2": {
+   "pose": "bottle_swing",
+   "class": "upright"
+  },
+  "p3_3": {
+   "pose": "bottle_low",
+   "class": "upright"
+  },
+  "p3_4": {
+   "pose": "bottle_hold",
+   "class": "upright"
+  },
+  "p3_5": {
+   "pose": "stance_glove",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "fly",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "fly",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "fly",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "walk_pass_b",
+   "class": "upright"
+  },
+  "dja_0": {
+   "pose": "run_glove",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "dash_punch_a",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "dash_punch_b",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "low_lunge",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "lunge_punch",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "stance_c",
+   "class": "lean"
+  },
+  "sp_0": {
+   "pose": "barrel_behind",
+   "class": "upright"
+  },
+  "sp_1": {
+   "pose": "barrel_punch",
+   "class": "upright"
+  },
+  "sp_2": {
+   "pose": "lunge_punch",
+   "class": "low"
+  },
+  "sp_3": {
+   "pose": "barrel_behind",
+   "class": "upright"
+  },
+  "sp_4": {
+   "pose": "barrel_punch",
+   "class": "upright"
+  },
+  "sp_5": {
+   "pose": "lunge_punch",
+   "class": "low"
+  },
+  "b1_0": {
+   "pose": "barrel_grip",
+   "class": "upright"
+  },
+  "b1_1": {
+   "pose": "barrel_push",
+   "class": "upright"
+  },
+  "b1_2": {
+   "pose": "low_lunge",
+   "class": "low"
+  },
+  "b1_3": {
+   "pose": "low_lunge",
+   "class": "low"
+  },
+  "b1_4": {
+   "pose": "lunge_punch",
+   "class": "low"
+  },
+  "b1_5": {
+   "pose": "stance_c",
+   "class": "lean"
+  }
+ }
+}

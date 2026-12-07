@@ -12,6 +12,8 @@ grounded pose must have its feet line at 139.
 Frames are judged by the pose class recorded in the packing manifest
 (scripts/sprite_manifests/<char>.json) when one exists:
     upright  -> height within 12% of idle, feet at 139
+    lean     -> a forward-leaning run or a crouched fighting stance: height
+                75%-112% of idle, feet at 139 (still catches a squashed frame)
     low      -> crouch / lunge / kneel / lying: feet at 139, height not judged
     air      -> airborne art: nothing judged except that it is not tiny
 Without a manifest every frame is reported and nothing is judged.
@@ -31,6 +33,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 FEET_Y = 139
 UPRIGHT_TOLERANCE = 0.12
+LEAN_MIN = 0.75
 ALPHA_MIN = 128
 
 
@@ -100,6 +103,9 @@ def measure(char_id: str, sheet_path: Path | None, json_path: Path | None, quiet
         verdict = ""
         if cls == "upright":
             ok = abs(ratio - 1) <= UPRIGHT_TOLERANCE and s["feet"] == FEET_Y
+            verdict = "ok" if ok else "FAIL"
+        elif cls == "lean":
+            ok = LEAN_MIN <= ratio <= 1 + UPRIGHT_TOLERANCE and s["feet"] == FEET_Y
             verdict = "ok" if ok else "FAIL"
         elif cls == "low":
             verdict = "ok" if s["feet"] == FEET_Y else "FAIL"

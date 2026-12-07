@@ -1,0 +1,492 @@
+{
+ "source": "art/lossy/lossy-sprites-source.png",
+ "oldSheet": "art/lossy/lossy-row-sheet-before-rebuild.png",
+ "oldJson": "art/lossy/lossy-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand"
+ },
+ "poses": {
+  "stand": {
+   "box": [
+    59,
+    48,
+    185,
+    264
+   ]
+  },
+  "stand_dumbbell": {
+   "box": [
+    275,
+    48,
+    403,
+    263
+   ]
+  },
+  "thumbs_up": {
+   "box": [
+    534,
+    50,
+    693,
+    266
+   ]
+  },
+  "cap_tip": {
+   "box": [
+    811,
+    53,
+    959,
+    267
+   ]
+  },
+  "portfolio": {
+   "box": [
+    1094,
+    53,
+    1251,
+    267
+   ]
+  },
+  "curl": {
+   "box": [
+    1327,
+    53,
+    1480,
+    268
+   ]
+  },
+  "walk_a": {
+   "box": [
+    42,
+    304,
+    189,
+    501
+   ]
+  },
+  "walk_b": {
+   "box": [
+    275,
+    307,
+    405,
+    504
+   ]
+  },
+  "run_a": {
+   "box": [
+    542,
+    316,
+    712,
+    505
+   ]
+  },
+  "run_b": {
+   "box": [
+    782,
+    312,
+    948,
+    504
+   ]
+  },
+  "run_c": {
+   "box": [
+    1040,
+    312,
+    1201,
+    503
+   ]
+  },
+  "leap": {
+   "box": [
+    1274,
+    295,
+    1458,
+    475
+   ]
+  },
+  "punch": {
+   "box": [
+    39,
+    537,
+    257,
+    723
+   ],
+   "body": [
+    39,
+    537,
+    200,
+    723
+   ]
+  },
+  "dumbbell_punch": {
+   "box": [
+    283,
+    542,
+    505,
+    721
+   ],
+   "body": [
+    283,
+    542,
+    470,
+    721
+   ]
+  },
+  "kettle_swing": {
+   "box": [
+    571,
+    548,
+    760,
+    728
+   ],
+   "body": [
+    571,
+    548,
+    700,
+    728
+   ]
+  },
+  "kettle_up": {
+   "box": [
+    820,
+    540,
+    954,
+    728
+   ]
+  },
+  "case_smash": {
+   "box": [
+    1050,
+    548,
+    1247,
+    728
+   ],
+   "body": [
+    1050,
+    548,
+    1195,
+    728
+   ]
+  },
+  "case_guard": {
+   "box": [
+    1302,
+    563,
+    1453,
+    727
+   ]
+  },
+  "hit_stars": {
+   "box": [
+    28,
+    750,
+    190,
+    960
+   ]
+  },
+  "reel": {
+   "box": [
+    238,
+    764,
+    393,
+    960
+   ]
+  },
+  "fall_back": {
+   "box": [
+    440,
+    785,
+    616,
+    937
+   ]
+  },
+  "crawl": {
+   "box": [
+    632,
+    839,
+    810,
+    964
+   ]
+  },
+  "kneel": {
+   "box": [
+    1070,
+    793,
+    1208,
+    961
+   ]
+  },
+  "gold_chart": {
+   "box": [
+    1236,
+    751,
+    1509,
+    967
+   ],
+   "body": [
+    1295,
+    751,
+    1400,
+    967
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_a",
+   "class": "lean"
+  },
+  "run1": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "run2": {
+   "pose": "run_c",
+   "class": "lean"
+  },
+  "run3": {
+   "pose": "run_a",
+   "class": "lean"
+  },
+  "run4": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "run5": {
+   "pose": "run_c",
+   "class": "lean"
+  },
+  "run6": {
+   "pose": "run_a",
+   "class": "lean"
+  },
+  "run7": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "jump0": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "case_guard",
+   "class": "low"
+  },
+  "blockEnter": {
+   "pose": "case_guard",
+   "class": "low"
+  },
+  "hit0": {
+   "pose": "hit_stars",
+   "class": "upright"
+  },
+  "hit1": {
+   "pose": "reel",
+   "class": "upright"
+  },
+  "kd0": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "crawl",
+   "class": "low",
+   "flip": true
+  },
+  "kd4": {
+   "pose": "crawl",
+   "class": "low",
+   "flip": true
+  },
+  "p1_0": {
+   "pose": "case_guard",
+   "class": "low"
+  },
+  "p1_1": {
+   "pose": "punch",
+   "class": "lean"
+  },
+  "p1_2": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "curl",
+   "class": "upright"
+  },
+  "p2_1": {
+   "pose": "dumbbell_punch",
+   "class": "lean"
+  },
+  "p2_2": {
+   "pose": "stand_dumbbell",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "stand_dumbbell",
+   "class": "upright"
+  },
+  "p3_1": {
+   "pose": "kettle_up",
+   "class": "lean"
+  },
+  "p3_2": {
+   "pose": "kettle_swing",
+   "class": "lean"
+  },
+  "p3_3": {
+   "pose": "kettle_swing",
+   "class": "lean"
+  },
+  "p3_4": {
+   "pose": "stand_dumbbell",
+   "class": "upright"
+  },
+  "p3_5": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "run_a",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "run_b",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "run_c",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "punch",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "punch",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "sp_0": {
+   "pose": "portfolio",
+   "class": "upright"
+  },
+  "sp_1": {
+   "pose": "case_smash",
+   "class": "lean"
+  },
+  "sp_2": {
+   "pose": "case_guard",
+   "class": "low"
+  },
+  "sp_3": {
+   "pose": "portfolio",
+   "class": "upright"
+  },
+  "sp_4": {
+   "pose": "case_smash",
+   "class": "lean"
+  },
+  "sp_5": {
+   "pose": "case_guard",
+   "class": "low"
+  },
+  "b1_0": {
+   "pose": "cap_tip",
+   "class": "upright"
+  },
+  "b1_1": {
+   "pose": "gold_chart",
+   "class": "upright"
+  },
+  "b1_2": {
+   "pose": "gold_chart",
+   "class": "upright"
+  },
+  "b1_3": {
+   "pose": "gold_chart",
+   "class": "upright"
+  },
+  "b1_4": {
+   "pose": "thumbs_up",
+   "class": "upright"
+  },
+  "b1_5": {
+   "pose": "stand",
+   "class": "upright"
+  }
+ }
+}

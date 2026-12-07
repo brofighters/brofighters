@@ -26,7 +26,8 @@ Everything about a character lives in scripts/sprite_manifests/<char-id>.json:
                 [x0,y0,x1,y1] the character alone (defaults to box), optional
                 "centerX" / "feetY" overrides in source pixels, optional
                 "erase": [[x0,y0,x1,y1], ...] regions to blank out }
-    frames      frame id -> { "pose": name, "class": "upright" | "low" | "air",
+    frames      frame id -> { "pose": name, "class": "upright" | "lean" | "low" |
+                "air" (how measure_sprites.py judges the frame),
                 optional "lift": px the soles sit above the floor line (air
                 poses), optional "flip": true }
 

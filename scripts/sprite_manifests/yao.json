@@ -1,0 +1,548 @@
+{
+ "source": "art/yao/yao-sprites-source.png",
+ "oldSheet": "art/yao/yao-row-sheet-before-rebuild.png",
+ "oldJson": "art/yao/yao-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand_a"
+ },
+ "poses": {
+  "stand_a": {
+   "box": [
+    85,
+    24,
+    170,
+    188
+   ]
+  },
+  "stand_b": {
+   "box": [
+    270,
+    24,
+    356,
+    188
+   ]
+  },
+  "glasses": {
+   "box": [
+    471,
+    31,
+    572,
+    188
+   ]
+  },
+  "walk_a": {
+   "box": [
+    91,
+    214,
+    179,
+    364
+   ]
+  },
+  "walk_b": {
+   "box": [
+    251,
+    213,
+    345,
+    366
+   ]
+  },
+  "walk_c": {
+   "box": [
+    421,
+    213,
+    516,
+    367
+   ]
+  },
+  "run_a": {
+   "box": [
+    553,
+    225,
+    668,
+    367
+   ]
+  },
+  "run_b": {
+   "box": [
+    689,
+    225,
+    800,
+    367
+   ]
+  },
+  "run_c": {
+   "box": [
+    831,
+    221,
+    940,
+    367
+   ]
+  },
+  "run_d": {
+   "box": [
+    973,
+    222,
+    1080,
+    368
+   ]
+  },
+  "run_e": {
+   "box": [
+    1113,
+    222,
+    1222,
+    368
+   ]
+  },
+  "leap": {
+   "box": [
+    1278,
+    203,
+    1417,
+    352
+   ],
+   "body": [
+    1292,
+    203,
+    1417,
+    352
+   ]
+  },
+  "mouse_jab": {
+   "box": [
+    71,
+    381,
+    277,
+    519
+   ],
+   "body": [
+    71,
+    381,
+    215,
+    519
+   ]
+  },
+  "mouse_arc": {
+   "box": [
+    311,
+    378,
+    525,
+    518
+   ],
+   "body": [
+    311,
+    378,
+    452,
+    518
+   ]
+  },
+  "mouse_lash": {
+   "box": [
+    562,
+    384,
+    712,
+    518
+   ]
+  },
+  "shield_a": {
+   "box": [
+    1051,
+    382,
+    1233,
+    517
+   ],
+   "body": [
+    1051,
+    382,
+    1140,
+    517
+   ]
+  },
+  "shield_b": {
+   "box": [
+    1271,
+    382,
+    1423,
+    519
+   ],
+   "body": [
+    1271,
+    382,
+    1345,
+    519
+   ]
+  },
+  "flash_charge": {
+   "box": [
+    267,
+    544,
+    469,
+    681
+   ],
+   "body": [
+    267,
+    544,
+    365,
+    681
+   ]
+  },
+  "flash_dash": {
+   "box": [
+    519,
+    550,
+    685,
+    670
+   ],
+   "body": [
+    575,
+    550,
+    685,
+    670
+   ]
+  },
+  "hit_a": {
+   "box": [
+    54,
+    703,
+    175,
+    827
+   ]
+  },
+  "hit_b": {
+   "box": [
+    204,
+    711,
+    332,
+    823
+   ]
+  },
+  "fall_back": {
+   "box": [
+    390,
+    702,
+    517,
+    813
+   ]
+  },
+  "fly_back": {
+   "box": [
+    539,
+    728,
+    669,
+    810
+   ]
+  },
+  "floor": {
+   "box": [
+    717,
+    736,
+    873,
+    805
+   ]
+  },
+  "mouse_up": {
+   "box": [
+    511,
+    838,
+    609,
+    997
+   ]
+  },
+  "kneel": {
+   "box": [
+    813,
+    852,
+    941,
+    976
+   ]
+  },
+  "last_hit": {
+   "box": [
+    1040,
+    834,
+    1320,
+    988
+   ],
+   "body": [
+    1075,
+    834,
+    1205,
+    988
+   ],
+   "erase": [
+    [
+     1276,
+     855,
+     1320,
+     927
+    ]
+   ],
+   "holes": [
+    [
+     1305,
+     936
+    ]
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_c",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_c",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_a",
+   "class": "lean"
+  },
+  "run1": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "run2": {
+   "pose": "run_c",
+   "class": "lean"
+  },
+  "run3": {
+   "pose": "run_d",
+   "class": "lean"
+  },
+  "run4": {
+   "pose": "run_e",
+   "class": "lean"
+  },
+  "run5": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "run6": {
+   "pose": "run_c",
+   "class": "lean"
+  },
+  "run7": {
+   "pose": "run_d",
+   "class": "lean"
+  },
+  "jump0": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "shield_b",
+   "class": "lean"
+  },
+  "blockEnter": {
+   "pose": "shield_a",
+   "class": "lean"
+  },
+  "hit0": {
+   "pose": "hit_a",
+   "class": "low"
+  },
+  "hit1": {
+   "pose": "hit_b",
+   "class": "low"
+  },
+  "kd0": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "fly_back",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "fly_back",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor",
+   "class": "low",
+   "flip": true
+  },
+  "kd4": {
+   "pose": "floor",
+   "class": "low",
+   "flip": true
+  },
+  "p1_0": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "p1_1": {
+   "pose": "mouse_jab",
+   "class": "lean"
+  },
+  "p1_2": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "p2_1": {
+   "pose": "mouse_lash",
+   "class": "lean"
+  },
+  "p2_2": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "p3_1": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "p3_2": {
+   "pose": "mouse_arc",
+   "class": "lean"
+  },
+  "p3_3": {
+   "pose": "mouse_arc",
+   "class": "lean"
+  },
+  "p3_4": {
+   "pose": "mouse_lash",
+   "class": "lean"
+  },
+  "p3_5": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "flash_dash",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "flash_dash",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "flash_dash",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "mouse_jab",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "mouse_jab",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "sp_0": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "sp_1": {
+   "pose": "last_hit",
+   "class": "low"
+  },
+  "sp_2": {
+   "pose": "glasses",
+   "class": "upright"
+  },
+  "sp_3": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "sp_4": {
+   "pose": "last_hit",
+   "class": "low"
+  },
+  "sp_5": {
+   "pose": "glasses",
+   "class": "upright"
+  },
+  "b1_0": {
+   "pose": "flash_charge",
+   "class": "lean"
+  },
+  "b1_1": {
+   "pose": "flash_dash",
+   "class": "low"
+  },
+  "b1_2": {
+   "pose": "flash_dash",
+   "class": "low"
+  },
+  "b1_3": {
+   "pose": "flash_dash",
+   "class": "low"
+  },
+  "b1_4": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "b1_5": {
+   "pose": "stand_b",
+   "class": "upright"
+  }
+ }
+}

@@ -1,0 +1,716 @@
+{
+ "source": "art/all-in-bay/all-in-bay-sprite-source.png",
+ "oldSheet": "art/all-in-bay/all-in-bay-row-sheet-before-rebuild.png",
+ "oldJson": "art/all-in-bay/all-in-bay-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand_a"
+ },
+ "poses": {
+  "stand_a": {
+   "box": [
+    108,
+    20,
+    147,
+    101
+   ]
+  },
+  "stand_b": {
+   "box": [
+    178,
+    20,
+    216,
+    101
+   ]
+  },
+  "stand_c": {
+   "box": [
+    249,
+    20,
+    287,
+    101
+   ]
+  },
+  "walk_a": {
+   "box": [
+    111,
+    125,
+    148,
+    205
+   ]
+  },
+  "walk_b": {
+   "box": [
+    175,
+    125,
+    216,
+    204
+   ]
+  },
+  "walk_c": {
+   "box": [
+    244,
+    125,
+    288,
+    204
+   ]
+  },
+  "walk_d": {
+   "box": [
+    315,
+    125,
+    352,
+    204
+   ]
+  },
+  "walk_e": {
+   "box": [
+    382,
+    125,
+    421,
+    204
+   ]
+  },
+  "walk_f": {
+   "box": [
+    450,
+    125,
+    485,
+    204
+   ]
+  },
+  "run_a": {
+   "box": [
+    98,
+    236,
+    159,
+    310
+   ]
+  },
+  "run_b": {
+   "box": [
+    171,
+    234,
+    223,
+    309
+   ]
+  },
+  "run_c": {
+   "box": [
+    235,
+    235,
+    294,
+    308
+   ]
+  },
+  "run_d": {
+   "box": [
+    302,
+    237,
+    364,
+    308
+   ]
+  },
+  "run_e": {
+   "box": [
+    375,
+    236,
+    430,
+    309
+   ]
+  },
+  "run_f": {
+   "box": [
+    440,
+    235,
+    497,
+    308
+   ]
+  },
+  "run_g": {
+   "box": [
+    511,
+    235,
+    562,
+    307
+   ]
+  },
+  "run_h": {
+   "box": [
+    574,
+    239,
+    635,
+    308
+   ]
+  },
+  "guard_a": {
+   "box": [
+    113,
+    450,
+    148,
+    516
+   ]
+  },
+  "guard_b": {
+   "box": [
+    179,
+    450,
+    214,
+    516
+   ]
+  },
+  "slide_kick": {
+   "box": [
+    236,
+    465,
+    296,
+    518
+   ],
+   "holes": [
+    [
+     272,
+     500
+    ]
+   ]
+  },
+  "dive": {
+   "box": [
+    99,
+    545,
+    163,
+    608
+   ],
+   "holes": [
+    [
+     120,
+     580
+    ]
+   ]
+  },
+  "rise": {
+   "box": [
+    172,
+    542,
+    225,
+    613
+   ]
+  },
+  "float": {
+   "box": [
+    240,
+    542,
+    294,
+    616
+   ],
+   "holes": [
+    [
+     244,
+     584
+    ]
+   ]
+  },
+  "land": {
+   "box": [
+    315,
+    548,
+    352,
+    605
+   ]
+  },
+  "crouch": {
+   "box": [
+    110,
+    675,
+    149,
+    728
+   ]
+  },
+  "stance": {
+   "box": [
+    174,
+    656,
+    222,
+    728
+   ]
+  },
+  "punch_a": {
+   "box": [
+    100,
+    752,
+    158,
+    821
+   ]
+  },
+  "punch_c": {
+   "box": [
+    235,
+    750,
+    300,
+    821
+   ],
+   "erase": [
+    [
+     292,
+     792,
+     301,
+     799
+    ]
+   ]
+  },
+  "chip_punch": {
+   "box": [
+    301,
+    752,
+    413,
+    821
+   ],
+   "body": [
+    308,
+    752,
+    360,
+    821
+   ]
+  },
+  "cock": {
+   "box": [
+    102,
+    866,
+    158,
+    938
+   ]
+  },
+  "cross": {
+   "box": [
+    167,
+    869,
+    230,
+    938
+   ]
+  },
+  "reach_a": {
+   "box": [
+    100,
+    970,
+    166,
+    1040
+   ]
+  },
+  "reach_b": {
+   "box": [
+    168,
+    969,
+    233,
+    1040
+   ]
+  },
+  "reach_c": {
+   "box": [
+    235,
+    969,
+    300,
+    1040
+   ],
+   "erase": [
+    [
+     286,
+     1021,
+     301,
+     1026
+    ]
+   ]
+  },
+  "card_spin": {
+   "box": [
+    301,
+    953,
+    423,
+    1038
+   ],
+   "body": [
+    330,
+    953,
+    382,
+    1038
+   ]
+  },
+  "chip_thrust": {
+   "box": [
+    433,
+    970,
+    529,
+    1040
+   ],
+   "body": [
+    433,
+    970,
+    492,
+    1040
+   ]
+  },
+  "swirl_wind": {
+   "box": [
+    105,
+    1082,
+    168,
+    1150
+   ]
+  },
+  "swirl_slash": {
+   "box": [
+    195,
+    1081,
+    291,
+    1150
+   ],
+   "body": [
+    225,
+    1081,
+    277,
+    1150
+   ]
+  },
+  "all_in": {
+   "box": [
+    309,
+    1077,
+    505,
+    1151
+   ],
+   "body": [
+    309,
+    1077,
+    367,
+    1151
+   ]
+  },
+  "chips_ready": {
+   "box": [
+    109,
+    1283,
+    152,
+    1363
+   ]
+  },
+  "chip_up": {
+   "box": [
+    313,
+    1282,
+    356,
+    1363
+   ]
+  },
+  "hit_a": {
+   "box": [
+    181,
+    1396,
+    226,
+    1482
+   ]
+  },
+  "hit_b": {
+   "box": [
+    248,
+    1396,
+    292,
+    1482
+   ]
+  },
+  "fall_a": {
+   "box": [
+    311,
+    1413,
+    365,
+    1481
+   ]
+  },
+  "fall_b": {
+   "box": [
+    373,
+    1426,
+    430,
+    1482
+   ]
+  },
+  "floor_curl": {
+   "box": [
+    438,
+    1463,
+    498,
+    1482
+   ]
+  },
+  "floor_side": {
+   "box": [
+    508,
+    1463,
+    567,
+    1483
+   ]
+  },
+  "floor_flat": {
+   "box": [
+    100,
+    1716,
+    158,
+    1737
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand_c",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_c",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_d",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_e",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_f",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_a",
+   "class": "lean"
+  },
+  "run1": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "run2": {
+   "pose": "run_c",
+   "class": "lean"
+  },
+  "run3": {
+   "pose": "run_d",
+   "class": "lean"
+  },
+  "run4": {
+   "pose": "run_e",
+   "class": "lean"
+  },
+  "run5": {
+   "pose": "run_f",
+   "class": "lean"
+  },
+  "run6": {
+   "pose": "run_g",
+   "class": "lean"
+  },
+  "run7": {
+   "pose": "run_h",
+   "class": "lean"
+  },
+  "jump0": {
+   "pose": "rise",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "rise",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "float",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "float",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "guard_a",
+   "class": "lean"
+  },
+  "blockEnter": {
+   "pose": "guard_b",
+   "class": "lean"
+  },
+  "hit0": {
+   "pose": "hit_a",
+   "class": "upright"
+  },
+  "hit1": {
+   "pose": "hit_b",
+   "class": "upright"
+  },
+  "kd0": {
+   "pose": "fall_a",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "fall_b",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "floor_curl",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor_side",
+   "class": "low"
+  },
+  "kd4": {
+   "pose": "floor_flat",
+   "class": "low"
+  },
+  "p1_0": {
+   "pose": "stance",
+   "class": "lean"
+  },
+  "p1_1": {
+   "pose": "punch_a",
+   "class": "lean"
+  },
+  "p1_2": {
+   "pose": "stance",
+   "class": "lean"
+  },
+  "p2_0": {
+   "pose": "cock",
+   "class": "lean"
+  },
+  "p2_1": {
+   "pose": "cross",
+   "class": "lean"
+  },
+  "p2_2": {
+   "pose": "cock",
+   "class": "lean"
+  },
+  "p3_0": {
+   "pose": "reach_a",
+   "class": "lean"
+  },
+  "p3_1": {
+   "pose": "reach_b",
+   "class": "lean"
+  },
+  "p3_2": {
+   "pose": "chip_punch",
+   "class": "lean"
+  },
+  "p3_3": {
+   "pose": "reach_c",
+   "class": "lean"
+  },
+  "p3_4": {
+   "pose": "punch_c",
+   "class": "lean"
+  },
+  "p3_5": {
+   "pose": "stance",
+   "class": "lean"
+  },
+  "dj_0": {
+   "pose": "dive",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "dive",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "dive",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "land",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "dive",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "slide_kick",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "slide_kick",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "land",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "crouch",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "stance",
+   "class": "lean"
+  },
+  "sp_0": {
+   "pose": "swirl_wind",
+   "class": "lean"
+  },
+  "sp_1": {
+   "pose": "all_in",
+   "class": "lean"
+  },
+  "sp_2": {
+   "pose": "chip_thrust",
+   "class": "lean"
+  },
+  "sp_3": {
+   "pose": "swirl_wind",
+   "class": "lean"
+  },
+  "sp_4": {
+   "pose": "all_in",
+   "class": "lean"
+  },
+  "sp_5": {
+   "pose": "chip_thrust",
+   "class": "lean"
+  },
+  "b1_0": {
+   "pose": "chip_up",
+   "class": "upright"
+  },
+  "b1_1": {
+   "pose": "card_spin",
+   "class": "lean"
+  },
+  "b1_2": {
+   "pose": "card_spin",
+   "class": "lean"
+  },
+  "b1_3": {
+   "pose": "swirl_slash",
+   "class": "lean"
+  },
+  "b1_4": {
+   "pose": "swirl_wind",
+   "class": "lean"
+  },
+  "b1_5": {
+   "pose": "chips_ready",
+   "class": "upright"
+  }
+ }
+}

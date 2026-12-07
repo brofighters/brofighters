@@ -1,0 +1,610 @@
+{
+ "source": "art/gastro-sian/gastro-sian-sprite-sheet-draft.png",
+ "oldSheet": "art/gastro-sian/gastro-sian-row-sheet-before-rebuild.png",
+ "oldJson": "art/gastro-sian/gastro-sian-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand_a"
+ },
+ "poses": {
+  "stand_a": {
+   "box": [
+    42,
+    18,
+    114,
+    151
+   ]
+  },
+  "stand_b": {
+   "box": [
+    170,
+    19,
+    242,
+    151
+   ]
+  },
+  "stand_c": {
+   "box": [
+    298,
+    18,
+    370,
+    151
+   ]
+  },
+  "walk_stride_a": {
+   "box": [
+    29,
+    176,
+    122,
+    300
+   ]
+  },
+  "walk_stride_c": {
+   "box": [
+    422,
+    175,
+    511,
+    296
+   ]
+  },
+  "walk_pass_a": {
+   "box": [
+    563,
+    174,
+    640,
+    300
+   ]
+  },
+  "walk_pass_b": {
+   "box": [
+    702,
+    175,
+    779,
+    301
+   ]
+  },
+  "run_a": {
+   "box": [
+    27,
+    315,
+    125,
+    436
+   ]
+  },
+  "run_dust_a": {
+   "box": [
+    149,
+    320,
+    290,
+    439
+   ],
+   "body": [
+    182,
+    320,
+    290,
+    439
+   ]
+  },
+  "run_dust_b": {
+   "box": [
+    306,
+    314,
+    439,
+    439
+   ],
+   "body": [
+    335,
+    314,
+    439,
+    439
+   ]
+  },
+  "run_b": {
+   "box": [
+    476,
+    313,
+    597,
+    437
+   ]
+  },
+  "run_c": {
+   "box": [
+    637,
+    316,
+    750,
+    437
+   ]
+  },
+  "run_d": {
+   "box": [
+    789,
+    317,
+    904,
+    438
+   ]
+  },
+  "guard": {
+   "box": [
+    41,
+    455,
+    125,
+    588
+   ]
+  },
+  "jab": {
+   "box": [
+    382,
+    454,
+    519,
+    588
+   ]
+  },
+  "arc_punch": {
+   "box": [
+    553,
+    457,
+    719,
+    588
+   ],
+   "body": [
+    553,
+    457,
+    650,
+    588
+   ]
+  },
+  "scope_whip": {
+   "box": [
+    753,
+    459,
+    938,
+    588
+   ],
+   "body": [
+    753,
+    459,
+    842,
+    588
+   ]
+  },
+  "gloves_up_a": {
+   "box": [
+    36,
+    609,
+    113,
+    741
+   ]
+  },
+  "gloves_up_b": {
+   "box": [
+    160,
+    609,
+    235,
+    742
+   ]
+  },
+  "dish_block": {
+   "box": [
+    285,
+    609,
+    362,
+    742
+   ]
+  },
+  "wince": {
+   "box": [
+    518,
+    610,
+    613,
+    741
+   ]
+  },
+  "fold": {
+   "box": [
+    658,
+    613,
+    758,
+    741
+   ]
+  },
+  "wind_up": {
+   "box": [
+    43,
+    765,
+    122,
+    901
+   ]
+  },
+  "rise": {
+   "box": [
+    166,
+    760,
+    246,
+    903
+   ]
+  },
+  "fly_punch": {
+   "box": [
+    302,
+    762,
+    417,
+    893
+   ]
+  },
+  "tuck": {
+   "box": [
+    467,
+    760,
+    575,
+    873
+   ]
+  },
+  "land_a": {
+   "box": [
+    616,
+    794,
+    718,
+    900
+   ]
+  },
+  "land_b": {
+   "box": [
+    760,
+    806,
+    859,
+    901
+   ]
+  },
+  "scope_ready": {
+   "box": [
+    37,
+    921,
+    153,
+    1052
+   ],
+   "body": [
+    37,
+    921,
+    117,
+    1052
+   ]
+  },
+  "scope_up": {
+   "box": [
+    196,
+    918,
+    335,
+    1052
+   ],
+   "body": [
+    196,
+    918,
+    292,
+    1052
+   ]
+  },
+  "scope_low": {
+   "box": [
+    761,
+    978,
+    957,
+    1103
+   ],
+   "body": [
+    761,
+    978,
+    852,
+    1103
+   ]
+  },
+  "scope_down": {
+   "box": [
+    33,
+    1081,
+    189,
+    1214
+   ],
+   "body": [
+    33,
+    1081,
+    127,
+    1214
+   ]
+  },
+  "scope_fwd": {
+   "box": [
+    207,
+    1080,
+    382,
+    1214
+   ],
+   "body": [
+    207,
+    1080,
+    302,
+    1214
+   ]
+  },
+  "fall_back": {
+   "box": [
+    387,
+    1080,
+    499,
+    1165
+   ]
+  },
+  "floor_flat": {
+   "box": [
+    35,
+    1249,
+    170,
+    1300
+   ]
+  },
+  "floor_curl": {
+   "box": [
+    392,
+    1226,
+    496,
+    1295
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand_c",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_stride_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_pass_a",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_stride_c",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_pass_b",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_stride_a",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_pass_b",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_a",
+   "class": "lean"
+  },
+  "run1": {
+   "pose": "run_dust_a",
+   "class": "lean"
+  },
+  "run2": {
+   "pose": "run_dust_b",
+   "class": "lean"
+  },
+  "run3": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "run4": {
+   "pose": "run_c",
+   "class": "lean"
+  },
+  "run5": {
+   "pose": "run_d",
+   "class": "lean"
+  },
+  "run6": {
+   "pose": "run_dust_a",
+   "class": "lean"
+  },
+  "run7": {
+   "pose": "run_b",
+   "class": "lean"
+  },
+  "jump0": {
+   "pose": "rise",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "rise",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "dish_block",
+   "class": "upright"
+  },
+  "blockEnter": {
+   "pose": "gloves_up_a",
+   "class": "upright"
+  },
+  "hit0": {
+   "pose": "wince",
+   "class": "upright"
+  },
+  "hit1": {
+   "pose": "fold",
+   "class": "upright"
+  },
+  "kd0": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "floor_curl",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor_flat",
+   "class": "low"
+  },
+  "kd4": {
+   "pose": "floor_flat",
+   "class": "low"
+  },
+  "p1_0": {
+   "pose": "guard",
+   "class": "upright"
+  },
+  "p1_1": {
+   "pose": "jab",
+   "class": "upright"
+  },
+  "p1_2": {
+   "pose": "guard",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "wind_up",
+   "class": "upright"
+  },
+  "p2_1": {
+   "pose": "arc_punch",
+   "class": "upright"
+  },
+  "p2_2": {
+   "pose": "gloves_up_b",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "scope_ready",
+   "class": "upright"
+  },
+  "p3_1": {
+   "pose": "scope_up",
+   "class": "upright"
+  },
+  "p3_2": {
+   "pose": "scope_fwd",
+   "class": "upright"
+  },
+  "p3_3": {
+   "pose": "scope_down",
+   "class": "upright"
+  },
+  "p3_4": {
+   "pose": "scope_ready",
+   "class": "upright"
+  },
+  "p3_5": {
+   "pose": "guard",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "run_d",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "run_d",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "run_d",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "land_a",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "fly_punch",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "fly_punch",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "land_b",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "land_a",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "guard",
+   "class": "upright"
+  },
+  "sp_0": {
+   "pose": "scope_up",
+   "class": "upright"
+  },
+  "sp_1": {
+   "pose": "scope_whip",
+   "class": "upright"
+  },
+  "sp_2": {
+   "pose": "scope_fwd",
+   "class": "upright"
+  },
+  "sp_3": {
+   "pose": "scope_up",
+   "class": "upright"
+  },
+  "sp_4": {
+   "pose": "scope_whip",
+   "class": "upright"
+  },
+  "sp_5": {
+   "pose": "scope_fwd",
+   "class": "upright"
+  },
+  "b1_0": {
+   "pose": "scope_ready",
+   "class": "upright"
+  },
+  "b1_1": {
+   "pose": "scope_low",
+   "class": "upright"
+  },
+  "b1_2": {
+   "pose": "scope_low",
+   "class": "upright"
+  },
+  "b1_3": {
+   "pose": "scope_down",
+   "class": "upright"
+  },
+  "b1_4": {
+   "pose": "scope_ready",
+   "class": "upright"
+  },
+  "b1_5": {
+   "pose": "guard",
+   "class": "upright"
+  }
+ }
+}

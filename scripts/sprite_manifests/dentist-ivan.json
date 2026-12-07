@@ -1,0 +1,490 @@
+{
+ "source": "art/ivan/dentist-ivan-sprite-source.png",
+ "oldSheet": "art/ivan/dentist-ivan-row-sheet-before-rebuild.png",
+ "oldJson": "art/ivan/dentist-ivan-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand"
+ },
+ "poses": {
+  "stand": {
+   "box": [
+    80,
+    25,
+    226,
+    243
+   ]
+  },
+  "walk_a": {
+   "box": [
+    324,
+    29,
+    484,
+    243
+   ]
+  },
+  "walk_b": {
+   "box": [
+    573,
+    30,
+    717,
+    243
+   ]
+  },
+  "walk_c": {
+   "box": [
+    821,
+    31,
+    955,
+    243
+   ]
+  },
+  "low_run": {
+   "box": [
+    1056,
+    36,
+    1199,
+    244
+   ]
+  },
+  "tuck": {
+   "box": [
+    1305,
+    29,
+    1460,
+    239
+   ]
+  },
+  "punch": {
+   "box": [
+    79,
+    277,
+    251,
+    487
+   ]
+  },
+  "drill_jab": {
+   "box": [
+    325,
+    279,
+    598,
+    487
+   ],
+   "body": [
+    325,
+    279,
+    470,
+    487
+   ]
+  },
+  "drill_arc": {
+   "box": [
+    626,
+    279,
+    915,
+    487
+   ],
+   "body": [
+    626,
+    279,
+    762,
+    487
+   ]
+  },
+  "shield": {
+   "box": [
+    1012,
+    282,
+    1190,
+    487
+   ],
+   "body": [
+    1012,
+    282,
+    1150,
+    487
+   ]
+  },
+  "hit": {
+   "box": [
+    1285,
+    282,
+    1462,
+    487
+   ],
+   "body": [
+    1330,
+    282,
+    1462,
+    487
+   ],
+   "holes": [
+    [
+     1352,
+     356
+    ]
+   ]
+  },
+  "fall_back": {
+   "box": [
+    61,
+    528,
+    288,
+    717
+   ],
+   "erase": [
+    [
+     223,
+     655,
+     292,
+     722
+    ],
+    [
+     180,
+     699,
+     292,
+     722
+    ],
+    [
+     212,
+     694,
+     224,
+     700
+    ]
+   ]
+  },
+  "floor": {
+   "box": [
+    354,
+    632,
+    586,
+    705
+   ]
+  },
+  "kneel": {
+   "box": [
+    1017,
+    545,
+    1159,
+    706
+   ]
+  },
+  "ready": {
+   "box": [
+    1306,
+    518,
+    1456,
+    714
+   ]
+  },
+  "aura": {
+   "box": [
+    54,
+    742,
+    256,
+    973
+   ]
+  },
+  "drill_wind": {
+   "box": [
+    329,
+    779,
+    525,
+    972
+   ],
+   "body": [
+    370,
+    779,
+    525,
+    972
+   ]
+  },
+  "dash": {
+   "box": [
+    617,
+    787,
+    845,
+    972
+   ],
+   "body": [
+    690,
+    787,
+    845,
+    972
+   ]
+  },
+  "tooth_blast": {
+   "box": [
+    890,
+    783,
+    1211,
+    972
+   ],
+   "body": [
+    915,
+    783,
+    1050,
+    972
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_c",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_c",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run1": {
+   "pose": "low_run",
+   "class": "upright"
+  },
+  "run2": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run3": {
+   "pose": "low_run",
+   "class": "upright"
+  },
+  "run4": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run5": {
+   "pose": "low_run",
+   "class": "upright"
+  },
+  "run6": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run7": {
+   "pose": "low_run",
+   "class": "upright"
+  },
+  "jump0": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "shield",
+   "class": "upright"
+  },
+  "blockEnter": {
+   "pose": "shield",
+   "class": "upright"
+  },
+  "hit0": {
+   "pose": "hit",
+   "class": "upright"
+  },
+  "hit1": {
+   "pose": "hit",
+   "class": "upright"
+  },
+  "kd0": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor",
+   "class": "low",
+   "flip": true
+  },
+  "kd4": {
+   "pose": "floor",
+   "class": "low",
+   "flip": true
+  },
+  "p1_0": {
+   "pose": "ready",
+   "class": "upright"
+  },
+  "p1_1": {
+   "pose": "punch",
+   "class": "upright"
+  },
+  "p1_2": {
+   "pose": "ready",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "ready",
+   "class": "upright"
+  },
+  "p2_1": {
+   "pose": "drill_jab",
+   "class": "upright"
+  },
+  "p2_2": {
+   "pose": "ready",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "drill_wind",
+   "class": "lean"
+  },
+  "p3_1": {
+   "pose": "drill_wind",
+   "class": "lean"
+  },
+  "p3_2": {
+   "pose": "drill_arc",
+   "class": "upright"
+  },
+  "p3_3": {
+   "pose": "drill_arc",
+   "class": "upright"
+  },
+  "p3_4": {
+   "pose": "ready",
+   "class": "upright"
+  },
+  "p3_5": {
+   "pose": "stand",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "dash",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "dash",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "dash",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "tuck",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "drill_jab",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "drill_jab",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "ready",
+   "class": "upright"
+  },
+  "sp_0": {
+   "pose": "dash",
+   "class": "lean"
+  },
+  "sp_1": {
+   "pose": "tooth_blast",
+   "class": "lean"
+  },
+  "sp_2": {
+   "pose": "drill_jab",
+   "class": "upright"
+  },
+  "sp_3": {
+   "pose": "dash",
+   "class": "lean"
+  },
+  "sp_4": {
+   "pose": "tooth_blast",
+   "class": "lean"
+  },
+  "sp_5": {
+   "pose": "drill_jab",
+   "class": "upright"
+  },
+  "b1_0": {
+   "pose": "drill_wind",
+   "class": "lean"
+  },
+  "b1_1": {
+   "pose": "aura",
+   "class": "upright"
+  },
+  "b1_2": {
+   "pose": "aura",
+   "class": "upright"
+  },
+  "b1_3": {
+   "pose": "aura",
+   "class": "upright"
+  },
+  "b1_4": {
+   "pose": "kneel",
+   "class": "low"
+  },
+  "b1_5": {
+   "pose": "ready",
+   "class": "upright"
+  }
+ }
+}
