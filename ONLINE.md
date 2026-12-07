@@ -7,7 +7,7 @@ If a later instruction contradicts this file, ask which wins, then update it.
 
 | Decision | Value |
 |---|---|
-| Online play | **Approved — build it** (supersedes the old "optional future, not planned" note) |
+| Online play | **Approved — build after the bug-fix list (TASKS.md) is done** (supersedes the old "optional future, not planned" note) |
 | Players per online room | **Up to 8** (local couch play keeps its own limit) |
 | Platform | **PC only**: desktop/laptop browser, keyboard or game controller. No touch/mobile controls. |
 | Delivery | **Pure browser, no installer.** Friends open a link; the browser downloads the art once and keeps it cached. |

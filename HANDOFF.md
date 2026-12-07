@@ -46,7 +46,8 @@ free-plan budget in **ONLINE.md**; CLAUDE.md scope updated to match.
   Login done + both names claimed (brofighters subdomain, brofighters Pages);
   deploy rules in ONLINE.md. LIVE: current offline game at play.brofighters.workers.dev,
   brofighters.pages.dev redirects to it. Deploy = `npm run deploy:cf` (manual).
-- Next step: build the room server + room codes, then online fights. Sequence
+- Galvin 2026-12-07: build online play ONLY AFTER the bug-fix list (TASKS.md) is done.
+  Then: room server + room codes, then online fights. Sequence
   against the engine bug-fix list below (both touch the sim).
 - Flagged, not done: portrait cutouts are ~17 MB of the 28 MB first download.
 
