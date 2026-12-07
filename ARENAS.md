@@ -19,8 +19,12 @@ Junior College): a **stylized, painted 2D game background** — not a photo.
   2.7 screens wide, so wider is better). Ask for 21:9.
 
 Current arenas: Raffles Institution, Raffles Junior College, Atrium, Classrooms.
-Atrium and Classrooms are currently upscaled photos (stopgap) and are to be
-replaced with stylized art made from the prompts below.
+Atrium: stylized art in (Galvin's Nano Banana image, 1584x672, used at native
+size; source kept in `art/arenas/atrium/atrium-stylized-original.webp`).
+Classrooms: still an upscaled photo (stopgap) until the stylized art arrives.
+
+When an arena image is replaced at the same path, bump `ASSET_VERSION` in
+`src/main.ts` so browsers fetch the new picture instead of a cached one.
 
 ## How to swap in new art
 

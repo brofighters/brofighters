@@ -30,8 +30,9 @@ stretches to 2400x1080 (same wide shape as the old arenas), then sharpens.
 Originals kept in `art/arenas/<name>/<name>-original.png`.
 - **Galvin wants them redone in the stylized style of the first two.** No image
   generator here, so ARENAS.md now holds the style rules + Nano Banana prompts.
-  Waiting on Galvin to bring the generated images; then swap them in per
-  ARENAS.md "How to swap in new art".
+  **Atrium stylized art swapped in** (1584x672, native size; `ASSET_VERSION`
+  bumped to `atrium-art-20261207`), checked in a live match. Classrooms art
+  still to come from Galvin. Not yet deployed to Cloudflare.
 - Verified in the dev server: both show in the picker and behind a live match.
   tsc clean. No sim change, so tests not affected.
 - Deployed to Cloudflare 2026-12-07 on Galvin's yes (`npm run deploy:cf -- game`),
