@@ -2,6 +2,24 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: menu music (BGM) DONE
+
+Galvin approved background music. Rules + track list: **AUDIO.md** (retro
+instrumentals, no vocals; national anthem dropped; RI anthem / RI songs for the
+arenas wait on sheet music or MIDI from Galvin — Claude can't learn tunes by ear).
+- `scripts/make_music.py` writes the tune as notes and renders
+  `public/assets/music/menu-theme.ogg` ("Waiting for the Fight": E minor, 150 BPM,
+  51.2 s; 12.8 s intro plays once, then 12.8 -> 51.2 s loops gaplessly).
+- `src/audio/tracks.ts` (track list + loop points), `src/audio/music.ts`
+  (Web Audio player). `main.ts`: plays on every screen except a fight, fades
+  out when a fight starts; F2 or the top-right "Music: On" button mutes (saved).
+- Debug: console `[music]` lines; `window.__broMusic` = live status + log.
+- Verified in the dev server: locked until first click, decoded 51.200 s,
+  plays on menu/character/arena screens, fades out in a fight, back on Esc,
+  F2 mute label flips. Offline render in the browser: loop repeats bars 9-32
+  sample-identical, not silent. 216/216 tests, both tsc configs clean.
+- Not done: arena (fight) music; not deployed to Cloudflare (needs Galvin's yes).
+
 ## Update 2026-12-07: two new arenas — Atrium and Classrooms
 
 Arena select now has 4 arenas: Raffles Institution, Raffles Junior College,

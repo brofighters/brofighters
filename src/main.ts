@@ -25,6 +25,7 @@ import {
 } from "./input/keyboard";
 import { Renderer, type RenderTransform, type PlayerView } from "./render/renderer";
 import { OnlineScreens } from "./net/onlineScreens";
+import { MusicPlayer } from "./audio/music";
 
 const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
 const KEY_CONFIG_STORAGE = "bro-fighters-key-config-v1";
@@ -106,6 +107,12 @@ const spriteSheets = new Map<string, HTMLImageElement>();
 input.setKeyboardConfig(keyConfig);
 loadImages();
 
+const music = new MusicPlayer(assetUrl);
+music.preload("menu");
+// Browsers only allow sound after a key press or click (see AUDIO.md).
+window.addEventListener("keydown", () => music.unlock(), { capture: true });
+window.addEventListener("pointerdown", () => music.unlock(), { capture: true });
+
 window.addEventListener("keydown", handleKeyDown);
 canvas.addEventListener("click", handleClick);
 
@@ -151,6 +158,12 @@ function assetUrl(path: string): string {
 function handleKeyDown(e: KeyboardEvent): void {
   if (e.code === "F1" || e.code === "Backquote") {
     debug = !debug;
+    e.preventDefault();
+    return;
+  }
+
+  if (e.code === "F2") {
+    music.toggleMute();
     e.preventDefault();
     return;
   }
@@ -205,6 +218,11 @@ function handleClick(e: MouseEvent): void {
   const y = (e.clientY - rect.top) * scaleY;
   const hit = buttons.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
   if (!hit) return;
+
+  if (hit.id === "music") {
+    music.toggleMute();
+    return;
+  }
 
   if (hit.id.startsWith("online:")) {
     if (online.handleClick(hit.id) === "exit") screen = "mainMenu";
@@ -349,6 +367,12 @@ function drawCurrentScreen(): void {
   else if (screen === "arenaSelect") drawArenaSelect();
   else if (screen === "moveList") drawMoveList();
   else if (screen === "online") online.draw();
+  drawMusicButton();
+}
+
+function drawMusicButton(): void {
+  const label = music.status.muted ? "Music: Off (F2)" : "Music: On (F2)";
+  drawButton("music", label, W - 178, 14, 164, 30);
 }
 
 function beginMenu(title: string, subtitle = ""): void {
@@ -649,6 +673,8 @@ const MAX_ACCUM = 0.25;
 function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, MAX_ACCUM);
   lastTime = now;
+
+  music.want(screen === "play" ? null : "menu");
 
   if (screen !== "play") {
     drawCurrentScreen();
