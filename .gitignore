@@ -7,3 +7,4 @@ dist/
 .cf-auth/
 .wrangler/
 .env
+dist-cf/

@@ -1,0 +1,13 @@
+// Cloudflare Worker "play" -> https://play.brofighters.workers.dev
+// Deploy ONLY via `npm run deploy:cf` (scripts/deploy-cloudflare.mjs), which
+// points wrangler at the Bro Fighters account. Plain `wrangler deploy` would use
+// this PC's global login = the Jio Kaki account. See ONLINE.md "Deploy login".
+{
+  "name": "play",
+  "account_id": "6507bfd54bc46f68f29788feac4d319d",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist-cf",
+    "not_found_handling": "single-page-application"
+  }
+}

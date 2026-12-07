@@ -39,6 +39,19 @@ Set up and verified 2026-12-07:
   creation only) so it gets a `.pages.dev` address. Live after first deploy.
 - wrangler 4 is a devDependency of this repo.
 
+### Deploying (live since 2026-12-07)
+
+- **`npm run deploy:cf`** — builds and deploys both. `-- game` or `-- home` for one.
+  Script: `scripts/deploy-cloudflare.mjs` (sets the account + login env vars).
+- Game: Worker `play` (config `wrangler.jsonc`) serves a root-path build in
+  `dist-cf/` (gitignored). Currently the offline/local game; the online room
+  server will be added to this same Worker.
+- Home: `cloudflare/home/` → Pages `brofighters`, a **302** (temporary) redirect
+  to the game, so it can become a real landing page later without browsers
+  being stuck on a cached redirect.
+- Not automatic: pushing to GitHub still only updates the old GitHub Pages copy.
+  Cloudflare updates only when `npm run deploy:cf` is run.
+
 ## Technical decisions (Claude's)
 
 - **Server is the referee.** One Durable Object per room runs the same `step()`
