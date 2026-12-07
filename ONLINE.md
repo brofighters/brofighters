@@ -14,7 +14,15 @@ If a later instruction contradicts this file, ask which wins, then update it.
 | Hosting | **Cloudflare Workers + Durable Objects, free plan** (same setup as Jio Kaki) |
 | Audience / lag | Friends in Singapore. Galvin accepted the expected lag (~20-50 ms round trip). |
 | Joining | One player creates a room, others type a short room code. |
-| Cloudflare account | **Pending Galvin's answer.** Claude recommends reusing the Jio Kaki account (already logged in on this PC). |
+| Cloudflare account | **New dedicated account** (created 2026-12-07), separate from Jio Kaki — Bro Fighters gets its own full free allowance. |
+| Game address | **play.brofighters.workers.dev** — Worker named `play` on account subdomain `brofighters` |
+| Home address | **brofighters.pages.dev** — Pages project `brofighters` (checked free 2026-12-07). Default: redirect to the game, same as jiokaki.pages.dev, unless Galvin asks for a real landing page. |
+
+### Deploy login (this PC)
+
+The PC's global Cloudflare login (wrangler) belongs to the **Jio Kaki** account
+and must stay that way. Bro Fighters keeps its own separate login inside the
+project (gitignored), so deploying one game never touches the other.
 
 ## Technical decisions (Claude's)
 
@@ -41,8 +49,8 @@ If a later instruction contradicts this file, ask which wins, then update it.
 
 - Over any free limit → online play errors until **00:00 UTC = 8am SGT**.
   Fix if it ever bites: Workers Paid plan, US$5/month, removes the hard stop.
-- Free limits are **per Cloudflare account**: sharing the Jio Kaki account means
-  both games share one daily allowance.
+- Free limits are **per Cloudflare account** — Bro Fighters has its own account,
+  so Jio Kaki usage never eats into this budget.
 - If clients sent input every tick (60/s) the same budget would last ~1 hour/day.
 
 ## Known follow-ups (not part of this spec)
