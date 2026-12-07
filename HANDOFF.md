@@ -12,10 +12,10 @@ stretches to 2400x1080 (same wide shape as the old arenas), then sharpens.
 Originals kept in `art/arenas/<name>/<name>-original.png`.
 - Verified in the dev server: both show in the picker and behind a live match.
   tsc clean. No sim change, so tests not affected.
-- Not deployed to Cloudflare (needs Galvin's yes). GitHub Pages deploys on push.
-- Committed alone: the working tree also holds another session's uncommitted
-  Task 5 work (`src/sim/*`, character JSONs, tests, `scripts/retime-task5.mjs`),
-  which was left untouched.
+- Deployed to Cloudflare 2026-12-07 on Galvin's yes (`npm run deploy:cf -- game`),
+  from a clean tree at 710910a, so the live site has the arenas AND Task 5's
+  slower pace / guard break. Both arena PNGs checked byte-for-byte on
+  play.brofighters.workers.dev; 215/215 tests green before deploying.
 
 ## Update 2026-12-07: TASKS.md Task 5 DONE (slower pace, commitment, guard break)
 
