@@ -2,6 +2,24 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: SPECIALS ARE TAPS, STRICT ORDER (not deployed)
+
+Galvin's call (phones can't hold block easily): specials no longer need block
+HELD. Tap block, direction, attack/jump; the whole thing within 0.5s; exact
+order with no extra taps between (block, up, up, attack does NOT fire).
+Rule in **SPECIALS.md "Input format"**. Code: `matchSequence` / `pushCommands`
+in `src/sim/step.ts` (`blockHeld` removed from `BufferedCommand`). Menu hint
+in `index.html` updated.
+- Verified: 229 tests (A3 block in `test/engine-fixes.test.ts` rewritten),
+  both tsc configs, live keyboard check in the dev game (tap = special, double
+  tap / stray tap / too slow = normal jump, holding block still works).
+- NOT deployed to Cloudflare: online play keeps the old rule until
+  `npm run deploy:cf` (game + server must go together).
+- Undoes Task 1's A3 "accidental specials" guard; the 0.5s + strict order is
+  now the only guard.
+- Risk to watch: phone D-pad diagonals (8 slices) can add a stray up/down tap
+  while sliding to forward, which now breaks the sequence.
+
 ## Update 2026-12-07: INVITE LINKS DONE + deployed
 
 Lobby has **Copy Invite Link (C)**: copies `play.brofighters.workers.dev/?join=CODE`

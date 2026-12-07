@@ -56,7 +56,7 @@ const onFloor = (s: GameState, id: number) =>
 /** Rising Fist (brawler's special) data, used to force a knockdown. */
 const SPECIAL = CHARACTERS.brawler.specials[0];
 
-/** Fire the brawler special from P0 with block held throughout. */
+/** Fire the brawler special from P0 (block held throughout, which still works). */
 function fireSpecial(s: GameState): void {
   const [, dir, btn] = SPECIAL.inputSequence;
   const dirPress: Press = dir === "up" ? { up: true } : dir === "down" ? { down: true } : { right: true };
@@ -181,22 +181,24 @@ describe("A2: no attack in mid-air", () => {
   });
 });
 
-describe("A3: specials need block HELD on the final button", () => {
+describe("A3: specials are taps in exact order within 0.5s (SPECIALS.md)", () => {
   const [, dir, btn] = SPECIAL.inputSequence;
   const dirPress: Press = dir === "up" ? { up: true } : dir === "down" ? { down: true } : { right: true };
   const btnPress: Press = btn === "jump" ? { jump: true } : { punch: true };
+  // A direction that is NOT the special's, used as a stray tap.
+  const otherDir: Press = dir === "down" ? { up: true } : { down: true };
 
-  it("tapping and releasing block does not arm a special", () => {
+  it("tapping block, direction, button (nothing held) fires the special", () => {
     const s = duel(400, 1200);
-    tick(s, { block: true }); // tap block
-    tick(s, {}); // release
+    tick(s, { block: true });
+    tick(s, {});
     tick(s, { ...dirPress });
     tick(s, {});
     tick(s, { ...btnPress });
-    expect(s.fighters[0].state).not.toBe(SPECIAL.state);
+    expect(s.fighters[0].state).toBe(SPECIAL.state);
   });
 
-  it("holding block through the sequence fires the special", () => {
+  it("holding block through the sequence still fires the special", () => {
     const s = duel(400, 1200);
     tick(s, { block: true });
     tick(s, { block: true, ...dirPress });
@@ -205,28 +207,70 @@ describe("A3: specials need block HELD on the final button", () => {
     expect(s.fighters[0].state).toBe(SPECIAL.state);
   });
 
-  it("tap block, walk forward, punch = a normal punch, not a special", () => {
-    // The exact accident from the review, on a character whose special IS
-    // block+forward+punch (Baller Bin's Oil Futures).
+  it("pressing block and the direction on the same frame still counts", () => {
+    const s = duel(400, 1200);
+    tick(s, { block: true, ...dirPress });
+    tick(s, {});
+    tick(s, { ...btnPress });
+    expect(s.fighters[0].state).toBe(SPECIAL.state);
+  });
+
+  it("the direction tapped twice (block, dir, dir, button) does NOT fire", () => {
+    const s = duel(400, 1200);
+    tick(s, { block: true });
+    tick(s, {});
+    tick(s, { ...dirPress });
+    tick(s, {});
+    tick(s, { ...dirPress });
+    tick(s, {});
+    tick(s, { ...btnPress });
+    expect(s.fighters[0].state).not.toBe(SPECIAL.state);
+  });
+
+  it("a different tap in between (block, other, dir, button) does NOT fire", () => {
+    const s = duel(400, 1200);
+    tick(s, { block: true });
+    tick(s, {});
+    tick(s, { ...otherDir });
+    tick(s, {});
+    tick(s, { ...dirPress });
+    tick(s, {});
+    tick(s, { ...btnPress });
+    expect(s.fighters[0].state).not.toBe(SPECIAL.state);
+  });
+
+  it("taking longer than 0.5s from block to button does NOT fire", () => {
+    const s = duel(400, 1200);
+    tick(s, { block: true });
+    tick(s, {});
+    tick(s, { ...dirPress });
+    run(s, SPECIAL.windowTicks, {});
+    tick(s, { ...btnPress });
+    expect(s.fighters[0].state).not.toBe(SPECIAL.state);
+  });
+
+  it("block+forward+punch: tap block, tap forward, punch fires; walking a while first does not", () => {
     const bin = CHARACTERS.bin;
     const fwd = bin.specials.find((sp) => sp.inputSequence.join("+") === "block+forward+punch")!;
     expect(fwd).toBeDefined();
+
+    // Quick taps (holding forward down for a few frames is still ONE tap).
+    const t = duel(400, 1200);
+    t.fighters[0].characterId = "bin";
+    tick(t, { block: true });
+    tick(t, {});
+    run(t, 3, { right: true });
+    tick(t, { right: true, punch: true });
+    expect(t.fighters[0].state).toBe(fwd.state);
+
+    // Tap block, then walk forward for over 0.5s, then punch: a normal punch.
     const s = duel(400, 1200);
     s.fighters[0].characterId = "bin";
     tick(s, { block: true });
     tick(s, {});
-    run(s, 3, { right: true });
+    run(s, fwd.windowTicks + 5, { right: true });
     tick(s, { right: true, punch: true });
-    expect(s.fighters[0].state).not.toBe(fwd.state);
     expect(s.fighters[0].state).toBe("punch1");
-
-    // Same character, block held through the final press: the special fires.
-    const t = duel(400, 1200);
-    t.fighters[0].characterId = "bin";
-    tick(t, { block: true });
-    tick(t, { block: true, right: true });
-    tick(t, { block: true, right: true, punch: true });
-    expect(t.fighters[0].state).toBe(fwd.state);
   });
 });
 

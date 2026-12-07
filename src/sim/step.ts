@@ -377,40 +377,34 @@ function regenGuard(f: Fighter): void {
 }
 
 /**
- * In-order subsequence match constrained to a tick window. The sequence's
- * FINAL button only counts if block was held on the tick it was pressed, so a
- * tapped-and-released block can never arm a special. For each qualifying final
- * press (newest first) the earlier tokens are matched backwards, taking the
- * latest possible occurrence of each, which gives the tightest window.
+ * Strict match (SPECIALS.md, decided 2026-12-07): the sequence must be the
+ * LAST taps in the buffer, in exact order, with nothing tapped in between or
+ * after, and the first to last tap must fit inside the tick window. Taps, not
+ * holds: no button has to be held down. So block, up, up, attack does NOT
+ * match block+up+attack.
  */
 function matchSequence(
   buffer: BufferedCommand[],
   seq: CommandToken[],
   windowTicks: number,
 ): boolean {
-  if (seq.length === 0) return false;
-  const last = seq.length - 1;
-  for (let end = buffer.length - 1; end >= 0; end--) {
-    const endCmd = buffer[end];
-    if (endCmd.token !== seq[last] || !endCmd.blockHeld) continue;
-    let p = last - 1;
-    let firstTick = endCmd.tick;
-    for (let i = end - 1; i >= 0 && p >= 0; i--) {
-      if (buffer[i].token === seq[p]) {
-        firstTick = buffer[i].tick;
-        p--;
-      }
-    }
-    if (p < 0 && endCmd.tick - firstTick <= windowTicks) return true;
+  if (seq.length === 0 || buffer.length < seq.length) return false;
+  const start = buffer.length - seq.length;
+  for (let i = 0; i < seq.length; i++) {
+    if (buffer[start + i].token !== seq[i]) return false;
   }
-  return false;
+  return buffer[buffer.length - 1].tick - buffer[start].tick <= windowTicks;
 }
 
-/** Translate this tick's rising edges into facing-relative command tokens. */
+/**
+ * Translate this tick's rising edges into facing-relative command tokens.
+ * Same-tick presses are pushed in the special format's order (block, then
+ * direction, then jump/attack) so pressing two together still matches.
+ */
 function pushCommands(f: Fighter, input: InputState, tick: number): void {
-  const blockHeld = input.block;
-  const add = (token: CommandToken) => f.commandBuffer.push({ token, tick, blockHeld });
+  const add = (token: CommandToken) => f.commandBuffer.push({ token, tick });
 
+  if (edge(f.prevInput, input, "block")) add("block");
   if (edge(f.prevInput, input, "left")) add(f.facing === 1 ? "back" : "forward");
   if (edge(f.prevInput, input, "right")) add(f.facing === 1 ? "forward" : "back");
   if (edge(f.prevInput, input, "up")) add("up");
@@ -418,7 +412,6 @@ function pushCommands(f: Fighter, input: InputState, tick: number): void {
   if (edge(f.prevInput, input, "jump")) add("jump");
   if (edge(f.prevInput, input, "punch")) add("punch");
   if (edge(f.prevInput, input, "kick")) add("kick");
-  if (edge(f.prevInput, input, "block")) add("block");
 }
 
 function pruneBuffer(f: Fighter, tick: number): void {

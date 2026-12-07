@@ -20,14 +20,23 @@ block + [forward / up / down] + [attack OR jump]
   6 specials without ever clashing. The two moves that originally used `back`
   were reassigned: Template Guy's **Rising Fist** is now `block+up+jump`, and
   All-In Bay's **River Bluff** is now `block+down+jump`.
-- Buttons are pressed in sequence (block, then direction, then button) within a
-  0.5-second window (`windowTicks: 30`).
-- **Block must still be HELD when the final button (attack/jump) is pressed**
-  (decided 2026-12-07, Task 1). Tapping and releasing block never arms a
-  special — tap block, walk forward, attack gives a normal punch.
-- "forward" means the way the fighter is currently facing. There is no
-  auto-facing: you face the last left/right you pressed, and facing is frozen
-  while blocking — so turn first, then hold block.
+- **Taps, not holds (decided by Galvin 2026-12-07, replaces the earlier
+  "block must be HELD" rule — holding block is hard on phone buttons).** Each
+  button is a quick tap: block, then direction, then attack/jump. Nothing has
+  to be held. Holding block the whole time still works too.
+- **The whole sequence must land within 0.5 seconds** (`windowTicks: 30`),
+  from the first tap (block) to the last (attack/jump).
+- **Exact order, no extra taps in between.** The three taps must be the last
+  three button presses, in order. `block, up, up, attack` does NOT fire the
+  `block+up+attack` move, and neither does `block, forward, up, attack`.
+  Releasing a button is not a tap, and holding a direction down does not
+  repeat it. Buttons pressed on the very same frame count in the format's
+  order (block first, then direction, then attack/jump), so pressing two of
+  them together is fine.
+- "forward" means the way the fighter is facing when the direction is tapped.
+  There is no auto-facing: you face the last left/right you pressed. Tapping
+  the opposite way counts as `back` (which no special uses), so to fire a
+  special the other way, turn first, then do the sequence.
 - The engine already supports this format: each special in a character's JSON lists
   its `inputSequence`, e.g. `["block", "forward", "punch"]`. No engine changes needed
   to add more specials — only character data + animation frames. (`back` remains a
