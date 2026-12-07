@@ -31,7 +31,8 @@ no installer, hosted on Cloudflare Workers + Durable Objects (free plan). Full s
 and free-plan budget in **ONLINE.md** — read it before any network work.
 
 **Do NOT build yet** (these come later, do not write code or stubs for them now beyond the architecture hooks described below):
-- Mobile / touch controls (online is PC-only — see ONLINE.md)
+- Mobile / touch controls (online is PC-only — see ONLINE.md; phone-mode
+  design notes and decisions so far live in MOBILE.md, design only)
 - Weapons or item pickups
 - Sound effects polish, menus beyond a basic character select
   (Background music is APPROVED 2026-12-07 — rules in AUDIO.md.)
