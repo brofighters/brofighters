@@ -52,6 +52,10 @@ BALANCING.md ("Pace and commitment", "Guard break").
 - Follow-up same day: guard bar added to the HUD (amber, under the MP bar;
   `renderer.ts` drawHud, test in `test/renderer.test.ts`). Live-checked: a
   blocked combo drains it to near empty, releasing block refills ~half in 1 s.
+- Deployed to Cloudflare 2026-12-07 on Galvin's "deploy" (game only, 216/216
+  green): play.brofighters.workers.dev serves the Task 5 + guard-bar build (JS
+  checked byte-for-byte). The music session's unsaved `public/assets/music/`
+  was deleted from dist-cf before upload, so no music files are live.
 - Note: dev server picks a free port and serves under `/brofighters/`
   (e.g. http://localhost:5175/brofighters/) — check `preview_logs`.
 Next: TASKS.md has no Task 6 — Galvin playtests the new pace.
