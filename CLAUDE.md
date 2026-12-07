@@ -26,13 +26,15 @@ The work list that implements these lives in TASKS.md.
 
 We are building **versus mode only, running locally on one machine for in-person play sessions**. Multiple players on one screen using game controllers (plus keyboard for testing). This proves the combat feels good before we add anything else.
 
-**Online play — APPROVED 2026-12-07.** Up to 8 players per room, PC browser only,
-no installer, hosted on Cloudflare Workers + Durable Objects (free plan). Full spec
-and free-plan budget in **ONLINE.md** — read it before any network work.
+**Online play — APPROVED 2026-12-07.** Up to 8 players per room, PC and phone
+browsers, no installer, hosted on Cloudflare Workers + Durable Objects (free plan).
+Full spec and free-plan budget in **ONLINE.md** — read it before any network work.
+
+**Phone mode — APPROVED 2026-12-07** (Galvin lifted the PC-only rule). On-screen
+touch buttons for online play on phones, landscape full screen. Spec and build
+brief in **MOBILE.md**.
 
 **Do NOT build yet** (these come later, do not write code or stubs for them now beyond the architecture hooks described below):
-- Mobile / touch controls (online is PC-only — see ONLINE.md; phone-mode
-  design notes and decisions so far live in MOBILE.md, design only)
 - Weapons or item pickups
 - Sound effects polish, menus beyond a basic character select
   (Background music is APPROVED 2026-12-07 — rules in AUDIO.md.)

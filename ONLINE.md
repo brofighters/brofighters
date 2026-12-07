@@ -9,7 +9,7 @@ If a later instruction contradicts this file, ask which wins, then update it.
 |---|---|
 | Online play | **Approved — build now** (Galvin 2026-12-07, overriding his earlier "after bug fixes"; supersedes the old "optional future, not planned" note) |
 | Players per online room | **Up to 8** (local couch play keeps its own limit) |
-| Platform | **PC only**: desktop/laptop browser, keyboard or game controller. No touch/mobile controls. |
+| Platform | **PC and phone browsers** (PC-only rule lifted by Galvin 2026-12-07). PC: keyboard or game controller. Phone: on-screen touch buttons, landscape full screen — spec in MOBILE.md. |
 | Delivery | **Pure browser, no installer.** Friends open a link; the browser downloads the art once and keeps it cached. |
 | Hosting | **Cloudflare Workers + Durable Objects, free plan** (same setup as Jio Kaki) |
 | Audience / lag | Friends in Singapore. Galvin accepted the expected lag (~20-50 ms round trip). |
