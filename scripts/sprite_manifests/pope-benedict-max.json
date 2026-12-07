@@ -1,0 +1,594 @@
+{
+ "source": "art/pope-benedict-max/pope-benedict-max-sprites-source.png",
+ "oldSheet": "art/pope-benedict-max/pope-benedict-max-row-sheet-before-rebuild.png",
+ "oldJson": "art/pope-benedict-max/pope-benedict-max-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "preach_b",
+  "bodyTopY": 843,
+  "feetY": 992
+ },
+ "poses": {
+  "preach_a": {
+   "box": [
+    84,
+    808,
+    179,
+    993
+   ],
+   "holes": [
+    [
+     141,
+     878
+    ]
+   ]
+  },
+  "preach_b": {
+   "box": [
+    208,
+    810,
+    324,
+    993
+   ]
+  },
+  "arms_open": {
+   "box": [
+    353,
+    810,
+    500,
+    993
+   ]
+  },
+  "ponder": {
+   "box": [
+    518,
+    813,
+    617,
+    994
+   ]
+  },
+  "walk_a": {
+   "box": [
+    59,
+    248,
+    174,
+    431
+   ],
+   "holes": [
+    [
+     151,
+     394
+    ]
+   ]
+  },
+  "walk_b": {
+   "box": [
+    236,
+    248,
+    361,
+    431
+   ],
+   "body": [
+    262,
+    248,
+    361,
+    431
+   ]
+  },
+  "run_a": {
+   "box": [
+    418,
+    250,
+    554,
+    434
+   ],
+   "body": [
+    445,
+    250,
+    554,
+    434
+   ]
+  },
+  "run_b": {
+   "box": [
+    593,
+    254,
+    727,
+    433
+   ],
+   "body": [
+    620,
+    254,
+    727,
+    433
+   ]
+  },
+  "fly_a": {
+   "box": [
+    772,
+    265,
+    938,
+    431
+   ],
+   "body": [
+    820,
+    265,
+    938,
+    431
+   ]
+  },
+  "fly_b": {
+   "box": [
+    977,
+    267,
+    1152,
+    433
+   ],
+   "body": [
+    1030,
+    267,
+    1152,
+    433
+   ]
+  },
+  "leap_book": {
+   "box": [
+    1222,
+    245,
+    1368,
+    435
+   ],
+   "body": [
+    1240,
+    245,
+    1340,
+    435
+   ],
+   "holes": [
+    [
+     1322,
+     321
+    ]
+   ]
+  },
+  "book_windup": {
+   "box": [
+    76,
+    460,
+    305,
+    621
+   ],
+   "body": [
+    130,
+    460,
+    235,
+    621
+   ]
+  },
+  "book_swing": {
+   "box": [
+    331,
+    451,
+    579,
+    621
+   ],
+   "body": [
+    331,
+    451,
+    440,
+    621
+   ]
+  },
+  "palm": {
+   "box": [
+    599,
+    448,
+    745,
+    621
+   ],
+   "body": [
+    615,
+    448,
+    745,
+    621
+   ]
+  },
+  "guard": {
+   "box": [
+    792,
+    442,
+    928,
+    621
+   ],
+   "body": [
+    820,
+    442,
+    928,
+    621
+   ]
+  },
+  "book_thrust": {
+   "box": [
+    1166,
+    453,
+    1416,
+    621
+   ],
+   "body": [
+    1195,
+    453,
+    1295,
+    621
+   ]
+  },
+  "hit_a": {
+   "box": [
+    50,
+    639,
+    188,
+    788
+   ],
+   "holes": [
+    [
+     135,
+     707
+    ]
+   ]
+  },
+  "hit_b": {
+   "box": [
+    210,
+    634,
+    349,
+    788
+   ],
+   "holes": [
+    [
+     290,
+     705
+    ]
+   ]
+  },
+  "fall_back": {
+   "box": [
+    362,
+    642,
+    501,
+    788
+   ]
+  },
+  "tumble": {
+   "box": [
+    502,
+    656,
+    661,
+    774
+   ]
+  },
+  "floor_back": {
+   "box": [
+    691,
+    679,
+    844,
+    787
+   ]
+  },
+  "floor_dizzy": {
+   "box": [
+    870,
+    667,
+    1020,
+    788
+   ],
+   "holes": [
+    [
+     984,
+     699
+    ]
+   ]
+  },
+  "floor_flat": {
+   "box": [
+    1232,
+    714,
+    1407,
+    780
+   ]
+  },
+  "cast_book": {
+   "box": [
+    662,
+    819,
+    891,
+    993
+   ],
+   "body": [
+    725,
+    819,
+    800,
+    993
+   ],
+   "trim": {
+    "max": 50,
+    "keep": [
+     [
+      740,
+      855,
+      805,
+      915
+     ],
+     [
+      725,
+      970,
+      805,
+      996
+     ]
+    ]
+   }
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "preach_b",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "preach_a",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "preach_b",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_a",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_b",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_a",
+   "class": "upright"
+  },
+  "run1": {
+   "pose": "run_b",
+   "class": "upright"
+  },
+  "run2": {
+   "pose": "run_a",
+   "class": "upright"
+  },
+  "run3": {
+   "pose": "run_b",
+   "class": "upright"
+  },
+  "run4": {
+   "pose": "run_a",
+   "class": "upright"
+  },
+  "run5": {
+   "pose": "run_b",
+   "class": "upright"
+  },
+  "run6": {
+   "pose": "run_a",
+   "class": "upright"
+  },
+  "run7": {
+   "pose": "run_b",
+   "class": "upright"
+  },
+  "jump0": {
+   "pose": "leap_book",
+   "class": "air",
+   "lift": -6
+  },
+  "jump1": {
+   "pose": "leap_book",
+   "class": "air",
+   "lift": -6
+  },
+  "jump2": {
+   "pose": "leap_book",
+   "class": "air",
+   "lift": -6
+  },
+  "jump3": {
+   "pose": "leap_book",
+   "class": "air",
+   "lift": -6
+  },
+  "block0": {
+   "pose": "guard",
+   "class": "upright"
+  },
+  "blockEnter": {
+   "pose": "guard",
+   "class": "upright"
+  },
+  "hit0": {
+   "pose": "hit_b",
+   "class": "low"
+  },
+  "hit1": {
+   "pose": "hit_a",
+   "class": "low"
+  },
+  "kd0": {
+   "pose": "fall_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "tumble",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "floor_back",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor_dizzy",
+   "class": "low",
+   "flip": true
+  },
+  "kd4": {
+   "pose": "floor_flat",
+   "class": "low",
+   "flip": true
+  },
+  "p1_0": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "p1_1": {
+   "pose": "book_thrust",
+   "class": "upright"
+  },
+  "p1_2": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "p2_1": {
+   "pose": "book_windup",
+   "class": "low"
+  },
+  "p2_2": {
+   "pose": "preach_b",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "p3_1": {
+   "pose": "book_windup",
+   "class": "low"
+  },
+  "p3_2": {
+   "pose": "book_swing",
+   "class": "upright"
+  },
+  "p3_3": {
+   "pose": "book_swing",
+   "class": "upright"
+  },
+  "p3_4": {
+   "pose": "book_thrust",
+   "class": "upright"
+  },
+  "p3_5": {
+   "pose": "preach_b",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "fly_a",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "fly_b",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "fly_a",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "book_windup",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "leap_book",
+   "class": "air",
+   "lift": -6
+  },
+  "dja_1": {
+   "pose": "book_thrust",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "book_thrust",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "book_windup",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "dja_5": {
+   "pose": "preach_b",
+   "class": "upright"
+  },
+  "sp_0": {
+   "pose": "arms_open",
+   "class": "upright"
+  },
+  "sp_1": {
+   "pose": "cast_book",
+   "class": "upright"
+  },
+  "sp_2": {
+   "pose": "preach_a",
+   "class": "upright"
+  },
+  "sp_3": {
+   "pose": "arms_open",
+   "class": "upright"
+  },
+  "sp_4": {
+   "pose": "cast_book",
+   "class": "upright"
+  },
+  "sp_5": {
+   "pose": "preach_a",
+   "class": "upright"
+  },
+  "b1_0": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "b1_1": {
+   "pose": "palm",
+   "class": "upright"
+  },
+  "b1_2": {
+   "pose": "palm",
+   "class": "upright"
+  },
+  "b1_3": {
+   "pose": "palm",
+   "class": "upright"
+  },
+  "b1_4": {
+   "pose": "ponder",
+   "class": "upright"
+  },
+  "b1_5": {
+   "pose": "preach_b",
+   "class": "upright"
+  }
+ }
+}

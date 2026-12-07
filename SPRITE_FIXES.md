@@ -3,6 +3,102 @@
 _Audit run 2026-07-13: every cell of all 11 sheets was pixel-scanned (bounding
 boxes, feet baselines, alpha quality) and the flagged frames visually inspected._
 
+## Task 3a result (2026-12-07): Lawyer VD and Pope Benedict Max rebuilt
+
+Both sheets were re-cut from the original art at **one scale per character**
+and re-mapped pose by pose. The sections further down were written before this
+and are out of date **for these two characters only**; they still stand for the
+other eight until Task 3b.
+
+Look at these to judge the result:
+
+- `art/review/lawyer-vd-before-after.png`, `art/review/pope-benedict-max-before-after.png`
+  — every animation, old sheet above new sheet, same pixels the game draws.
+- `art/review/<char>-in-game.png` — frames captured from the running game
+  (real key inputs through the engine and the renderer).
+- `art/review/<char>-source-poses.png` — the original art with every pose that
+  is used, boxed and named.
+
+Measured (`python scripts/measure_sprites.py lawyer-vd pope-benedict-max`):
+
+| | Before | After |
+| --- | --- | --- |
+| Lawyer: height of standing frames vs idle (walk, run, punches, specials) | 46%-99% | 89%-102% |
+| Pope: same | 26%-99% | 92%-102% |
+| Feet line on grounded frames | specials drawn 14-17px above the floor | row 139 on every one |
+| Frames with no character in them | Lawyer special + dash-attack actives, Pope hit | none |
+
+Lawyer idle is 112px (head top row 28, feet row 139). The Pope's head sits
+under his mitre: mitre tip on row 4, feet on row 139 — that is the largest he
+can be, because a cell only has 139 rows above the floor line.
+
+### How the rebuild works (read before Task 3b)
+
+- `python scripts/rebuild_sprites.py poses <char>` — numbered map of the source art.
+- `python scripts/rebuild_sprites.py all <char>` — builds the sheet, writes the
+  `spriteRect` values into the character file (nothing else in it changes) and
+  writes the before/after picture.
+- `python scripts/measure_sprites.py <char>` — the size/feet check; exits with
+  an error if any frame fails.
+- Each character has one hand-written file, `scripts/sprite_manifests/<char>.json`:
+  which box of the source is which pose, and which pose each frame uses. The
+  script's header explains every field. Needs Python with Pillow, numpy, scipy.
+- The rebuilt sheets no longer use the old fixed grid of 96x148 cells in 21
+  rows. Cells are still 148 tall with the floor on row 139, but a pose with a
+  wide effect gets a wider cell (centred on the body), and identical poses are
+  stored once.
+
+Lessons from the pilot:
+
+1. **Check the source for rows drawn at different sizes before choosing the
+   idle.** The Pope's top row (the "standing" poses) is drawn about 10% bigger
+   than every other row. Using it as idle would have made him shrink the moment
+   he moved. His idle now uses the two finger-raised poses from the bottom row,
+   which match the walk and attack rows. The top row is not used at all.
+2. **Flood-fill leaves black in enclosed gaps** (between an arm and the body,
+   inside a halo). These cannot be removed by rule without eating eyes, so each
+   one is named in the manifest (`holes`). Five on the Pope, none on the Lawyer.
+3. Glowing effects drawn with a dark smudge around them leave a dirty rim; the
+   manifest's `trim` option peels it (used once, Pope's glowing book).
+4. Ground dust drawn under a pose looks wrong when that pose is used in the
+   air; `erase` removes it (two Lawyer frames).
+
+### Needs new art (these two characters)
+
+Every frame now shows the whole character at the right size, but the source
+art does not contain enough distinct poses for some animations, so poses are
+repeated. In order of how much it shows in play:
+
+**Pope Benedict Max**
+- **Walk (6 frames)** — the source has only 2 walking poses and both have the
+  legs in the same position, so he glides. Needs a real walk cycle.
+- **Run (8 frames)** — same problem, 2 poses.
+- **Jump (4 frames)** — one pose (leaping with the book raised) is held for the
+  whole jump. Needs rise, peak and fall.
+- **Idle (3 frames)** — no neutral standing pose exists at the right size; idle
+  is him wagging a raised finger. Fine in character, but a plain standing idle
+  would be better.
+- **Divine Diagnosis (special 1)** — the move is "pillar of light above him".
+  The only pillar-of-light drawing is a full scene with a tiny Pope, which
+  cannot be used. It currently plays arms open → glowing book → finger raised.
+- **Punch wind-ups** reuse the hand-on-chin "pondering" pose.
+- Block is a single pose (crouched forearm guard).
+
+**Lawyer VD**
+- **Run (8 frames)** — only 3 running poses in the source (two push-offs and
+  one mid-stride). Sizes are right, but it is a short loop.
+- **Jump (4 frames)** — no peak or falling pose; it uses the leap pose, then
+  the mid-stride running pose.
+- **Dash-jump (3 frames)** — one pose (sprint lean) held.
+- **Hit (2 frames)** — one flinch pose used for both.
+- **Walk (6 frames)** — 4 poses; works, the briefcase swings front to back.
+- Block is a single pose (briefcase shield).
+
+**Both**: special 3 (Objection! / Miracle Cure) is still the coloured
+placeholder box, untouched as instructed. The Lawyer's source has an unused
+"pointing with purple scales emblem" pose that would suit Objection!.
+Get-up poses exist in both sources but the game has no get-up animation yet.
+
 ## The three problems, in plain language
 
 1. **The character changes size mid-move.** For "action" frames (jump peaks,

@@ -1,0 +1,762 @@
+{
+ "source": "art/lawyer-vd/lawyer-vd-sprite-sheet-draft.png",
+ "oldSheet": "art/lawyer-vd/lawyer-vd-row-sheet-before-rebuild.png",
+ "oldJson": "art/lawyer-vd/lawyer-vd-spriterects-before-rebuild.json",
+ "scale": {
+  "pose": "stand_a",
+  "bodyTopY": 21,
+  "feetY": 145
+ },
+ "poses": {
+  "stand_a": {
+   "box": [
+    48,
+    21,
+    119,
+    147
+   ]
+  },
+  "stand_b": {
+   "box": [
+    170,
+    22,
+    239,
+    146
+   ]
+  },
+  "stand_gavel": {
+   "box": [
+    407,
+    25,
+    509,
+    145
+   ],
+   "body": [
+    407,
+    25,
+    470,
+    145
+   ]
+  },
+  "walk_case_a": {
+   "box": [
+    25,
+    170,
+    113,
+    283
+   ],
+   "body": [
+    48,
+    170,
+    113,
+    283
+   ]
+  },
+  "run_push_a": {
+   "box": [
+    145,
+    170,
+    241,
+    284
+   ],
+   "body": [
+    172,
+    170,
+    241,
+    284
+   ]
+  },
+  "run_push_b": {
+   "box": [
+    265,
+    168,
+    363,
+    284
+   ],
+   "body": [
+    292,
+    168,
+    363,
+    284
+   ]
+  },
+  "run_tuck": {
+   "box": [
+    410,
+    170,
+    493,
+    284
+   ]
+  },
+  "walk_case_pass": {
+   "box": [
+    540,
+    171,
+    623,
+    284
+   ],
+   "body": [
+    560,
+    171,
+    623,
+    284
+   ]
+  },
+  "walk_case_b": {
+   "box": [
+    661,
+    170,
+    756,
+    283
+   ],
+   "body": [
+    690,
+    170,
+    756,
+    283
+   ]
+  },
+  "walk_case_c": {
+   "box": [
+    791,
+    171,
+    881,
+    284
+   ],
+   "body": [
+    815,
+    171,
+    881,
+    284
+   ]
+  },
+  "sprint": {
+   "box": [
+    36,
+    310,
+    125,
+    408
+   ],
+   "body": [
+    50,
+    310,
+    125,
+    408
+   ]
+  },
+  "gavel_lunge_a": {
+   "box": [
+    154,
+    311,
+    294,
+    410
+   ],
+   "body": [
+    185,
+    311,
+    265,
+    410
+   ]
+  },
+  "gavel_lunge_b": {
+   "box": [
+    312,
+    310,
+    446,
+    409
+   ],
+   "body": [
+    340,
+    310,
+    415,
+    409
+   ]
+  },
+  "gavel_lunge_c": {
+   "box": [
+    486,
+    313,
+    619,
+    408
+   ],
+   "body": [
+    500,
+    313,
+    585,
+    408
+   ]
+  },
+  "gavel_lunge_d": {
+   "box": [
+    645,
+    310,
+    777,
+    408
+   ],
+   "body": [
+    655,
+    310,
+    745,
+    408
+   ]
+  },
+  "case_thrust": {
+   "box": [
+    46,
+    435,
+    157,
+    551
+   ],
+   "body": [
+    46,
+    435,
+    115,
+    551
+   ]
+  },
+  "case_swing": {
+   "box": [
+    227,
+    437,
+    363,
+    551
+   ],
+   "body": [
+    227,
+    437,
+    300,
+    551
+   ]
+  },
+  "gavel_raise": {
+   "box": [
+    423,
+    432,
+    508,
+    551
+   ],
+   "body": [
+    430,
+    440,
+    508,
+    551
+   ]
+  },
+  "gavel_strike": {
+   "box": [
+    822,
+    437,
+    972,
+    553
+   ],
+   "body": [
+    850,
+    437,
+    935,
+    552
+   ]
+  },
+  "paper_point": {
+   "box": [
+    47,
+    580,
+    179,
+    698
+   ],
+   "body": [
+    47,
+    580,
+    135,
+    698
+   ]
+  },
+  "paper_toss": {
+   "box": [
+    230,
+    581,
+    366,
+    697
+   ],
+   "body": [
+    230,
+    581,
+    321,
+    697
+   ]
+  },
+  "paper_serve": {
+   "box": [
+    410,
+    581,
+    580,
+    697
+   ],
+   "body": [
+    410,
+    581,
+    505,
+    697
+   ]
+  },
+  "poke": {
+   "box": [
+    599,
+    587,
+    719,
+    697
+   ],
+   "body": [
+    599,
+    587,
+    700,
+    697
+   ]
+  },
+  "paper_storm": {
+   "box": [
+    738,
+    582,
+    988,
+    697
+   ],
+   "body": [
+    785,
+    582,
+    875,
+    697
+   ]
+  },
+  "guard_a": {
+   "box": [
+    46,
+    721,
+    116,
+    839
+   ]
+  },
+  "guard_b": {
+   "box": [
+    153,
+    721,
+    221,
+    839
+   ]
+  },
+  "case_up": {
+   "box": [
+    268,
+    721,
+    346,
+    839
+   ],
+   "body": [
+    268,
+    721,
+    325,
+    839
+   ]
+  },
+  "guard_c": {
+   "box": [
+    389,
+    721,
+    460,
+    839
+   ]
+  },
+  "case_shield": {
+   "box": [
+    491,
+    723,
+    579,
+    839
+   ],
+   "body": [
+    491,
+    723,
+    545,
+    839
+   ]
+  },
+  "flinch": {
+   "box": [
+    731,
+    721,
+    810,
+    839
+   ]
+  },
+  "knocked_back": {
+   "box": [
+    850,
+    734,
+    961,
+    830
+   ],
+   "erase": [
+    [
+     850,
+     819,
+     908,
+     832
+    ]
+   ]
+  },
+  "fist": {
+   "box": [
+    43,
+    869,
+    131,
+    996
+   ]
+  },
+  "leap": {
+   "box": [
+    164,
+    863,
+    247,
+    990
+   ]
+  },
+  "gavel_land": {
+   "box": [
+    425,
+    867,
+    544,
+    998
+   ],
+   "body": [
+    465,
+    867,
+    535,
+    992
+   ]
+  },
+  "point_relaxed": {
+   "box": [
+    170,
+    1032,
+    274,
+    1156
+   ]
+  },
+  "gavel_down": {
+   "box": [
+    436,
+    1046,
+    558,
+    1155
+   ],
+   "body": [
+    436,
+    1046,
+    520,
+    1155
+   ]
+  },
+  "floor_back": {
+   "box": [
+    35,
+    1202,
+    182,
+    1265
+   ]
+  },
+  "floor_dizzy": {
+   "box": [
+    215,
+    1206,
+    347,
+    1275
+   ]
+  },
+  "floor_side": {
+   "box": [
+    380,
+    1210,
+    484,
+    1280
+   ]
+  },
+  "gavel_lunge_air": {
+   "box": [
+    312,
+    310,
+    446,
+    409
+   ],
+   "body": [
+    340,
+    310,
+    415,
+    409
+   ],
+   "erase": [
+    [
+     312,
+     391,
+     372,
+     411
+    ]
+   ]
+  }
+ },
+ "frames": {
+  "idle0": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "idle1": {
+   "pose": "stand_b",
+   "class": "upright"
+  },
+  "idle2": {
+   "pose": "stand_a",
+   "class": "upright"
+  },
+  "walk0": {
+   "pose": "walk_case_a",
+   "class": "upright"
+  },
+  "walk1": {
+   "pose": "walk_case_pass",
+   "class": "upright"
+  },
+  "walk2": {
+   "pose": "walk_case_b",
+   "class": "upright"
+  },
+  "walk3": {
+   "pose": "walk_case_a",
+   "class": "upright"
+  },
+  "walk4": {
+   "pose": "walk_case_pass",
+   "class": "upright"
+  },
+  "walk5": {
+   "pose": "walk_case_c",
+   "class": "upright"
+  },
+  "run0": {
+   "pose": "run_push_a",
+   "class": "upright"
+  },
+  "run1": {
+   "pose": "run_tuck",
+   "class": "upright"
+  },
+  "run2": {
+   "pose": "run_push_b",
+   "class": "upright"
+  },
+  "run3": {
+   "pose": "run_tuck",
+   "class": "upright"
+  },
+  "run4": {
+   "pose": "run_push_a",
+   "class": "upright"
+  },
+  "run5": {
+   "pose": "run_tuck",
+   "class": "upright"
+  },
+  "run6": {
+   "pose": "run_push_b",
+   "class": "upright"
+  },
+  "run7": {
+   "pose": "run_tuck",
+   "class": "upright"
+  },
+  "jump0": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump1": {
+   "pose": "leap",
+   "class": "air"
+  },
+  "jump2": {
+   "pose": "run_tuck",
+   "class": "air"
+  },
+  "jump3": {
+   "pose": "run_tuck",
+   "class": "air"
+  },
+  "block0": {
+   "pose": "case_shield",
+   "class": "upright"
+  },
+  "blockEnter": {
+   "pose": "case_shield",
+   "class": "upright"
+  },
+  "hit0": {
+   "pose": "flinch",
+   "class": "upright"
+  },
+  "hit1": {
+   "pose": "flinch",
+   "class": "upright"
+  },
+  "kd0": {
+   "pose": "knocked_back",
+   "class": "low"
+  },
+  "kd1": {
+   "pose": "knocked_back",
+   "class": "low"
+  },
+  "kd2": {
+   "pose": "floor_side",
+   "class": "low"
+  },
+  "kd3": {
+   "pose": "floor_dizzy",
+   "class": "low"
+  },
+  "kd4": {
+   "pose": "floor_back",
+   "class": "low"
+  },
+  "p1_0": {
+   "pose": "guard_a",
+   "class": "upright"
+  },
+  "p1_1": {
+   "pose": "fist",
+   "class": "upright"
+  },
+  "p1_2": {
+   "pose": "guard_c",
+   "class": "upright"
+  },
+  "p2_0": {
+   "pose": "point_relaxed",
+   "class": "upright"
+  },
+  "p2_1": {
+   "pose": "poke",
+   "class": "low"
+  },
+  "p2_2": {
+   "pose": "guard_b",
+   "class": "upright"
+  },
+  "p3_0": {
+   "pose": "case_up",
+   "class": "upright"
+  },
+  "p3_1": {
+   "pose": "case_shield",
+   "class": "upright"
+  },
+  "p3_2": {
+   "pose": "case_swing",
+   "class": "upright"
+  },
+  "p3_3": {
+   "pose": "case_thrust",
+   "class": "upright"
+  },
+  "p3_4": {
+   "pose": "case_up",
+   "class": "upright"
+  },
+  "p3_5": {
+   "pose": "guard_a",
+   "class": "upright"
+  },
+  "dj_0": {
+   "pose": "sprint",
+   "class": "air"
+  },
+  "dj_1": {
+   "pose": "sprint",
+   "class": "air"
+  },
+  "dj_2": {
+   "pose": "sprint",
+   "class": "air"
+  },
+  "dj_3": {
+   "pose": "gavel_land",
+   "class": "low"
+  },
+  "dja_0": {
+   "pose": "gavel_lunge_air",
+   "class": "air"
+  },
+  "dja_1": {
+   "pose": "gavel_lunge_c",
+   "class": "air"
+  },
+  "dja_2": {
+   "pose": "gavel_lunge_d",
+   "class": "air"
+  },
+  "dja_3": {
+   "pose": "gavel_land",
+   "class": "low"
+  },
+  "dja_4": {
+   "pose": "gavel_down",
+   "class": "low"
+  },
+  "dja_5": {
+   "pose": "stand_gavel",
+   "class": "upright"
+  },
+  "sp_0": {
+   "pose": "gavel_raise",
+   "class": "upright"
+  },
+  "sp_1": {
+   "pose": "gavel_strike",
+   "class": "low"
+  },
+  "sp_2": {
+   "pose": "gavel_down",
+   "class": "low"
+  },
+  "sp_3": {
+   "pose": "gavel_raise",
+   "class": "upright"
+  },
+  "sp_4": {
+   "pose": "gavel_strike",
+   "class": "low"
+  },
+  "sp_5": {
+   "pose": "gavel_down",
+   "class": "low"
+  },
+  "b1_0": {
+   "pose": "paper_point",
+   "class": "upright"
+  },
+  "b1_1": {
+   "pose": "paper_serve",
+   "class": "upright"
+  },
+  "b1_2": {
+   "pose": "paper_storm",
+   "class": "upright"
+  },
+  "b1_3": {
+   "pose": "paper_toss",
+   "class": "upright"
+  },
+  "b1_4": {
+   "pose": "point_relaxed",
+   "class": "upright"
+  },
+  "b1_5": {
+   "pose": "guard_a",
+   "class": "upright"
+  }
+ }
+}

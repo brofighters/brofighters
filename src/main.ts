@@ -28,7 +28,7 @@ import { OnlineScreens } from "./net/onlineScreens";
 
 const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
 const KEY_CONFIG_STORAGE = "bro-fighters-key-config-v1";
-const ASSET_VERSION = "pope-height-20260623";
+const ASSET_VERSION = "sprite-rebuild-3a-20261207";
 const W = 960;
 const H = 540;
 

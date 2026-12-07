@@ -8,6 +8,27 @@ It failed after wrangler was added: the workflow's Node 20 (npm 10) rejected the
 lockfile written by this PC's npm 11. `.github/workflows/deploy.yml` now uses
 Node 24; keep it in step with this PC's Node version.
 
+## Update 2026-12-07: TASKS.md Task 3a DONE (sprite rebuild pilot) — awaiting approval
+
+Lawyer VD and Pope Benedict Max sheets rebuilt from the original art at one
+scale per character, every pose re-picked by eye. New: `scripts/rebuild_sprites.py`
+(cut + pack + before/after picture), `scripts/measure_sprites.py` (size/feet
+check), `scripts/sprite_manifests/<char>.json` (the hand-written pose map).
+Only `spriteRect` values changed in the two character files. `ASSET_VERSION`
+bumped. Old sheets + old rects backed up in `art/<char>/*-before-rebuild.*`.
+Measured: standing frames 89-102% of idle (Lawyer) and 92-102% (Pope), was
+26-99%; feet on row 139 in every grounded frame. 72/72 tests, tsc clean.
+Verified in the dev server: real inputs through `step()` + `Renderer`, frames
+saved to `art/review/<char>-in-game.png`.
+**Galvin must approve `art/review/lawyer-vd-before-after.png` and
+`art/review/pope-benedict-max-before-after.png` before Task 3b starts.**
+What still needs new art (mostly the Pope's walk/run/jump — too few poses in
+the source) is listed at the top of SPRITE_FIXES.md, with the lessons for 3b.
+Not done / flagged: the live sites still show the old sheets until a deploy;
+SPRITE_PRODUCTION.md and the lower half of SPRITE_FIXES.md still describe the
+old fixed 96x148 grid.
+Next: Galvin's approval → Task 3b; Task 4 can run meanwhile.
+
 ## Update 2026-12-07: TASKS.md Task 2 DONE (drawing fixes)
 
 `src/render/renderer.ts` + `index.html`: depth scaling removed, whole-pixel

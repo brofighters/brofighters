@@ -152,6 +152,9 @@ before anyone starts Task 3b.
 
 ## Task 3b — Sprite rebuild: remaining characters
 
+Do not start until Galvin has approved the Task 3a pictures. Read "How the
+rebuild works" and "Lessons from the pilot" at the top of SPRITE_FIXES.md first.
+
 Same rules, same script as Task 3a, for: Baller Bin, Dotard Yao, Radio Yap,
 Gastro Sian, Lossy, Lewd, Dentist Ivan, All-In Bay. Source art is under
 `art/<char>/` (files named `*sprite-sheet-draft*` or `*sprites-source*`).
@@ -232,7 +235,8 @@ the fighter visibly stuck long enough to be punished.
 
 - [x] Task 1 — Engine bug fixes + remove auto-facing (done 2026-12-07)
 - [x] Task 2 — Drawing fixes (done 2026-12-07)
-- [ ] Task 3a — Sprite rebuild pilot
+- [x] Task 3a — Sprite rebuild pilot (done 2026-12-07 — WAITING FOR GALVIN'S APPROVAL of the
+  two pictures in `art/review/` before Task 3b starts)
 - [ ] Task 3b — Sprite rebuild, remaining characters
 - [ ] Task 4 — MP bar
 - [ ] Task 5 — Pace, commitment, guard break
