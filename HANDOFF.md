@@ -18,7 +18,11 @@ arenas wait on sheet music or MIDI from Galvin — Claude can't learn tunes by e
   plays on menu/character/arena screens, fades out in a fight, back on Esc,
   F2 mute label flips. Offline render in the browser: loop repeats bars 9-32
   sample-identical, not silent. 216/216 tests, both tsc configs clean.
-- Not done: arena (fight) music; not deployed to Cloudflare (needs Galvin's yes).
+- Not done: arena (fight) music.
+- Deployed to Cloudflare 2026-12-07 on Galvin's yes, from a clean worktree of
+  5a2af33 (another session had uncommitted work in this folder):
+  play.brofighters.workers.dev serves menu-theme.ogg (checked byte-for-byte)
+  and the music code.
 
 ## Update 2026-12-07: two new arenas — Atrium and Classrooms
 
