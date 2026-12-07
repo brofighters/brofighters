@@ -803,21 +803,7 @@
         406,
         148
       ],
-      "durationTicks": 6,
-      "hitboxes": [
-        {
-          "x": 40,
-          "z": 0,
-          "h": 76,
-          "w": 24,
-          "d": 20,
-          "hh": 26,
-          "damage": 10,
-          "hitstun": 18,
-          "knockbackX": 3,
-          "knockbackH": 6
-        }
-      ]
+      "durationTicks": 6
     },
     {
       "id": "c1_2",
@@ -1001,8 +987,16 @@
         "c1_2"
       ],
       "control": "locked",
-      "attack": true,
-      "next": "idle"
+      "next": "idle",
+      "counter": {
+        "windowTicks": 14,
+        "punish": {
+          "damage": 20,
+          "hitstun": 26,
+          "knockbackX": 5,
+          "knockbackH": 6
+        }
+      }
     }
   },
   "combos": {

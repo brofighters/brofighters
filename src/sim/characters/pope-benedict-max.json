@@ -803,21 +803,7 @@
         142,
         148
       ],
-      "durationTicks": 6,
-      "hitboxes": [
-        {
-          "x": 40,
-          "z": 0,
-          "h": 76,
-          "w": 24,
-          "d": 20,
-          "hh": 26,
-          "damage": 13,
-          "hitstun": 20,
-          "knockbackX": 5,
-          "knockbackH": 6
-        }
-      ]
+      "durationTicks": 6
     },
     {
       "id": "c1_2",
@@ -1001,8 +987,11 @@
         "c1_2"
       ],
       "control": "locked",
-      "attack": true,
-      "next": "idle"
+      "next": "idle",
+      "heal": {
+        "amount": 75,
+        "atFrame": 1
+      }
     }
   },
   "combos": {
