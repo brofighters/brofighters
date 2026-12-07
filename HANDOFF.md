@@ -43,8 +43,8 @@ Cloudflare Workers + Durable Objects free plan (like Jio Kaki). Full spec +
 free-plan budget in **ONLINE.md**; CLAUDE.md scope updated to match.
 
 - Galvin made a NEW Cloudflare account for Bro Fighters; addresses in ONLINE.md.
-  Next: Galvin clicks Allow on a project-local wrangler login (keeps the
-  global Jio Kaki login untouched), then claim subdomain + Pages project.
+  Login done + both names claimed (brofighters subdomain, brofighters Pages);
+  deploy rules in ONLINE.md "Deploy login". Nothing deployed yet.
 - Next step: build the room server + room codes, then online fights. Sequence
   against the engine bug-fix list below (both touch the sim).
 - Flagged, not done: portrait cutouts are ~17 MB of the 28 MB first download.

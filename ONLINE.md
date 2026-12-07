@@ -24,6 +24,21 @@ The PC's global Cloudflare login (wrangler) belongs to the **Jio Kaki** account
 and must stay that way. Bro Fighters keeps its own separate login inside the
 project (gitignored), so deploying one game never touches the other.
 
+Set up and verified 2026-12-07:
+- Account ID `6507bfd54bc46f68f29788feac4d319d` (Galvin's heygalvinbay Cloudflare login).
+- Login lives in `.cf-auth/` (gitignored). Every wrangler command for this
+  project must run with `XDG_CONFIG_HOME=<repo>/.cf-auth` and
+  `CLOUDFLARE_ACCOUNT_ID=6507bfd54bc46f68f29788feac4d319d`. Without them,
+  wrangler uses the global Jio Kaki login and deploys to the wrong account.
+- If the login expires: run `wrangler login --browser=false` with those env
+  vars, give Galvin the printed link for the heygalvinbay Chrome profile.
+  The link dies after 2 minutes; only generate it when he says he's ready.
+- workers.dev subdomain: **brofighters** claimed (Cloudflare auto-assigned
+  `heygalvinbay`; swapped while the account had no Workers).
+- Pages project **brofighters** created on classic Pages (`--force` once, at
+  creation only) so it gets a `.pages.dev` address. Live after first deploy.
+- wrangler 4 is a devDependency of this repo.
+
 ## Technical decisions (Claude's)
 
 - **Server is the referee.** One Durable Object per room runs the same `step()`
