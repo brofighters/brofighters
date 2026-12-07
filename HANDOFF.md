@@ -27,6 +27,8 @@ CHARACTERS.md (`mpCost` field).
 - Test harness note: the hidden preview pane runs rAF at ~2 fps, so key taps
   fall between frames. Overriding `window.requestAnimationFrame` with a 16 ms
   setTimeout in the page (harness only) makes it playable.
+- Deployed to Cloudflare 2026-12-07 on Galvin's yes (`npm run deploy:cf -- game`):
+  play.brofighters.workers.dev serves the MP build (JS checked byte-for-byte).
 Next: Task 5.
 
 ## Update 2026-12-07: TASKS.md Task 3b DONE (sprite rebuild, other 8 characters)
