@@ -243,6 +243,6 @@ the fighter visibly stuck long enough to be punished.
 - [x] Task 4 — MP bar (done 2026-12-07, numbers exactly as briefed. Done-check only
   holds for frame-perfect chaining: at human speed the bar refills ~20 MP during
   the three moves, so a 20 MP 4th special still comes out; Yao and All-In Bay
-  can always afford a 4th via their 15 MP move. **Awaiting Galvin's call** on
-  pausing refill while a special plays — see HANDOFF.md.)
+  can always afford a 4th via their 15 MP move. Galvin 2026-12-07: **keep it as
+  is** — MP keeps refilling while a special plays; accepted as done.)
 - [ ] Task 5 — Pace, commitment, guard break

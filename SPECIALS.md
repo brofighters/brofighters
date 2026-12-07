@@ -59,7 +59,9 @@ Knobs: BALANCING.md "MP (energy for specials)".
 | Template Guy's **Rising Fist** | 20 |
 
 So a full bar buys move 1 + move 2 + move 3 back to back (90 MP), and then
-there's a wait of a few seconds before the next one.
+there's a wait of a few seconds before the next one. MP keeps refilling while
+a special plays (Galvin's call, 2026-12-07), so at normal speed a cheap 4th
+move can still come out.
 
 ## Art status
 

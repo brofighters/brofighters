@@ -21,13 +21,13 @@ CHARACTERS.md (`mpCost` field).
   puts back ~10-15 MP, so the 4th (20 MP) special still came out at ~20 MP.
   Frame-perfect chaining leaves 17 MP (4th refused) for 8 of 10 friends; Yao
   and All-In Bay spend only 75 on three moves so always get a 4th. Task 5's
-  slower moves will make this worse. Recommended fix (needs Galvin's yes):
-  no MP refill while a special is playing.
+  slower moves will make this worse. Offered pausing refill during specials;
+  **Galvin said keep it as is** (2026-12-07) — rule written in BALANCING.md.
 - Flagged: P2's health bar is light blue, close to the MP blue.
 - Test harness note: the hidden preview pane runs rAF at ~2 fps, so key taps
   fall between frames. Overriding `window.requestAnimationFrame` with a 16 ms
   setTimeout in the page (harness only) makes it playable.
-Next: Galvin's call on refill-during-specials, then Task 5.
+Next: Task 5.
 
 ## Update 2026-12-07: TASKS.md Task 3b DONE (sprite rebuild, other 8 characters)
 

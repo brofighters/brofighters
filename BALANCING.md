@@ -56,6 +56,11 @@ SPECIALS.md). Raise a move's cost to make it rarer; lower it to make it a
 spammable tool. Refill does not run while a fighter is KO'd or after the round
 ends.
 
+**Refill keeps running while a special is playing** (Galvin's call,
+2026-12-07). So at human speed three specials in a row leave about 20-30 MP
+and a cheap 4th can still come out. Don't pause refill during specials unless
+Galvin changes this.
+
 ## Per-Character Values
 
 Edit a character JSON file such as `src/sim/characters/brawler.json` for fighter-specific balance:
