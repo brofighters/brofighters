@@ -32,7 +32,9 @@ Edit `src/sim/constants.ts` for values shared by everyone:
 | `RUN_DOUBLE_TAP_TICKS` | How fast a second left/right tap must be to start running. |
 | `MAX_HEALTH` | Fallback full HP. |
 | `HITSTOP_TICKS` | Brief freeze when a hit connects. |
-| `KNOCKDOWN_GET_UP_TICKS` | How long a knocked-down fighter stays down. |
+| `KNOCKDOWN_GET_UP_TICKS` | How long a knocked-down fighter lies on the floor. Counted from when the body lands, not from the hit. |
+| `GET_UP_INVULN_TICKS` | Invulnerability after getting up (30 = 0.5 s) so a downed fighter can't be hit the instant they stand. |
+| `GROUND_FRICTION` | Per-tick x-speed multiplier for bodies on the floor in hitstun, knockdown, KO'd, or after the round ends. Lower = shorter slide. 0.75 means a body landing at 12 px/tick slides ~36 px. |
 | `HEAVY_HIT_KNOCKDOWN_DAMAGE` | Single-hit damage must be greater than this to force knockdown. |
 
 The sim runs at 60 ticks per second, so `6` ticks is `0.1` seconds and `12` ticks is `0.2` seconds.

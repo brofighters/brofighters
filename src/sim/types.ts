@@ -40,8 +40,10 @@ export interface Fighter {
   hitstop: number;
   /** ticks of hitstun remaining (in "hit" state) */
   hitstun: number;
-  /** ticks until a knocked-down fighter gets up */
+  /** ticks a knocked-down fighter still lies on the floor (counts down only once grounded) */
   getUpTicks: number;
+  /** ticks of post-get-up invulnerability remaining; resolveHits skips this fighter as a victim */
+  invulnTicks: number;
   /** ticks after landing where jump triggers a short dash hop */
   landingJumpTicks: number;
   /** ticks after landing from a forward dash where control is locked */

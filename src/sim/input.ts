@@ -48,4 +48,6 @@ export type CommandToken =
 export interface BufferedCommand {
   token: CommandToken;
   tick: number;
+  /** whether block was held on the tick this token was pressed (specials need it on their final button) */
+  blockHeld: boolean;
 }

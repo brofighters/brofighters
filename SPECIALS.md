@@ -22,6 +22,12 @@ block + [forward / up / down] + [attack OR jump]
   All-In Bay's **River Bluff** is now `block+down+jump`.
 - Buttons are pressed in sequence (block, then direction, then button) within a
   0.5-second window (`windowTicks: 30`).
+- **Block must still be HELD when the final button (attack/jump) is pressed**
+  (decided 2026-12-07, Task 1). Tapping and releasing block never arms a
+  special — tap block, walk forward, attack gives a normal punch.
+- "forward" means the way the fighter is currently facing. There is no
+  auto-facing: you face the last left/right you pressed, and facing is frozen
+  while blocking — so turn first, then hold block.
 - The engine already supports this format: each special in a character's JSON lists
   its `inputSequence`, e.g. `["block", "forward", "punch"]`. No engine changes needed
   to add more specials — only character data + animation frames. (`back` remains a

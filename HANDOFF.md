@@ -2,6 +2,30 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: TASKS.md Task 1 DONE (engine bugs + no auto-facing)
+
+All six items shipped in `src/sim/` (step, types, world, constants, input):
+- A1 momentum: ground attacks/specials start from a standstill
+  (`stopMomentum`, before the move's own impulse); knockback replaces the
+  victim's x-speed; `GROUND_FRICTION` 0.75 on the floor in hit/knockdown/KO/
+  round-over. Side effect to know for Task 5/playtest: friction also applies
+  in hitstun, so a normal punch now pushes back ~9–24px (was 36–144px).
+- A2 no attack while airborne (punch needs grounded).
+- A3 specials: `BufferedCommand.blockHeld`; final button must be pressed with
+  block held. Rule written into SPECIALS.md.
+- A4 `resolveHits` collects hits on pre-hit state, then applies → trades.
+- A5 get-up timer counts only on the floor; new `invulnTicks` /
+  `GET_UP_INVULN_TICKS` = 30 (Task 2 blinks the sprite off this field).
+- Auto-facing deleted. Facing = last left/right pressed, frozen while blocking.
+Tests: new `test/engine-fixes.test.ts` (19 tests; 16 fail on the old engine).
+66/66 green, tsc clean. Verified live in the dev server (real key events):
+walking punch moves 0px during the swing; KO'd body flew ~156px, slid ~18px,
+stayed put until reset; opponent behind you no longer makes you turn.
+Note: the dev server picks a free port — read the Vite log (was 5175 while the
+tool reported 5176). Another session was editing package.json/.gitignore
+(wrangler) at the same time — not touched here.
+Next: Task 2 (drawing fixes) per TASKS.md.
+
 ## Update 2026-12-07: online play approved (design only, no code yet)
 
 Galvin approved online play: up to 8 players/room, PC browser only, no installer,

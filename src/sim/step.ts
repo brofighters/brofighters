@@ -22,7 +22,9 @@ import {
   DEFAULT_JUMP_VELOCITY,
   DEFAULT_WALK_SPEED_DEPTH,
   DEFAULT_WALK_SPEED_X,
+  GET_UP_INVULN_TICKS,
   GRAVITY,
+  GROUND_FRICTION,
   GROUND_HEIGHT,
   HEAVY_HIT_KNOCKDOWN_DAMAGE,
   HITSTOP_TICKS,
@@ -87,7 +89,10 @@ function updateFighter(state: GameState, f: Fighter, input: InputState): void {
 
   const char = state.characters[f.characterId];
 
-  faceNearestOpponent(state, f);
+  if (f.invulnTicks > 0) f.invulnTicks--;
+
+  // No auto-facing: facing only changes from the player's own left/right input
+  // (handleFreeControl / jump starts). "forward" means the way you face.
   pushCommands(f, input, state.tick);
   pruneBuffer(f, state.tick);
 
@@ -99,9 +104,14 @@ function updateFighter(state: GameState, f: Fighter, input: InputState): void {
     f.hitstun--;
     if (f.hitstun <= 0 && grounded) enterState(f, char, "idle");
   } else if (f.state === "knockdown") {
-    if (f.alive) {
+    // The get-up countdown only runs while the body lies on the floor, so air
+    // time after the hit doesn't eat into it.
+    if (f.alive && grounded) {
       f.getUpTicks--;
-      if (f.getUpTicks <= 0 && grounded) enterState(f, char, "idle");
+      if (f.getUpTicks <= 0) {
+        enterState(f, char, "idle");
+        f.invulnTicks = GET_UP_INVULN_TICKS;
+      }
     }
   } else if (f.dashRecoveryTicks > 0) {
     f.dashRecoveryTicks--;
@@ -141,8 +151,9 @@ function handleFreeControl(
   // buttons that would otherwise trigger jump/attack.
   if (grounded && tryStartSpecial(f, char)) return;
 
-  // Attacks. (Kick removed for now — punch + the 3-hit combo + the special.)
-  if (edge(f.prevInput, input, "punch")) {
+  // Attacks (grounded only — there is no air punch; the button is ignored in
+  // the air). Kick removed for now — punch + the 3-hit combo + the specials.
+  if (grounded && edge(f.prevInput, input, "punch")) {
     startCombo(f, char, "punch", "punch1");
     return;
   }
@@ -164,7 +175,8 @@ function handleFreeControl(
     enterState(f, char, "idle");
   }
 
-  // Movement (world-space; facing is independent and auto-tracks the opponent).
+  // Movement (world-space). Facing follows the last left/right pressed and is
+  // frozen while blocking.
   const blocking = f.state === "block";
   const running = grounded && f.runDirection !== 0 && inputForDirection(input, f.runDirection);
   const baseSpeedX = running
@@ -244,6 +256,7 @@ function handleAttackCancels(f: Fighter, char: CharacterDef, input: InputState):
   if (edge(f.prevInput, input, f.comboKey as keyof InputState)) {
     f.comboIndex++;
     f.hasHitThisAttack = false;
+    stopMomentum(f);
     enterState(f, char, nextState);
   }
 }
@@ -253,7 +266,19 @@ function startCombo(f: Fighter, char: CharacterDef, key: string, firstState: str
   f.comboKey = key;
   f.comboIndex = 0;
   f.hasHitThisAttack = false;
+  stopMomentum(f);
   enterState(f, char, firstState);
+}
+
+/**
+ * Ground attacks and specials start from a standstill: walking/running speed
+ * must not carry into the swing. Called BEFORE enterState so a move's own
+ * authored first-frame impulse (special lunges) still applies on top.
+ */
+function stopMomentum(f: Fighter): void {
+  f.vx = 0;
+  f.vdepth = 0;
+  f.runDirection = 0;
 }
 
 function startDoubleJumpDash(f: Fighter, char: CharacterDef, input: InputState): void {
@@ -295,6 +320,7 @@ function tryStartSpecial(f: Fighter, char: CharacterDef): boolean {
       f.comboKey = null;
       f.comboIndex = 0;
       f.hasHitThisAttack = false;
+      stopMomentum(f);
       enterState(f, char, sp.state);
       return true;
     }
@@ -302,30 +328,40 @@ function tryStartSpecial(f: Fighter, char: CharacterDef): boolean {
   return false;
 }
 
-/** Greedy in-order subsequence match constrained to a tick window. */
+/**
+ * In-order subsequence match constrained to a tick window. The sequence's
+ * FINAL button only counts if block was held on the tick it was pressed, so a
+ * tapped-and-released block can never arm a special. For each qualifying final
+ * press (newest first) the earlier tokens are matched backwards, taking the
+ * latest possible occurrence of each, which gives the tightest window.
+ */
 function matchSequence(
   buffer: BufferedCommand[],
   seq: CommandToken[],
   windowTicks: number,
 ): boolean {
   if (seq.length === 0) return false;
-  let p = 0;
-  let firstTick = -1;
-  for (const cmd of buffer) {
-    if (cmd.token === seq[p]) {
-      if (p === 0) firstTick = cmd.tick;
-      p++;
-      if (p === seq.length) {
-        return cmd.tick - firstTick <= windowTicks;
+  const last = seq.length - 1;
+  for (let end = buffer.length - 1; end >= 0; end--) {
+    const endCmd = buffer[end];
+    if (endCmd.token !== seq[last] || !endCmd.blockHeld) continue;
+    let p = last - 1;
+    let firstTick = endCmd.tick;
+    for (let i = end - 1; i >= 0 && p >= 0; i--) {
+      if (buffer[i].token === seq[p]) {
+        firstTick = buffer[i].tick;
+        p--;
       }
     }
+    if (p < 0 && endCmd.tick - firstTick <= windowTicks) return true;
   }
   return false;
 }
 
 /** Translate this tick's rising edges into facing-relative command tokens. */
 function pushCommands(f: Fighter, input: InputState, tick: number): void {
-  const add = (token: CommandToken) => f.commandBuffer.push({ token, tick });
+  const blockHeld = input.block;
+  const add = (token: CommandToken) => f.commandBuffer.push({ token, tick, blockHeld });
 
   if (edge(f.prevInput, input, "left")) add(f.facing === 1 ? "back" : "forward");
   if (edge(f.prevInput, input, "right")) add(f.facing === 1 ? "forward" : "back");
@@ -468,6 +504,18 @@ function applyPhysics(state: GameState, f: Fighter, grounded: boolean): void {
   if (grounded) f.vdepth *= 0.6;
   if (Math.abs(f.vdepth) < 0.01) f.vdepth = 0;
 
+  // Ground friction in x for bodies the player isn't steering: hitstun,
+  // knockdown, KO'd, and everyone once the round is over. Attack states are
+  // deliberately excluded — special lunges rely on their authored impulse.
+  const onGround = f.height <= GROUND_HEIGHT + 1e-6 && f.vheight <= 0;
+  if (
+    onGround &&
+    (f.state === "hit" || f.state === "knockdown" || !f.alive || state.phase === "roundOver")
+  ) {
+    f.vx *= GROUND_FRICTION;
+    if (Math.abs(f.vx) < 0.05) f.vx = 0;
+  }
+
   // Arena clamp.
   if (f.x < ARENA.xMin) f.x = ARENA.xMin;
   if (f.x > ARENA.xMax) f.x = ARENA.xMax;
@@ -497,27 +545,6 @@ function estimateRegularForwardJumpDistance(char: CharacterDef): number {
 function settlePhysics(state: GameState, f: Fighter): void {
   const grounded = f.height <= GROUND_HEIGHT + 1e-6 && f.vheight <= 0;
   applyPhysics(state, f, grounded);
-}
-
-function faceNearestOpponent(state: GameState, f: Fighter): void {
-  // Only auto-face while grounded and not committed to an attack/reaction.
-  const def = state.characters[f.characterId].states[f.state];
-  if (!def || def.control !== "free") return;
-  if (f.state !== "idle" && f.state !== "walk" && f.state !== "block") return;
-
-  let nearest: Fighter | null = null;
-  let best = Infinity;
-  for (const o of state.fighters) {
-    if (o.id === f.id || !o.alive) continue;
-    const dx = Math.abs(o.x - f.x);
-    if (dx < best) {
-      best = dx;
-      nearest = o;
-    }
-  }
-  if (nearest && Math.abs(nearest.x - f.x) > 2) {
-    f.facing = (nearest.x >= f.x ? 1 : -1) as Facing;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -569,7 +596,21 @@ function defaultHurtbox(char: CharacterDef): Box {
   };
 }
 
+interface PendingHit {
+  atk: Fighter;
+  vic: Fighter;
+  hb: HitBox;
+  blocked: boolean;
+}
+
+/**
+ * Two passes so fighter order never matters: first find every connecting hit
+ * against the pre-hit state, then apply them all. Two simultaneous punches
+ * therefore both land (a trade) instead of the first-listed fighter winning.
+ */
 function resolveHits(state: GameState): void {
+  const pending: PendingHit[] = [];
+
   for (const atk of state.fighters) {
     if (!atk.alive || atk.hitstop > 0 || atk.hasHitThisAttack) continue;
     const atkChar = state.characters[atk.characterId];
@@ -581,6 +622,7 @@ function resolveHits(state: GameState): void {
     for (const vic of state.fighters) {
       if (vic.id === atk.id || !vic.alive) continue;
       if (vic.state === "knockdown") continue; // can't combo a downed fighter
+      if (vic.invulnTicks > 0) continue; // just got up: protected
 
       const vicChar = state.characters[vic.characterId];
       const vicFrame = currentFrame(vic, vicChar);
@@ -599,20 +641,32 @@ function resolveHits(state: GameState): void {
         }
       }
       if (landed) {
-        applyHit(state, atk, vic, landed);
-        atk.hasHitThisAttack = true;
+        // Blocking: must face the attacker (judged on the pre-hit state).
+        const attackerSide = atk.x >= vic.x ? 1 : -1;
+        const blocked = vic.state === "block" && attackerSide === vic.facing;
+        pending.push({ atk, vic, hb: landed, blocked });
         break; // one victim per swing keeps things readable for milestone 1
       }
     }
   }
+
+  for (const { atk, vic, hb, blocked } of pending) {
+    atk.hasHitThisAttack = true;
+    if (!vic.alive) continue; // already KO'd by another hit this same tick
+    applyHit(state, atk, vic, hb, blocked);
+  }
 }
 
-function applyHit(state: GameState, atk: Fighter, vic: Fighter, hb: HitBox): void {
+function applyHit(
+  state: GameState,
+  atk: Fighter,
+  vic: Fighter,
+  hb: HitBox,
+  blocked: boolean,
+): void {
   const vicChar = state.characters[vic.characterId];
 
-  // Blocking: must face the attacker. Heavily reduced effect, no knockdown.
-  const attackerSide = atk.x >= vic.x ? 1 : -1;
-  const blocked = vic.state === "block" && attackerSide === vic.facing;
+  // Blocked: heavily reduced effect, no knockdown.
 
   const damage = blocked ? Math.max(1, Math.round(hb.damage * 0.2)) : hb.damage;
   vic.health -= damage;
@@ -639,7 +693,9 @@ function applyHit(state: GameState, atk: Fighter, vic: Fighter, hb: HitBox): voi
   if (hb.knockdown || damage > HEAVY_HIT_KNOCKDOWN_DAMAGE) {
     knockDown(vic, vicChar, atk.facing, hb);
   } else {
-    vic.vx += atk.facing * hb.knockbackX;
+    // Knockback REPLACES the victim's x-speed: someone walking into a punch
+    // must be pushed away from the attacker, not keep drifting into them.
+    vic.vx = atk.facing * hb.knockbackX;
     vic.vheight += hb.knockbackH;
     enterState(vic, vicChar, "hit");
     vic.hitstun = hb.hitstun;
@@ -647,7 +703,7 @@ function applyHit(state: GameState, atk: Fighter, vic: Fighter, hb: HitBox): voi
 }
 
 function knockDown(vic: Fighter, vicChar: CharacterDef, atkFacing: Facing, hb: HitBox): void {
-  vic.vx += atkFacing * Math.max(hb.knockbackX, 6);
+  vic.vx = atkFacing * Math.max(hb.knockbackX, 6);
   vic.vheight += Math.max(hb.knockbackH, 8);
   vic.getUpTicks = KNOCKDOWN_GET_UP_TICKS;
   enterState(vic, vicChar, "knockdown");

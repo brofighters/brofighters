@@ -39,7 +39,16 @@ export const DOUBLE_JUMP_DASH_DISTANCE_MULTIPLIER = 1.5;
 
 /** Combat tuning. */
 export const HITSTOP_TICKS = 3; // brief freeze on both fighters when a hit lands
+/** Ticks a knocked-down fighter lies on the floor; counted from landing, not from the hit. */
 export const KNOCKDOWN_GET_UP_TICKS = 40;
+/** Ticks of invulnerability after getting up from a knockdown. */
+export const GET_UP_INVULN_TICKS = 30;
+/**
+ * Per-tick x-speed multiplier for grounded bodies that are not under player
+ * control (hitstun, knockdown, KO'd, round over). Keeps the floor slide short:
+ * a body landing at 12 px/tick slides about 12 * 0.75 / 0.25 = 36 px.
+ */
+export const GROUND_FRICTION = 0.75;
 export const HEAVY_HIT_KNOCKDOWN_DAMAGE = 50;
 export const MAX_HEALTH = 500;
 

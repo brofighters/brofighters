@@ -36,6 +36,7 @@ export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fight
     hitstop: 0,
     hitstun: 0,
     getUpTicks: 0,
+    invulnTicks: 0,
     landingJumpTicks: 0,
     dashRecoveryTicks: 0,
     wasGrounded: true,

@@ -98,6 +98,8 @@ function fingerprint(s: GameState): string {
       lastLeftTapTick: f.lastLeftTapTick,
       lastRightTapTick: f.lastRightTapTick,
       runDirection: f.runDirection,
+      getUpTicks: f.getUpTicks,
+      invulnTicks: f.invulnTicks,
     })),
   });
 }
