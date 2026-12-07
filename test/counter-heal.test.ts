@@ -100,9 +100,10 @@ describe("counter-hit (Lawyer's Objection!)", () => {
   it("does not punish after the window closes", () => {
     const s = closeQuartersState("lawyer-vd");
     fireObjection(s);
-    // Let the whole 21-tick stance expire before the jab arrives.
-    idle(s, 30);
-    expect(s.fighters[0].state).toBe("idle");
+    // The 14-tick counter window expires while the long special commitment
+    // still holds the fighter in the stance — a read that was too early.
+    idle(s, 20);
+    expect(s.fighters[0].state).toBe("special3");
 
     tap(s, emptyIn(), inp({ punch: true }));
     idle(s, 15);
@@ -134,7 +135,9 @@ describe("self-heal (Hotfix / Miracle Cure)", () => {
     fireHotfix(s);
     expect(s.fighters[0].state).toBe("special3");
 
-    idle(s, 40);
+    // The special commits for its full ~50-tick animation before returning
+    // to idle (slower-pace pass); the heal lands at frame 1 either way.
+    idle(s, 60);
 
     // One heal of 50 — not per-tick, not twice.
     expect(s.fighters[0].health).toBe(150);
