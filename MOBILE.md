@@ -21,7 +21,7 @@ jump, block=Guard). The sim (`src/sim/`) never changes for phone mode.
 | Start button | Pause / confirm | 2026-12-07 (Galvin) |
 | Select button | Back / return to character select | 2026-12-07 (Galvin) |
 | Buttons | D-pad (up/down/left/right), Attack, Jump, Guard, Start, Select. No kick button (LF2 three-button rule). | 2026-12-07 |
-| Orientation | **Open.** Recommended: landscape, full screen, buttons overlaid see-through in the bottom corners. Portrait shows the game at about a quarter of the screen. | pending |
+| Orientation | **Landscape, full screen.** Buttons overlaid see-through in the bottom corners (D-pad bottom-left, Attack/Jump/Guard bottom-right, Start/Select small at the top). Portrait rejected: the 16:9 arena would fill only about a quarter of the screen. Holding the phone upright shows a "rotate your phone" screen. | 2026-12-07 (Galvin) |
 
 ## Known problems to handle when building
 1. Small screen with up to 8 fighters; thumbs cover the corners.
