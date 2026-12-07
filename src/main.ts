@@ -26,6 +26,8 @@ import {
 } from "./input/keyboard";
 import { Renderer, type RenderTransform, type PlayerView } from "./render/renderer";
 import { OnlineScreens } from "./net/onlineScreens";
+import type { ClientMatch } from "./net/clientMatch";
+import { encodeInput } from "./net/netplay";
 import { MusicPlayer } from "./audio/music";
 
 const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
@@ -127,6 +129,7 @@ const online = new OnlineScreens({
   roundRect,
   portraits: characterPortraits,
   characters: CHARACTER_LIST,
+  arenas: ARENAS,
 });
 
 // Phone mode (MOBILE.md): only on a touch phone. PCs never create any of this.
@@ -701,6 +704,76 @@ function cameraFor(s: GameState): number {
   return Math.max(0, Math.min(ARENA.xMax - W, target));
 }
 
+// --- online fight (ONLINE.md phase 2) ---------------------------------------
+
+const ONLINE_COLORS = ["#e85d5d", "#5da9e8", "#65d65f", "#ffd27a", "#c77dff", "#ff9f5a", "#5ee6d8", "#f47fb5"];
+const onlineArenaImages = new Map<string, HTMLImageElement>();
+
+/** Every button source on this device counts as "me" online (WASD or arrows, pads, touch). */
+function sampleOnlineBits(): number {
+  const all = input.listPlayers().map((p) => p.sample());
+  const merged = all.reduce(
+    (acc, i) => {
+      for (const k of Object.keys(acc) as (keyof typeof acc)[]) acc[k] = acc[k] || i[k];
+      return acc;
+    },
+    { ...all[0]! },
+  );
+  return encodeInput(merged);
+}
+
+function onlineArenaImage(arenaId: string): HTMLImageElement | null {
+  let img = onlineArenaImages.get(arenaId);
+  if (!img) {
+    const arena = ARENAS.find((a) => a.id === arenaId) ?? ARENAS[0]!;
+    img = new Image();
+    img.src = assetUrl(arena.imagePath);
+    onlineArenaImages.set(arenaId, img);
+  }
+  return img;
+}
+
+function drawOnlineMatch(m: ClientMatch): void {
+  const shown = m.update(sampleOnlineBits);
+  const s = shown.state;
+  const players: PlayerView[] = m.setup.players.map((p, i) => ({
+    id: p.id,
+    label: p.id === online.client.state.you ? `${p.name} (you)` : p.name,
+    color: ONLINE_COLORS[i % ONLINE_COLORS.length]!,
+  }));
+  buttons = [];
+  renderer.render(s, {
+    interp: snapshot(s), // prediction already runs every refresh; nothing to blend
+    players,
+    debug,
+    cameraX: cameraFor(s),
+    arenaImage: onlineArenaImage(m.setup.arenaId),
+    spriteSheets,
+  });
+
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(0, H - 24, W, 24);
+  ctx.fillStyle = "#dfe6f2";
+  ctx.font = "12px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(online.matchBanner(), W / 2, H - 12);
+
+  if (debug) {
+    const st = m.stats;
+    const lines = [
+      `ping ${st.pingMs.toFixed(0)} ms  ahead ${st.aheadFrames} frames`,
+      `confirmed ${st.confirmedFrame}  local ${m.localFrame}`,
+      `inputs sent ${st.inputsSent}  heals ${st.heals}/${st.syncChecks}`,
+    ];
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(W - 300, 60, 290, 58);
+    ctx.fillStyle = "#9fd8ff";
+    ctx.textAlign = "left";
+    lines.forEach((l, i) => ctx.fillText(l, W - 292, 72 + i * 17));
+  }
+}
+
 let lastTime = performance.now();
 let accumulator = 0;
 const MAX_ACCUM = 0.25;
@@ -709,11 +782,19 @@ function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, MAX_ACCUM);
   lastTime = now;
 
-  music.want(screen === "play" ? "fight" : "menu");
+  const onlineMatch = screen === "online" ? online.client.match : null;
+  const fighting = screen === "play" || onlineMatch !== null;
+  music.want(fighting ? "fight" : "menu");
   if (touch) {
-    touch.setMode(screen === "play" ? "play" : "menu");
-    touch.syncTextField(screen === "online" ? online.textField() : null);
+    touch.setMode(fighting ? "play" : "menu");
+    touch.syncTextField(screen === "online" && !onlineMatch ? online.textField() : null);
     touch.update();
+  }
+
+  if (onlineMatch) {
+    drawOnlineMatch(onlineMatch);
+    requestAnimationFrame(frame);
+    return;
   }
 
   if (screen !== "play") {

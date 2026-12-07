@@ -5,7 +5,7 @@
 
 import type { CharacterDef } from "../sim/index";
 import { OnlineClient, onlineAvailable } from "./client";
-import { CODE_LENGTH, MAX_PLAYERS, NAME_MAX, cleanName, normalizeCode } from "./protocol";
+import { CODE_LENGTH, MAX_PLAYERS, MIN_PLAYERS_TO_START, NAME_MAX, cleanName, normalizeCode } from "./protocol";
 
 export interface MenuUi {
   ctx: CanvasRenderingContext2D;
@@ -17,6 +17,7 @@ export interface MenuUi {
   roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void;
   portraits: Map<string, HTMLImageElement>;
   characters: CharacterDef[];
+  arenas: { id: string; name: string }[];
 }
 
 type Page = "menu" | "join" | "lobby";
@@ -52,6 +53,18 @@ export class OnlineScreens {
 
   handleKey(e: KeyboardEvent): OnlineResult {
     const status = this.client.state.status;
+    if (this.client.match) {
+      // In a fight: only Esc means something here (buttons are read by the fight).
+      if (e.code !== "Escape") return "stay";
+      e.preventDefault();
+      if (this.client.isHost()) {
+        this.client.endMatch();
+        return "stay";
+      }
+      this.client.leave();
+      this.page = "menu";
+      return "exit";
+    }
     if (e.code === "Escape") {
       e.preventDefault();
       if (this.page === "join") {
@@ -80,6 +93,9 @@ export class OnlineScreens {
     } else if (this.page === "lobby") {
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.cycleCharacter(-1);
       if (e.code === "ArrowRight" || e.code === "KeyD") this.cycleCharacter(1);
+      if (e.code === "ArrowUp" || e.code === "KeyW") this.cycleArena(-1);
+      if (e.code === "ArrowDown" || e.code === "KeyS") this.cycleArena(1);
+      if (e.code === "Enter") this.start();
     }
     return "stay";
   }
@@ -94,6 +110,9 @@ export class OnlineScreens {
       this.page = "menu";
     } else if (id === "online:charLeft") this.cycleCharacter(-1);
     else if (id === "online:charRight") this.cycleCharacter(1);
+    else if (id === "online:arenaLeft") this.cycleArena(-1);
+    else if (id === "online:arenaRight") this.cycleArena(1);
+    else if (id === "online:start") this.start();
     else if (id === "online:leave" || id === "online:exit") {
       this.client.leave();
       this.page = "menu";
@@ -268,10 +287,57 @@ export class OnlineScreens {
       }
     }
 
-    ui.drawSmallHint(`${players.length}/${MAX_PLAYERS} in room  ·  Fighting online arrives in the next update`, 462);
-    ui.drawButton("online:charLeft", "< Bro", W / 2 - 250, 482, 120, 42);
-    ui.drawButton("online:charRight", "Bro >", W / 2 - 115, 482, 120, 42);
-    ui.drawButton("online:leave", "Leave Room", W / 2 + 60, 482, 190, 42);
+    const host = this.client.isHost();
+    const canStart = host && players.length >= MIN_PLAYERS_TO_START && !this.client.state.inMatch;
+    let hint = `${players.length}/${MAX_PLAYERS} in room  ·  `;
+    if (this.client.state.inMatch) hint += "A fight is running: you are in the next one";
+    else if (!host) hint += "Waiting for the host to start the fight";
+    else if (!canStart) hint += `Need ${MIN_PLAYERS_TO_START}+ players to start`;
+    else hint += "Up/Down: arena  ·  Enter: start fight";
+    ui.drawSmallHint(hint, 456);
+
+    ui.drawButton("online:charLeft", "< Bro", 40, 474, 90, 42);
+    ui.drawButton("online:charRight", "Bro >", 136, 474, 90, 42);
+    if (host) {
+      ui.drawButton("online:arenaLeft", "<", 250, 474, 40, 42);
+      ui.drawButton("online:arenaRight", ">", 500, 474, 40, 42);
+    }
+    ctx.fillStyle = "#f4f7ff";
+    ctx.font = "bold 14px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(this.arenaName(this.client.state.arenaId), 395, 488);
+    ctx.fillStyle = "#9fa9b8";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillText("arena", 395, 507);
+    if (canStart) ui.drawButton("online:start", "Start Fight", 565, 474, 170, 42, true);
+    ui.drawButton("online:leave", "Leave Room", 760, 474, 160, 42);
+  }
+
+  /** Header text drawn over an online fight. */
+  matchBanner(): string {
+    const m = this.client.match;
+    if (!m) return "";
+    const who = m.isPlayer ? "" : "WATCHING  ·  ";
+    const esc = this.client.isHost() ? "Esc: end fight for everyone" : "Esc: leave room";
+    return `${who}ROOM ${this.client.state.code}  ·  ping ${Math.round(m.stats.pingMs)} ms  ·  ${esc}`;
+  }
+
+  private start(): void {
+    const s = this.client.state;
+    if (this.client.isHost() && s.players.length >= MIN_PLAYERS_TO_START && !s.inMatch) this.client.startMatch();
+  }
+
+  private cycleArena(delta: number): void {
+    if (!this.client.isHost() || this.client.state.inMatch) return;
+    const list = this.ui.arenas;
+    const cur = Math.max(0, list.findIndex((a) => a.id === this.client.state.arenaId));
+    const next = list[(((cur + delta) % list.length) + list.length) % list.length]!;
+    this.client.state.arenaId = next.id; // show at once; the server confirms
+    this.client.setArena(next.id);
+  }
+
+  private arenaName(id: string): string {
+    return this.ui.arenas.find((a) => a.id === id)?.name ?? this.ui.arenas[0]?.name ?? id;
   }
 
   private drawField(text: string, x: number, y: number, w: number, h: number, placeholder: string): void {

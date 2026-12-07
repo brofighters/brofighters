@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/server", "src/net/protocol.ts", "src/sim"]
+  "include": ["src/server", "src/net/protocol.ts", "src/net/netplay.ts", "src/net/matchHost.ts", "src/sim"]
 }

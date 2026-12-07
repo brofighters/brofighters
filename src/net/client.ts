@@ -4,6 +4,7 @@
  * readable in the console as window.__brofightersNet (see ONLINE.md).
  */
 
+import { ClientMatch } from "./clientMatch";
 import {
   ERROR_TEXT,
   type ClientMsg,
@@ -19,11 +20,17 @@ export interface OnlineState {
   /** my seat id once welcomed, 0 before */
   you: number;
   players: LobbyPlayer[];
+  /** arena the host picked */
+  arenaId: string;
+  /** a fight is running in this room */
+  inMatch: boolean;
   /** plain-language error to show the player */
   error: string;
 }
 
 const PING_MS = 25_000;
+/** During a fight we measure ping every second (sets how far ahead we run). */
+const MATCH_PING_MS = 1000;
 const LOG_MAX = 80;
 
 /** GitHub Pages has no room server; online only works on the Cloudflare copy (or local wrangler dev). */
@@ -36,13 +43,16 @@ export class OnlineClient {
   readonly log: string[] = [];
   private ws: WebSocket | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private matchPingTimer: ReturnType<typeof setInterval> | null = null;
+  /** the online fight I am in or watching, null in the lobby */
+  match: ClientMatch | null = null;
 
   constructor() {
     (window as unknown as { __brofightersNet: OnlineClient }).__brofightersNet = this;
   }
 
   private static fresh(): OnlineState {
-    return { status: "idle", code: "", you: 0, players: [], error: "" };
+    return { status: "idle", code: "", you: 0, players: [], arenaId: "", inMatch: false, error: "" };
   }
 
   async createAndJoin(name: string, characterId: string): Promise<void> {
@@ -104,6 +114,25 @@ export class OnlineClient {
     this.send({ t: "pick", characterId });
   }
 
+  /** Host only: arena for the next fight. */
+  setArena(arenaId: string): void {
+    this.send({ t: "arena", arenaId });
+  }
+
+  /** Host only: start the fight for everyone in the room. */
+  startMatch(): void {
+    this.send({ t: "start" });
+  }
+
+  /** Host only: end the fight, everyone goes back to the lobby. */
+  endMatch(): void {
+    this.send({ t: "endMatch" });
+  }
+
+  isHost(): boolean {
+    return this.state.players.some((p) => p.id === this.state.you && p.host);
+  }
+
   leave(): void {
     this.note("leaving");
     this.reset();
@@ -121,21 +150,40 @@ export class OnlineClient {
       this.state.code = msg.code;
       this.state.status = "lobby";
     } else if (msg.t === "lobby") {
-      this.note(`lobby: ${msg.players.map((p) => `${p.id}:${p.name}`).join(", ")}`);
+      this.note(`lobby: ${msg.players.map((p) => `${p.id}:${p.name}`).join(", ")} arena=${msg.arenaId} inMatch=${msg.inMatch}`);
       this.state.players = msg.players;
+      this.state.arenaId = msg.arenaId;
+      this.state.inMatch = msg.inMatch;
+    } else if (msg.t === "match") {
+      this.note(`match start frame=${msg.frame} players=${msg.setup.players.map((p) => p.id).join(",")} arena=${msg.setup.arenaId}`);
+      this.match = new ClientMatch(msg, this.state.you, () => performance.now(), (m) => this.send(m));
+      this.startMatchPing();
+    } else if (msg.t === "f") {
+      this.match?.onConfirmed(msg.n, msg.c);
+    } else if (msg.t === "sync") {
+      if (this.match?.onSync(msg.n, msg.s)) this.note(`healed drift at frame ${msg.n}`);
+    } else if (msg.t === "pong") {
+      this.match?.onPong(msg.c);
+    } else if (msg.t === "matchEnd") {
+      const st = this.match?.stats;
+      this.note(`match end; sent=${st?.inputsSent} heals=${st?.heals} syncChecks=${st?.syncChecks}`);
+      this.match = null;
+      this.stopMatchPing();
     } else if (msg.t === "error") {
       this.note(`server error ${msg.reason}`);
       this.fail(ERROR_TEXT[msg.reason] ?? msg.message);
     }
   }
 
-  private send(msg: ClientMsg): void {
+  /** Raw send, used by the match for button changes. */
+  send(msg: ClientMsg): void {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
   }
 
   private fail(error: string): void {
     const ws = this.ws;
     this.ws = null;
+    this.match = null;
     this.stopPing();
     ws?.close();
     this.state = { ...OnlineClient.fresh(), status: "error", error };
@@ -144,6 +192,7 @@ export class OnlineClient {
   private reset(): void {
     const ws = this.ws;
     this.ws = null;
+    this.match = null;
     this.stopPing();
     ws?.close(1000, "leave");
     this.state = OnlineClient.fresh();
@@ -152,6 +201,19 @@ export class OnlineClient {
   private stopPing(): void {
     if (this.pingTimer) clearInterval(this.pingTimer);
     this.pingTimer = null;
+    this.stopMatchPing();
+  }
+
+  private startMatchPing(): void {
+    this.stopMatchPing();
+    const ping = () => this.send({ t: "ping", c: performance.now() });
+    ping();
+    this.matchPingTimer = setInterval(ping, MATCH_PING_MS);
+  }
+
+  private stopMatchPing(): void {
+    if (this.matchPingTimer) clearInterval(this.matchPingTimer);
+    this.matchPingTimer = null;
   }
 
   private note(text: string): void {

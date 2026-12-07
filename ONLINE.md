@@ -105,8 +105,45 @@ Success criteria:
 
 Not in phase 1: the fight itself over the network (phase 2), reconnect (phase 3).
 
-### Phase 2 — online fights (next)
-Host starts the match; server runs `step()` at 60 Hz; prediction + interpolation.
+### Phase 2 — online fights (started 2026-12-07)
+
+Goal: the host presses Start in the lobby and everyone in the room fights in
+one shared match, each controlling their own bro from their own PC or phone.
+
+How it works (technical decision, Claude's):
+- **Server = referee + clock.** The room's Durable Object runs the real match:
+  `step()` at 60 frames/s. Clients send only button *changes*, tagged with
+  the frame they meant them for. The server applies each at that frame (or the
+  next frame if it arrives late) and broadcasts the confirmed button changes
+  every 2 frames. Every 2 s it also sends the full match state; a client whose
+  copy differs replaces it ("heal").
+- **Clients run the same sim on the confirmed button stream** (deterministic,
+  so they match the server), then **predict ahead**: from the last confirmed
+  frame they re-simulate to "now" using their own fresh presses and everyone
+  else's last known buttons. Your own bro reacts instantly; other bros can
+  "snap" a little when a guess was wrong.
+- Clients run slightly ahead of the server (half the ping + 2 frames) so their
+  presses arrive in time; ping measured every second.
+- One shared `advanceFrame()` (step + automatic round reset) in
+  `src/net/netplay.ts` is used by server, client and tests.
+
+Rules (product-facing):
+- Host picks the arena in the lobby and presses **Start Fight** (2+ players).
+- Rounds repeat automatically, like couch play.
+- Host presses Esc → match ends for everyone, back to the lobby.
+  Anyone else pressing Esc leaves the room. A player who leaves mid-match
+  stands still until the match ends.
+- Someone who joins during a match watches it, then is in the next one.
+
+Success criteria:
+- 2 browsers: host starts; both see the same fight; each moves only their own
+  bro; hits, MP, guard, KO and round reset match on both screens.
+- Headless test: client copies fed the server's stream end identical to the
+  server after a scripted fight (`test/netplay.test.ts`), including late inputs.
+- Live smoke test: 2 scripted players fight on play.brofighters.workers.dev and
+  the server's sync snapshots never disagree with the clients.
+- Free-plan check: input messages only on button change (count logged).
+- Couch play, phone touch pad and lobby unchanged.
 
 ### Phase 3 — reconnect + polish
 

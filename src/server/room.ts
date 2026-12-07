@@ -1,15 +1,21 @@
 /**
- * One Durable Object per room code. Phase 1: the lobby (who is here, which bro
- * they picked, who is host). Uses hibernating WebSockets, so an idle lobby
- * costs no duration on the free plan; all per-player state lives in each
- * socket's attachment and survives hibernation. See ONLINE.md.
+ * One Durable Object per room code.
+ * Lobby: who is here, which bro they picked, who is host, which arena.
+ * Match: runs the authoritative online fight (MatchHost) at 60 frames/s.
+ *
+ * Hibernating WebSockets: per-player lobby data lives in each socket's
+ * attachment, so an idle lobby costs no duration. A running match keeps the
+ * object awake (its frame timer) until it ends. See ONLINE.md.
  */
 
 import { DurableObject } from "cloudflare:workers";
+import { MatchHost } from "../net/matchHost";
 import { CHARACTERS } from "../sim/index";
 import {
   ERROR_TEXT,
+  FRAME_MS,
   MAX_PLAYERS,
+  MIN_PLAYERS_TO_START,
   parseClientMsg,
   type ErrorReason,
   type LobbyPlayer,
@@ -19,6 +25,9 @@ import type { Env } from "./index";
 
 /** A created room nobody joins is wiped after this long. */
 const UNUSED_ROOM_MS = 10 * 60_000;
+const DEFAULT_ARENA = "raffles-institution";
+/** If the frame timer falls this far behind (object was paused), skip ahead instead of racing. */
+const MAX_CATCH_UP_FRAMES = 30;
 
 interface Attachment {
   pid: number;
@@ -29,10 +38,19 @@ interface Attachment {
 }
 
 export class Room extends DurableObject<Env> {
+  private host: MatchHost | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
+  /** wall-clock time of frame 0, shifted if the timer had to skip */
+  private matchStart = 0;
+  private arenaId = DEFAULT_ARENA;
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     // Keep-alive pings answered without waking the object.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    void ctx.blockConcurrencyWhile(async () => {
+      this.arenaId = (await ctx.storage.get<string>("arena")) ?? DEFAULT_ARENA;
+    });
   }
 
   /** Claims this room for `code`. False if the code is already in use. */
@@ -52,9 +70,7 @@ export class Room extends DurableObject<Env> {
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(null);
-    if (!code) {
-      this.refuse(server, "notFound");
-    }
+    if (!code) this.refuse(server, "notFound");
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -73,7 +89,7 @@ export class Room extends DurableObject<Env> {
       if (!code) return this.refuse(ws, "notFound");
       const seated = this.players();
       if (seated.length >= MAX_PLAYERS) return this.refuse(ws, "full");
-      const taken = new Set(seated.map((p) => p.pid));
+      const taken = new Set([...seated.map((p) => p.pid), ...(this.host?.setup.players.map((p) => p.id) ?? [])]);
       let pid = 1;
       while (taken.has(pid)) pid++;
       const lastJoin = seated.reduce((m, p) => Math.max(m, p.joinedAt), 0);
@@ -86,13 +102,30 @@ export class Room extends DurableObject<Env> {
       } satisfies Attachment);
       this.send(ws, { t: "welcome", you: pid, code });
       this.broadcastLobby();
+      if (this.host) this.send(ws, this.host.joinMessage()); // watch the running match
       return;
     }
 
-    if (msg.t === "pick") {
-      if (!me) return;
+    if (!me) return;
+
+    if (msg.t === "in") {
+      this.host?.input(me.pid, msg.f, msg.b);
+    } else if (msg.t === "ping") {
+      this.send(ws, { t: "pong", c: msg.c, n: this.host?.frame ?? 0 });
+    } else if (msg.t === "pick") {
       ws.serializeAttachment({ ...me, characterId: this.validCharacter(msg.characterId) } satisfies Attachment);
       this.broadcastLobby();
+    } else if (msg.t === "arena") {
+      if (!this.isHost(me) || this.host) return;
+      this.arenaId = msg.arenaId;
+      await this.ctx.storage.put("arena", msg.arenaId);
+      this.broadcastLobby();
+    } else if (msg.t === "start") {
+      if (!this.isHost(me) || this.host) return;
+      this.startMatch();
+    } else if (msg.t === "endMatch") {
+      if (!this.isHost(me)) return;
+      this.endMatch();
     }
   }
 
@@ -108,6 +141,47 @@ export class Room extends DurableObject<Env> {
     if (this.players().length === 0) await this.ctx.storage.deleteAll();
   }
 
+  // --- match ------------------------------------------------------------------
+
+  private startMatch(): void {
+    const players = this.players();
+    if (players.length < MIN_PLAYERS_TO_START) return;
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+    const setup = {
+      players: players
+        .map((p) => ({ id: p.pid, name: p.name, characterId: p.characterId }))
+        .sort((a, b) => a.id - b.id),
+      arenaId: this.arenaId,
+      seed,
+    };
+    this.host = new MatchHost(setup, (m) => this.broadcast(m));
+    this.broadcast({ t: "match", setup, frame: 0, bits: [] });
+    this.broadcastLobby();
+    this.matchStart = Date.now();
+    this.timer = setInterval(() => this.runFrames(), 8);
+  }
+
+  private runFrames(): void {
+    const host = this.host;
+    if (!host) return;
+    let due = Math.floor((Date.now() - this.matchStart) / FRAME_MS);
+    if (due - host.frame > MAX_CATCH_UP_FRAMES) {
+      // We were paused: pretend the match started later rather than fast-forward.
+      this.matchStart += (due - host.frame - 1) * FRAME_MS;
+      due = host.frame + 1;
+    }
+    while (host.frame < due) host.advance();
+  }
+
+  private endMatch(): void {
+    if (!this.host) return;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.host = null;
+    this.broadcast({ t: "matchEnd" });
+    this.broadcastLobby();
+  }
+
   // --- helpers --------------------------------------------------------------
 
   private async leave(ws: WebSocket): Promise<void> {
@@ -119,12 +193,25 @@ export class Room extends DurableObject<Env> {
       /* already closed */
     }
     if (!was) return;
-    if (this.players().length === 0) {
-      // Nobody left: wipe so the code can be reused.
+    const remaining = this.players();
+    if (remaining.length === 0) {
+      // Nobody left: stop everything and wipe so the code can be reused.
+      this.endMatch();
       await this.ctx.storage.deleteAll();
+      this.arenaId = DEFAULT_ARENA;
       return;
     }
+    if (this.host) {
+      this.host.release(was.pid);
+      // Nobody from the match is still here: end it.
+      if (!remaining.some((p) => this.host!.hasPlayer(p.pid))) this.endMatch();
+    }
     this.broadcastLobby();
+  }
+
+  private isHost(a: Attachment): boolean {
+    const first = this.players().sort((x, y) => x.joinedAt - y.joinedAt)[0];
+    return first?.pid === a.pid;
   }
 
   private refuse(ws: WebSocket, reason: ErrorReason): void {
@@ -165,8 +252,18 @@ export class Room extends DurableObject<Env> {
   }
 
   private broadcastLobby(): void {
-    const msg: ServerMsg = { t: "lobby", players: this.lobby() };
-    for (const { ws } of this.seatedSockets()) this.send(ws, msg);
+    this.broadcast({ t: "lobby", players: this.lobby(), arenaId: this.arenaId, inMatch: this.host !== null });
+  }
+
+  private broadcast(msg: ServerMsg): void {
+    const wire = JSON.stringify(msg);
+    for (const { ws } of this.seatedSockets()) {
+      try {
+        ws.send(wire);
+      } catch {
+        /* socket gone; close handler cleans up */
+      }
+    }
   }
 
   private send(ws: WebSocket, msg: ServerMsg): void {
