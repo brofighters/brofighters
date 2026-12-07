@@ -1,9 +1,11 @@
-// Cloudflare Worker "play" -> https://play.brofighters.workers.dev
+// Cloudflare Worker "brofighters" -> https://brofighters.galvingames.workers.dev
+// (was Worker "play" on play.brofighters.workers.dev; renamed in the Cloudflare
+// account by 2026-12-07 evening, room storage "play_Room" kept its old name).
 // Deploy ONLY via `npm run deploy:cf` (scripts/deploy-cloudflare.mjs), which
 // points wrangler at the Bro Fighters account. Plain `wrangler deploy` would use
 // this PC's global login = the Jio Kaki account. See ONLINE.md "Deploy login".
 {
-  "name": "play",
+  "name": "brofighters",
   "account_id": "6507bfd54bc46f68f29788feac4d319d",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-11-01",

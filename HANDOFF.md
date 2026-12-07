@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-07_
 
-## Update 2026-12-07: SPECIALS ARE TAPS, STRICT ORDER (not deployed)
+## Update 2026-12-07: SPECIALS ARE TAPS, STRICT ORDER (deployed)
 
 Galvin's call (phones can't hold block easily): specials no longer need block
 HELD. Tap block, direction, attack/jump; the whole thing within 0.5s; exact
@@ -13,8 +13,16 @@ in `index.html` updated.
 - Verified: 229 tests (A3 block in `test/engine-fixes.test.ts` rewritten),
   both tsc configs, live keyboard check in the dev game (tap = special, double
   tap / stray tap / too slow = normal jump, holding block still works).
-- NOT deployed to Cloudflare: online play keeps the old rule until
-  `npm run deploy:cf` (game + server must go together).
+- Deployed on Galvin's yes to **brofighters.galvingames.workers.dev** (JS
+  checked byte-for-byte; `online-smoke.mjs` + `smoke:fight` PASS live).
+- **Game address moved outside this repo:** the Cloudflare account subdomain
+  is now `galvingames` and Worker `play` was renamed `brofighters`;
+  play.brofighters.workers.dev no longer resolves. `wrangler.jsonc` name is
+  now `brofighters` (deploying as `play` failed: "play_Room already in use").
+  STILL BROKEN, not fixed (flagged to Galvin): invite links
+  (`GAME_ADDRESS` in `src/net/onlineScreens.ts`) and the
+  brofighters.pages.dev redirect (`cloudflare/home/index.html`) point at the
+  dead old address. Other docs still mention the old address too.
 - Undoes Task 1's A3 "accidental specials" guard; the 0.5s + strict order is
   now the only guard.
 - Risk to watch: phone D-pad diagonals (8 slices) can add a stray up/down tap

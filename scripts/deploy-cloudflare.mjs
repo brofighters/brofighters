@@ -4,7 +4,7 @@
 //   npm run deploy:cf -- game    -> game only
 //   npm run deploy:cf -- home    -> home page only
 //
-// Game: https://play.brofighters.workers.dev   (Worker "play", static assets in dist-cf/)
+// Game: https://brofighters.galvingames.workers.dev   (Worker "brofighters", static assets in dist-cf/)
 // Home: https://brofighters.pages.dev          (Pages "brofighters", redirect in cloudflare/home/)
 //
 // Uses the project-local login in .cf-auth/ so this never touches the PC's
@@ -45,4 +45,4 @@ if (which === "all" || which === "game") {
 if (which === "all" || which === "home") {
   run("npx", ["wrangler", "pages", "deploy", "cloudflare/home", "--project-name", "brofighters", "--branch", "main", "--commit-dirty=true"]);
 }
-console.log("\nDone. Game: https://play.brofighters.workers.dev  Home: https://brofighters.pages.dev");
+console.log("\nDone. Game: https://brofighters.galvingames.workers.dev  Home: https://brofighters.pages.dev");

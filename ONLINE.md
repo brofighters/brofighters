@@ -15,7 +15,7 @@ If a later instruction contradicts this file, ask which wins, then update it.
 | Audience / lag | Friends in Singapore. Galvin accepted the expected lag (~20-50 ms round trip). |
 | Joining | One player creates a room, others type a short room code. |
 | Cloudflare account | **New dedicated account** (created 2026-12-07), separate from Jio Kaki — Bro Fighters gets its own full free allowance. |
-| Game address | **play.brofighters.workers.dev** — Worker named `play` on account subdomain `brofighters` |
+| Game address | **brofighters.galvingames.workers.dev** — Worker named `brofighters` on account subdomain `galvingames`. Moved in the Cloudflare account (not from this repo) on 2026-12-07 evening; was play.brofighters.workers.dev (Worker `play`), which no longer resolves. Room storage is still named `play_Room`. Invite links and the brofighters.pages.dev redirect still point at the OLD address. |
 | Home address | **brofighters.pages.dev** — Pages project `brofighters` (checked free 2026-12-07). Default: redirect to the game, same as jiokaki.pages.dev, unless Galvin asks for a real landing page. |
 
 ### Deploy login (this PC)
