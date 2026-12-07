@@ -605,6 +605,14 @@
   "b1_5": {
    "pose": "guard",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "scope_up",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "scope_fwd",
+   "class": "upright"
   }
  }
 }

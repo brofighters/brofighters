@@ -245,4 +245,4 @@ the fighter visibly stuck long enough to be punished.
   the three moves, so a 20 MP 4th special still comes out; Yao and All-In Bay
   can always afford a 4th via their 15 MP move. Galvin 2026-12-07: **keep it as
   is** — MP keeps refilling while a special plays; accepted as done.)
-- [ ] Task 5 — Pace, commitment, guard break
+- [x] Task 5 — Pace, commitment, guard break (done 2026-12-07; final values in BALANCING.md)

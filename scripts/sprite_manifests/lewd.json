@@ -543,6 +543,14 @@
   "b1_5": {
    "pose": "stand",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "code_screen",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "glasses",
+   "class": "upright"
   }
  }
 }

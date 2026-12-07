@@ -615,6 +615,14 @@
   "b1_5": {
    "pose": "stance_c",
    "class": "lean"
+  },
+  "sp_w": {
+   "pose": "barrel_behind",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "lunge_punch",
+   "class": "low"
   }
  }
 }

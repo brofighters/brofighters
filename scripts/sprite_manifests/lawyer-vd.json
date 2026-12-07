@@ -757,6 +757,14 @@
   "b1_5": {
    "pose": "guard_a",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "gavel_raise",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "gavel_down",
+   "class": "low"
   }
  }
 }

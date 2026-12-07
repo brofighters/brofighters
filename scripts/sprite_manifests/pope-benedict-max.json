@@ -589,6 +589,14 @@
   "b1_5": {
    "pose": "preach_b",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "arms_open",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "preach_a",
+   "class": "upright"
   }
  }
 }

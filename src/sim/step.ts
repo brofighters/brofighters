@@ -24,6 +24,9 @@ import {
   DEFAULT_WALK_SPEED_X,
   GET_UP_INVULN_TICKS,
   GRAVITY,
+  GUARD_BREAK_STUN_TICKS,
+  GUARD_MAX,
+  GUARD_REGEN_INTERVAL_TICKS,
   GROUND_FRICTION,
   GROUND_HEIGHT,
   HEAVY_HIT_KNOCKDOWN_DAMAGE,
@@ -65,6 +68,7 @@ export function step(state: GameState, inputs: InputMap): GameState {
   for (const f of state.fighters) {
     const input = inputs[f.id] ?? emptyInput();
     regenMp(f);
+    regenGuard(f);
     updateFighter(state, f, input);
   }
 
@@ -356,6 +360,19 @@ function regenMp(f: Fighter): void {
   if (f.mpRegenTicks >= MP_REGEN_INTERVAL_TICKS) {
     f.mpRegenTicks = 0;
     f.mp = Math.min(MP_MAX, f.mp + 1);
+  }
+}
+
+/** Guard refill: +1 every GUARD_REGEN_INTERVAL_TICKS while not blocking. */
+function regenGuard(f: Fighter): void {
+  if (!f.alive || f.state === "block" || f.guard >= GUARD_MAX) {
+    f.guardRegenTicks = 0;
+    return;
+  }
+  f.guardRegenTicks++;
+  if (f.guardRegenTicks >= GUARD_REGEN_INTERVAL_TICKS) {
+    f.guardRegenTicks = 0;
+    f.guard = Math.min(GUARD_MAX, f.guard + 1);
   }
 }
 
@@ -681,15 +698,30 @@ function resolveHits(state: GameState): void {
     }
   }
 
-  for (const { atk, vic, hb, blocked } of pending) {
+  for (const { atk, vic, hb, blocked: blockedAtContact } of pending) {
     atk.hasHitThisAttack = true;
     if (!vic.alive) continue; // already KO'd by another hit this same tick
+    // Guard: a blocked hit drains guard by its full damage. The hit that
+    // empties it is taken unblocked (guard break) and guard refills to full.
+    // Re-check the block state: an earlier hit this same tick may have
+    // already broken this victim's guard.
+    let blocked = blockedAtContact && vic.state === "block";
+    let guardBreak = false;
+    if (blocked) {
+      vic.guard -= hb.damage;
+      if (vic.guard <= 0) {
+        blocked = false;
+        guardBreak = true;
+        vic.guard = GUARD_MAX;
+        vic.guardRegenTicks = 0;
+      }
+    }
     // A normal punch (one of the punch-combo states) that lands unblocked
     // earns the attacker a little MP. Specials and dash attacks earn none.
     if (!blocked && isNormalPunch(atk, state.characters[atk.characterId])) {
       atk.mp = Math.min(MP_MAX, atk.mp + MP_GAIN_PUNCH_HIT);
     }
-    applyHit(state, atk, vic, hb, blocked);
+    applyHit(state, atk, vic, hb, blocked, guardBreak);
   }
 }
 
@@ -703,6 +735,7 @@ function applyHit(
   vic: Fighter,
   hb: HitBox,
   blocked: boolean,
+  guardBreak = false,
 ): void {
   const vicChar = state.characters[vic.characterId];
 
@@ -738,7 +771,9 @@ function applyHit(
     vic.vx = atk.facing * hb.knockbackX;
     vic.vheight += hb.knockbackH;
     enterState(vic, vicChar, "hit");
-    vic.hitstun = hb.hitstun;
+    // A guard break stuns for at least GUARD_BREAK_STUN_TICKS. (If the
+    // breaking hit knocks down instead, the knockdown is the punishment.)
+    vic.hitstun = guardBreak ? Math.max(hb.hitstun, GUARD_BREAK_STUN_TICKS) : hb.hitstun;
   }
 }
 

@@ -604,6 +604,14 @@
   "b1_5": {
    "pose": "guard",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "xray_ready",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "xray_thrust",
+   "class": "upright"
   }
  }
 }

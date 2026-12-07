@@ -8,17 +8,17 @@
     "d": 16,
     "h": 58
   },
-  "walkSpeedX": 4.2,
-  "walkSpeedDepth": 2.6,
-  "runSpeedX": 6.2,
-  "jumpVelocity": 14,
-  "regularJumpForwardSpeedX": 5.5,
+  "walkSpeedX": 3,
+  "walkSpeedDepth": 2,
+  "runSpeedX": 5,
+  "jumpVelocity": 11.5,
+  "regularJumpForwardSpeedX": 4,
   "regularJumpForwardSpeedDepth": 2.4,
   "doubleJumpDashSpeedX": 6.875,
   "doubleJumpDashSpeedDepth": 3,
   "doubleJumpDashHeight": 5,
   "doubleJumpDashGravity": 0.36,
-  "doubleJumpDashDistanceMultiplier": 1.5,
+  "doubleJumpDashDistanceMultiplier": 1.72,
   "frames": [
     {
       "id": "idle0",
@@ -48,7 +48,7 @@
         96,
         148
       ],
-      "durationTicks": 6
+      "durationTicks": 8
     },
     {
       "id": "walk1",
@@ -58,7 +58,7 @@
         96,
         148
       ],
-      "durationTicks": 6
+      "durationTicks": 8
     },
     {
       "id": "walk2",
@@ -68,7 +68,7 @@
         96,
         148
       ],
-      "durationTicks": 6
+      "durationTicks": 8
     },
     {
       "id": "walk3",
@@ -78,7 +78,7 @@
         96,
         148
       ],
-      "durationTicks": 6
+      "durationTicks": 8
     },
     {
       "id": "run0",
@@ -88,7 +88,7 @@
         96,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 5
     },
     {
       "id": "run1",
@@ -98,7 +98,7 @@
         96,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 5
     },
     {
       "id": "run2",
@@ -108,7 +108,7 @@
         96,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 5
     },
     {
       "id": "run3",
@@ -118,7 +118,7 @@
         100,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 5
     },
     {
       "id": "run4",
@@ -128,7 +128,7 @@
         96,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 5
     },
     {
       "id": "run5",
@@ -138,7 +138,7 @@
         96,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 5
     },
     {
       "id": "jump0",
@@ -188,7 +188,7 @@
         96,
         148
       ],
-      "durationTicks": 3
+      "durationTicks": 5
     },
     {
       "id": "p1_1",
@@ -225,7 +225,7 @@
         96,
         148
       ],
-      "durationTicks": 6,
+      "durationTicks": 8,
       "cancelInto": [
         "punch2"
       ]
@@ -238,7 +238,7 @@
         96,
         148
       ],
-      "durationTicks": 3
+      "durationTicks": 5
     },
     {
       "id": "p2_1",
@@ -275,7 +275,7 @@
         96,
         148
       ],
-      "durationTicks": 7,
+      "durationTicks": 9,
       "cancelInto": [
         "punch3"
       ]
@@ -288,7 +288,7 @@
         98,
         148
       ],
-      "durationTicks": 3
+      "durationTicks": 4
     },
     {
       "id": "p3_1",
@@ -298,7 +298,17 @@
         96,
         148
       ],
-      "durationTicks": 3
+      "durationTicks": 5
+    },
+    {
+      "id": "sp_w",
+      "spriteRect": [
+        0,
+        1924,
+        96,
+        148
+      ],
+      "durationTicks": 10
     },
     {
       "id": "sp_0",
@@ -348,6 +358,19 @@
         148
       ],
       "durationTicks": 22
+    },
+    {
+      "id": "sp_r",
+      "spriteRect": [
+        542,
+        1924,
+        180,
+        148
+      ],
+      "durationTicks": 8,
+      "impulse": {
+        "x": -4
+      }
     },
     {
       "id": "sp_3",
@@ -461,7 +484,7 @@
     },
     {
       "id": "p3_3",
-      "durationTicks": 4,
+      "durationTicks": 5,
       "spriteRect": [
         420,
         1480,
@@ -471,7 +494,7 @@
     },
     {
       "id": "p3_4",
-      "durationTicks": 5,
+      "durationTicks": 6,
       "spriteRect": [
         516,
         1480,
@@ -481,7 +504,7 @@
     },
     {
       "id": "p3_5",
-      "durationTicks": 8,
+      "durationTicks": 11,
       "spriteRect": [
         0,
         1184,
@@ -650,7 +673,7 @@
     },
     {
       "id": "walk4",
-      "durationTicks": 6,
+      "durationTicks": 8,
       "spriteRect": [
         384,
         148,
@@ -660,7 +683,7 @@
     },
     {
       "id": "walk5",
-      "durationTicks": 6,
+      "durationTicks": 8,
       "spriteRect": [
         480,
         148,
@@ -670,7 +693,7 @@
     },
     {
       "id": "run6",
-      "durationTicks": 4,
+      "durationTicks": 5,
       "spriteRect": [
         580,
         296,
@@ -680,7 +703,7 @@
     },
     {
       "id": "run7",
-      "durationTicks": 4,
+      "durationTicks": 5,
       "spriteRect": [
         676,
         296,
@@ -696,7 +719,7 @@
         96,
         148
       ],
-      "durationTicks": 4
+      "durationTicks": 14
     },
     {
       "id": "b1_1",
@@ -761,7 +784,7 @@
         96,
         148
       ],
-      "durationTicks": 10
+      "durationTicks": 12
     },
     {
       "id": "c1_0",
@@ -798,6 +821,19 @@
         0
       ],
       "durationTicks": 10
+    },
+    {
+      "id": "c1_r",
+      "spriteRect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "durationTicks": 20,
+      "impulse": {
+        "x": -8
+      }
     }
   ],
   "states": {
@@ -907,9 +943,11 @@
     },
     "special": {
       "frames": [
+        "sp_w",
         "sp_0",
         "sp_1",
-        "sp_2"
+        "sp_2",
+        "sp_r"
       ],
       "control": "locked",
       "attack": true,
@@ -939,9 +977,11 @@
     },
     "special1": {
       "frames": [
+        "sp_w",
         "sp_0",
         "sp_1",
-        "sp_2"
+        "sp_2",
+        "sp_r"
       ],
       "control": "locked",
       "attack": true,
@@ -964,7 +1004,8 @@
       "frames": [
         "c1_0",
         "c1_1",
-        "c1_2"
+        "c1_2",
+        "c1_r"
       ],
       "control": "locked",
       "attack": false,

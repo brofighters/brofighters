@@ -274,7 +274,7 @@ describe("basic combat", () => {
     expect(p0.dashRecoveryTicks).toBe(DOUBLE_JUMP_RECOVERY_TICKS - 1);
   });
 
-  it("dash hop is 25 percent faster but travels 50 percent farther than a forward jump", () => {
+  it("dash hop is faster than a forward jump and still covers about 141 px", () => {
     const regular = makeState();
     const pRegular = regular.fighters[0];
     const regularStartX = pRegular.x;
@@ -297,10 +297,14 @@ describe("basic combat", () => {
     while (pDash.height > 0 || pDash.vheight > 0) step(dash, { 0: emptyIn(), 1: emptyIn() });
     const dashDistance = pDash.x - dashStartX;
 
+    // Task 5 slowed the normal jump but kept the dash the same on screen:
+    // same speed as before, about 141 px, about 1.72x the forward jump.
     expect(dashSpeed).toBe(DOUBLE_JUMP_DASH_SPEED_X);
-    expect(dashSpeed / regularSpeed).toBeCloseTo(1.25, 5);
-    expect(dashDistance / regularDistance).toBeGreaterThan(1.4);
-    expect(dashDistance / regularDistance).toBeLessThan(1.6);
+    expect(dashSpeed).toBeGreaterThan(regularSpeed);
+    expect(dashDistance).toBeGreaterThan(135);
+    expect(dashDistance).toBeLessThan(147);
+    expect(dashDistance / regularDistance).toBeGreaterThan(1.6);
+    expect(dashDistance / regularDistance).toBeLessThan(1.75);
   });
 
   it("attacking during the dash hop uses the stronger aerial attack", () => {

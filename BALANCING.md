@@ -39,6 +39,72 @@ Edit `src/sim/constants.ts` for values shared by everyone:
 
 The sim runs at 60 ticks per second, so `6` ticks is `0.1` seconds and `12` ticks is `0.2` seconds.
 
+## Pace and commitment (TASKS.md Task 5, 2026-12-07)
+
+First-pass numbers from Galvin's combat-feel rules: slower, readable moves
+that you are stuck in if they miss. Every character JSON carries the same
+movement values (set by `scripts/retime-task5.mjs`); the matching fallbacks
+are in `src/sim/constants.ts`.
+
+| Value | Before | Now | Feels like |
+| --- | --- | --- | --- |
+| Walk (`walkSpeedX`) | 4.2 | 3.0 | Crossing the 960 px screen: 3.8 s -> 5.3 s |
+| Depth walk (`walkSpeedDepth`) | 2.6 | 2.0 | |
+| Run (`runSpeedX`) | 6.2 | 5.0 | Crossing the screen: 2.6 s -> 3.2 s |
+| Forward-jump speed (`regularJumpForwardSpeedX`) | 5.5 | 4.0 | |
+| `GRAVITY` | 0.9 | 0.6 | Floatier |
+| Jump velocity (`jumpVelocity`) | 14 | 11.5 | Same height (~110 px); air time 0.52 s -> 0.63 s |
+| Dash-jump distance multiplier | 1.5 | 1.72 | Keeps the dash at ~141 px now the normal jump is shorter. Dash speed 6.875 unchanged. |
+| `DOUBLE_JUMP_RECOVERY_TICKS` (dash-jump landing) | 6 | 18 | 0.1 s -> 0.3 s stuck after landing |
+| Walk frames | 6 ticks | 8 ticks | Feet keep pace with the slower walk |
+| Run frames | 4 ticks | 5 ticks | |
+
+Attack timing, same for all 11 characters ("startup" = ticks before the hit
+frame, "recovery" = ticks after the last hit frame):
+
+| Move | Startup before -> now | Recovery before -> now |
+| --- | --- | --- |
+| punch1 | 3 -> 5 (50 -> 83 ms) | 6 -> 8 (100 -> 133 ms) |
+| punch2 | 3 -> 5 (50 -> 83 ms) | 7 -> 9 (117 -> 150 ms) |
+| punch3 | 6 -> 9 (100 -> 150 ms) | 17 -> 22 (283 -> 367 ms) |
+| Every attacking special | 4-8 -> at least 14 (233 ms) | 0-28 -> at least 30 (500 ms) |
+
+Rules for specials (check these when adding or retuning one):
+
+- **At least 14 ticks of wind-up before the first hit frame, at least 30
+  ticks of recovery after the last.**
+- If the move launches itself (an `impulse`) before it hits, the wind-up is a
+  separate frame put in FRONT of the launch frame (ids ending `_w`). Never
+  stretch the launch frame: that changes the arc and the move misses.
+- Extra recovery on a move that is still moving is a separate frame (ids
+  ending `_r`) whose `impulse.x` cancels the leftover forward speed, so the
+  fighter stands still for it instead of sliding further than before.
+- Utility moves with no hit (Yao's Flash, All-In Bay's River Bluff) keep
+  their instant start; they need 30 ticks after their last launch frame.
+  Flash already had 32; River Bluff got a 20-tick `c1_r`.
+
+Measured in the sim: a punch started any time in the first 26 ticks (~430 ms)
+of a whiffed special's recovery lands. Dentist Ivan's Root Canal: 13 ticks,
+because it slides away fast. The 3-punch combo still connects on a standing
+opponent when mashed or pressed 6 ticks (100 ms) after each hit.
+
+## Guard break (TASKS.md Task 5, 2026-12-07)
+
+Global knobs in `src/sim/constants.ts`:
+
+| Value | Now | What it controls |
+| --- | --- | --- |
+| `GUARD_MAX` | 40 | Size of each fighter's guard meter. Full at round start. |
+| `GUARD_REGEN_INTERVAL_TICKS` | 3 | Ticks per 1 guard point of refill while NOT blocking (20 per second, empty to full in 2 s). Holding block stops the refill. |
+| `GUARD_BREAK_STUN_TICKS` | 45 | Minimum stun (0.75 s) after a guard break. |
+
+A blocked hit drains guard by the hit's FULL damage (the defender still only
+loses 20% as chip damage). The hit that takes guard to 0 or below is taken
+unblocked — full damage, full effect — the defender is stunned for at least
+45 ticks, and guard refills to 40. If that hit knocks down, the knockdown is
+the punishment instead of the stun. A blocked 3-punch combo is 25 (guard left
+15), so it never breaks guard alone; combo plus a special of 15+ damage does.
+
 ## MP (energy for specials)
 
 Decided by Galvin 2026-12-07; first-pass numbers (TASKS.md Task 4). Global

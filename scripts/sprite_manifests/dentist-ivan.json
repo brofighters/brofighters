@@ -485,6 +485,14 @@
   "b1_5": {
    "pose": "ready",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "dash",
+   "class": "lean"
+  },
+  "sp_r": {
+   "pose": "drill_jab",
+   "class": "upright"
   }
  }
 }

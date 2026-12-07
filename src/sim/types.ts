@@ -35,6 +35,11 @@ export interface Fighter {
   /** ticks counted toward the next 1 MP of passive refill */
   mpRegenTicks: number;
 
+  /** guard meter, 0..GUARD_MAX; blocked hits drain it, emptying it breaks guard */
+  guard: number;
+  /** ticks counted toward the next 1 guard point of refill */
+  guardRegenTicks: number;
+
   /** current state name (key into CharacterDef.states) */
   state: string;
   /** index into the current state's frames array */

@@ -19,23 +19,24 @@ export const ARENA = {
 export const GROUND_HEIGHT = 0;
 
 /** Gravity pulls height-velocity down each tick. */
-export const GRAVITY = 0.9;
+export const GRAVITY = 0.6; // Task 5: floatier jump (was 0.9)
 
 /** Default movement (overridable per character). */
-export const DEFAULT_WALK_SPEED_X = 4.2;
-export const DEFAULT_WALK_SPEED_DEPTH = 2.6;
-export const DEFAULT_JUMP_VELOCITY = 14;
+export const DEFAULT_WALK_SPEED_X = 3.0;
+export const DEFAULT_WALK_SPEED_DEPTH = 2.0;
+export const DEFAULT_JUMP_VELOCITY = 11.5; // same height as before, ~0.65 s in the air
 export const RUN_DOUBLE_TAP_TICKS = 15; // 0.25 seconds at 60 Hz
-export const DEFAULT_RUN_SPEED_X = 6.2;
-export const REGULAR_JUMP_FORWARD_SPEED_X = 5.5;
+export const DEFAULT_RUN_SPEED_X = 5.0;
+export const REGULAR_JUMP_FORWARD_SPEED_X = 4.0;
 export const REGULAR_JUMP_FORWARD_SPEED_DEPTH = 2.4;
 export const DOUBLE_JUMP_WINDOW_TICKS = 6; // 0.1 seconds at 60 Hz
-export const DOUBLE_JUMP_RECOVERY_TICKS = 6; // 0.1 seconds at 60 Hz
-export const DOUBLE_JUMP_DASH_SPEED_X = 6.875; // 1.25x regular forward jump speed
+export const DOUBLE_JUMP_RECOVERY_TICKS = 18; // 0.3 seconds at 60 Hz
+export const DOUBLE_JUMP_DASH_SPEED_X = 6.875; // kept from before Task 5 so the dash looks the same
 export const DOUBLE_JUMP_DASH_SPEED_DEPTH = 3; // 1.25x regular diagonal jump depth speed
 export const DOUBLE_JUMP_DASH_HEIGHT = 5;
 export const DOUBLE_JUMP_DASH_GRAVITY = 0.36; // flatter arc so dash travels about 2x farther
-export const DOUBLE_JUMP_DASH_DISTANCE_MULTIPLIER = 1.5;
+/** Task 5: 1.5 -> 1.72 so the dash still covers ~141 px after the normal jump got shorter. */
+export const DOUBLE_JUMP_DASH_DISTANCE_MULTIPLIER = 1.72;
 
 /** Combat tuning. */
 export const HITSTOP_TICKS = 3; // brief freeze on both fighters when a hit lands
@@ -70,3 +71,14 @@ export const MP_ROUND_START = 100;
 export const MP_REGEN_INTERVAL_TICKS = 12;
 /** MP gained by the attacker when a normal punch (combo hit) lands unblocked. */
 export const MP_GAIN_PUNCH_HIT = 3;
+
+/**
+ * Guard break — TASKS.md Task 5. Every fighter has a guard meter. A blocked
+ * hit drains it by the hit's FULL damage; it refills while not blocking. The
+ * hit that empties it goes through unblocked and leaves the defender stunned.
+ */
+export const GUARD_MAX = 40;
+/** Ticks per 1 guard point of refill while not blocking (3 = 20 per second). */
+export const GUARD_REGEN_INTERVAL_TICKS = 3;
+/** Minimum hitstun after a guard break (45 ticks = 0.75 s). */
+export const GUARD_BREAK_STUN_TICKS = 45;

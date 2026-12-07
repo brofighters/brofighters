@@ -220,7 +220,7 @@ describe("MP from punches", () => {
 });
 
 describe("Task 4 done-check: three specials drain the bar", () => {
-  it("move 1 + move 2 + move 3 back to back, then a fourth will not come out until MP refills", () => {
+  it("chained specials drain the bar until one is refused; refill brings it back", () => {
     const char = CHARACTERS["bin"];
     const s = duel(char.id, 600); // nobody to hit: pure MP bookkeeping
     for (const state of ["special3", "special2", "special1"]) {
@@ -230,9 +230,21 @@ describe("Task 4 done-check: three specials drain the bar", () => {
       waitForIdle(s);
     }
     const move1 = special(char, "special1");
+    // Refill keeps running during specials (Galvin, 2026-12-07), and since
+    // Task 5 made specials slower a frame-perfect chain of three leaves
+    // 100 - 90 + refill = 23 MP, so one more move 1 still comes out.
+    // Keep firing move 1 until the bar can't pay for it.
+    let fired = 0;
+    while (s.fighters[0].mp >= move1.mpCost && fired < 10) {
+      inputSpecial(s, move1);
+      expect(s.fighters[0].state).toBe(move1.state);
+      waitForIdle(s);
+      fired++;
+    }
+    expect(fired).toBeLessThanOrEqual(1);
     expect(s.fighters[0].mp).toBeLessThan(move1.mpCost);
 
-    // Fourth special: refused, the punch comes out instead.
+    // Next one: refused, the punch comes out instead.
     inputSpecial(s, move1);
     expect(s.fighters[0].state).toBe("punch1");
     waitForIdle(s);

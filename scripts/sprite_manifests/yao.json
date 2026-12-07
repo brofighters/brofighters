@@ -543,6 +543,14 @@
   "b1_5": {
    "pose": "stand_b",
    "class": "upright"
+  },
+  "sp_w": {
+   "pose": "mouse_up",
+   "class": "upright"
+  },
+  "sp_r": {
+   "pose": "glasses",
+   "class": "upright"
   }
  }
 }

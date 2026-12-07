@@ -17,6 +17,38 @@ Originals kept in `art/arenas/<name>/<name>-original.png`.
   Task 5 work (`src/sim/*`, character JSONs, tests, `scripts/retime-task5.mjs`),
   which was left untouched.
 
+## Update 2026-12-07: TASKS.md Task 5 DONE (slower pace, commitment, guard break)
+
+Slower walk/run/jump, longer punch startup/recovery, every attacking special
+now has >= 14 ticks wind-up and >= 30 ticks recovery, dash-jump landing lock
+6 -> 18, and a guard meter (40, drained by blocked damage, breaks into a
+45-tick stun). All final numbers + the rules for retiming specials are in
+BALANCING.md ("Pace and commitment", "Guard break").
+- Data: `scripts/retime-task5.mjs` rewrote all 11 character JSONs (re-run
+  safe). New frames: `sp_w` (wind-up in front of the leaping move-1s and
+  Rising Fist, so the arc to the hit is unchanged), `sp_r` / `c1_r` (extra
+  recovery that also cancels leftover forward speed). New frames were added
+  to `scripts/sprite_manifests/*.json` with the same pose as their neighbour
+  so a sprite rebuild keeps them.
+- Engine: `constants.ts` (speeds, GRAVITY 0.6, GUARD_*), `types.ts`/`world.ts`
+  (guard, guardRegenTicks), `step.ts` (regenGuard, guard drain/break in
+  resolveHits, 45-tick minimum stun in applyHit).
+- Dash-jump: kept speed 6.875 and raised the distance multiplier 1.5 -> 1.72
+  so it still covers ~141 px (the old "1.25x faster" test rule is gone).
+- Tests: new `test/task5.test.ts` (frame data, combo connects for all 11,
+  whiffed specials punishable, guard rules; each guard rule was sabotaged in
+  turn and a test failed every time). Two old tests updated: dash ratio, and
+  the Task 4 MP check (three specials now leave 23 MP, so a 4th move-1 comes
+  out; refill-during-specials is Galvin's call). 215/215 green, tsc clean.
+- Live check (dev server, real key events): Baller Bin whiffed Market Crash
+  facing away, Template Guy punched during the recovery: Bin 500 -> 494.
+- Judgment calls to confirm with Galvin: Flash and River Bluff (no hit) got
+  no wind-up, so Flash stays "instant"; River Bluff got 20 more recovery
+  ticks. No guard meter on the HUD yet — players can't see guard.
+- Note: dev server picks a free port and serves under `/brofighters/`
+  (e.g. http://localhost:5175/brofighters/) — check `preview_logs`.
+Next: TASKS.md has no Task 6 — Galvin playtests the new pace.
+
 ## Update 2026-12-07: TASKS.md Task 4 DONE (MP bar for specials)
 
 Every fighter has `mp` (0-100, full at round start, +1 every 12 ticks, +3 when
