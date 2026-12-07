@@ -73,6 +73,16 @@ chain back-to-back every 0.45 s, block cuts all damage 80% forever.
 
 Recommended order: A → C1/C2 → B → playtest.
 
+### Decisions + next step (2026-12-07, later)
+
+Galvin decided: **MP bar for specials = yes; remove auto-facing = yes.** Both
+are written into CLAUDE.md ("Combat feel rules"). The work is split into six
+tasks with full briefs, model and effort per task in **TASKS.md**. Galvin runs
+each in its own session with the prompt "Do Task N in TASKS.md…". Guard break
+(TASKS.md Task 5 item 5) is Claude's default pick for the block downside —
+Galvin has not explicitly confirmed it. Nothing is implemented yet; the Status
+checklist at the bottom of TASKS.md is the source of truth for progress.
+
 ## Update 2026-07-13: sprite audit + fix prompts
 
 Full pixel-scan of all 11 sheets (bounding boxes, feet baselines, alpha).

@@ -8,12 +8,30 @@ A 2.5D multiplayer brawler in the spirit of **Little Fighters 2** (NOT Street Fi
 
 Combat model: discrete key-combo specials (e.g. block+forward+attack), NOT motion inputs (no quarter-circles). **Special-move input format (decided 2026-07-09, directions narrowed 2026-07-10): every special is `block + [forward/up/down] + [attack or jump]` — `back` is not used for specials. See SPECIALS.md for the format spec and the per-character move plan.** Moves: walk, jump, punch, block, simple combos (punch-punch-punch), and 3-4 special moves per character triggered by short input sequences. (LF2 fidelity: 3 action buttons — Attack/Jump/Defend — so there is intentionally NO dedicated kick button. Kicks were removed; if reintroduced later they should come from Attack contextually, e.g. a jump+attack flying kick.)
 
+**Combat feel rules (decided by Galvin 2026-12-07) — these override older notes:**
+- **Commitment, LF2-style.** Moves are slower and readable. Every attack has a
+  visible wind-up, and a move that misses leaves you stuck in recovery. Nothing
+  may be spammable back-to-back with no downside.
+- **Specials cost MP.** Every fighter has an MP (energy) bar; each special spends
+  MP and cannot fire without enough. MP refills slowly over time.
+- **No auto-facing.** A fighter faces the direction the player last pressed
+  (left/right). The engine never turns a fighter toward an opponent on its own.
+  "Forward" in a special input means the direction the fighter is facing.
+- **Sprites are drawn at one size.** No scaling by field position, and every
+  frame of a character is packed at the same scale as that character's idle.
+
+The work list that implements these lives in TASKS.md.
+
 ## Scope right now: PvP only, local couch multiplayer
 
 We are building **versus mode only, running locally on one machine for in-person play sessions**. Multiple players on one screen using game controllers (plus keyboard for testing). This proves the combat feels good before we add anything else.
 
+**Online play — APPROVED 2026-12-07.** Up to 8 players per room, PC browser only,
+no installer, hosted on Cloudflare Workers + Durable Objects (free plan). Full spec
+and free-plan budget in **ONLINE.md** — read it before any network work.
+
 **Do NOT build yet** (these come later, do not write code or stubs for them now beyond the architecture hooks described below):
-- Online networking / internet multiplayer (OPTIONAL FUTURE — not planned, but the architecture below keeps the door open)
+- Mobile / touch controls (online is PC-only — see ONLINE.md)
 - Weapons or item pickups
 - Sound polish, menus beyond a basic character select
 
@@ -42,7 +60,7 @@ These are good design on their own, and as a bonus they keep optional authoritat
 - **Language:** TypeScript
 - **Client:** HTML5 Canvas (2D), bundled with Vite
 - **Simulation:** a standalone, dependency-free TS module (`/src/sim/`) that can run in browser or Node
-- **Optional future, NOT planned:** Node + WebSocket (`ws`) authoritative server, deployable to Railway. If we ever add online play, clients send inputs, the server runs the same `step()` sim as the authority, and broadcasts state with client-side prediction + interpolation. The architecture above makes this possible without a rewrite. Do not build it now.
+- **Online (approved 2026-12-07):** Cloudflare Workers + Durable Objects (one object per room), replacing the earlier Node/Railway idea. Clients send inputs (only on change), the room runs the same `step()` sim as the authority and broadcasts state; clients use prediction + interpolation. See ONLINE.md.
 
 ## Character data format
 
@@ -74,7 +92,7 @@ Deliver, in order:
 7. ONE fully working reference character loaded from a data file, with punch, kick, block, a 3-hit combo, and one special move (block+back+jump).
 8. A bare character-select stub and a round flow (health to zero = round over, reset).
 
-When Milestone 1 runs and feels good, stop and report. Next milestones (more characters, then feel/balance polish) come after. Online networking stays optional and is not on the default path.
+When Milestone 1 runs and feels good, stop and report. Next milestones (more characters, then feel/balance polish) come after. Online play is now approved — see ONLINE.md.
 
 ## Working style for Claude Code
 
