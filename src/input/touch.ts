@@ -47,9 +47,9 @@ export interface TouchControlsOptions {
 export type TouchMode = "menu" | "play";
 
 const BUTTONS: { id: ActionButton; label: string }[] = [
-  { id: "guard", label: "Guard" },
-  { id: "jump", label: "Jump" },
   { id: "attack", label: "Attack" },
+  { id: "jump", label: "Jump" },
+  { id: "guard", label: "Guard" },
 ];
 
 export class TouchControls {
@@ -457,9 +457,10 @@ html.touch-mode canvas {
   border: 2px solid rgba(255,255,255,0.38);
   pointer-events: auto; touch-action: none;
 }
-.tc-guard  { left: 0;    bottom: 8px;  border-color: rgba(120,190,255,0.7); }
-.tc-jump   { left: 78px; bottom: 82px; border-color: rgba(140,240,140,0.7); }
-.tc-attack { right: 0;   bottom: 8px;  width: 84px; height: 84px; border-color: rgba(255,130,120,0.8); }
+/* Left to right: Attack, Jump, Guard (Galvin, 2026-12-07). */
+.tc-attack { left: 0;    bottom: 8px;  width: 84px; height: 84px; border-color: rgba(255,130,120,0.8); }
+.tc-jump   { left: 80px; bottom: 82px; border-color: rgba(140,240,140,0.7); }
+.tc-guard  { right: 0;   bottom: 8px;  border-color: rgba(120,190,255,0.7); }
 .tc-sys {
   position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%;
   transform: translateX(-50%); display: flex; gap: 10px;

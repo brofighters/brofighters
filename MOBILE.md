@@ -24,6 +24,7 @@ does.
 | Start button | Pause / confirm. The game has no pause today and an online match can't freeze for the other players, so during an online fight Start does nothing until a pause feature exists. In menus it confirms (same as Enter). | 2026-12-07 (Galvin) |
 | Select button | Back / return to character select (same as Escape in menus). | 2026-12-07 (Galvin) |
 | Buttons | D-pad (up/down/left/right), Attack, Jump, Guard, Start, Select. No kick button (LF2 three-button rule). | 2026-12-07 |
+| Action button order | **Attack, Jump, Guard from left to right** (Attack bottom-left of the cluster, Jump raised in the middle, Guard bottom-right). | 2026-12-07 (Galvin) |
 | Orientation | **Landscape, full screen.** Buttons overlaid see-through in the bottom corners (D-pad bottom-left, Attack/Jump/Guard bottom-right, Start/Select small at the top). Portrait rejected: the 16:9 arena would fill only about a quarter of the screen. Holding the phone upright shows a "rotate your phone" screen. | 2026-12-07 (Galvin) |
 
 ## Build brief (one task, one session)
