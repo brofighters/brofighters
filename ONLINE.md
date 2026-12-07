@@ -1,0 +1,51 @@
+# ONLINE.md — online play spec
+
+Decided by Galvin 2026-12-07. This is the source of truth for network mode.
+If a later instruction contradicts this file, ask which wins, then update it.
+
+## Product decisions (Galvin's)
+
+| Decision | Value |
+|---|---|
+| Online play | **Approved — build it** (supersedes the old "optional future, not planned" note) |
+| Players per online room | **Up to 8** (local couch play keeps its own limit) |
+| Platform | **PC only**: desktop/laptop browser, keyboard or game controller. No touch/mobile controls. |
+| Delivery | **Pure browser, no installer.** Friends open a link; the browser downloads the art once and keeps it cached. |
+| Hosting | **Cloudflare Workers + Durable Objects, free plan** (same setup as Jio Kaki) |
+| Audience / lag | Friends in Singapore. Galvin accepted the expected lag (~20-50 ms round trip). |
+| Joining | One player creates a room, others type a short room code. |
+| Cloudflare account | **Pending Galvin's answer.** Claude recommends reusing the Jio Kaki account (already logged in on this PC). |
+
+## Technical decisions (Claude's)
+
+- **Server is the referee.** One Durable Object per room runs the same `step()`
+  simulation from `src/sim/` at 60 Hz and sends the resulting state to every player.
+  Clients never decide outcomes, so they cannot desync.
+- **Own fighter responds instantly** (client-side prediction); other fighters are
+  shown from server state with interpolation. Corrections may cause small "snaps"
+  when a connection hiccups — accepted trade-off.
+- **Clients send input only when their buttons change**, never every tick. This is
+  what keeps us inside the free plan (see budget below). Do not change this
+  without redoing the budget.
+- **One link.** The game's web files and the room server deploy together to
+  Cloudflare (static assets + Worker), like Jio Kaki. GitHub Pages copy can stay
+  as the local/offline build or redirect.
+- The sim module stays DOM-free and shared verbatim between browser and Worker.
+
+## Free-plan budget (Cloudflare docs, checked 2026-12-07)
+
+| Free limit | Our usage | Headroom |
+|---|---|---|
+| 100,000 requests/day (incoming WebSocket messages count 20:1; outgoing free) | 8 players × ~8 button changes/s ≈ 3.2 billed requests/s | ~8 hours of full 8-player play per day |
+| 13,000 GB-s/day duration (billed at 128 MB per open room) | 1 room open = 0.125 GB-s per second | ~28 room-hours per day |
+
+- Over any free limit → online play errors until **00:00 UTC = 8am SGT**.
+  Fix if it ever bites: Workers Paid plan, US$5/month, removes the hard stop.
+- Free limits are **per Cloudflare account**: sharing the Jio Kaki account means
+  both games share one daily allowance.
+- If clients sent input every tick (60/s) the same budget would last ~1 hour/day.
+
+## Known follow-ups (not part of this spec)
+
+- Character-select portraits are ~1.5-2.4 MB each (~17 MB of the 28 MB first
+  download). Shrinking them would bring first load to ~8 MB.
