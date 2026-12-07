@@ -15,7 +15,8 @@ import {
   type GameState,
   type SpawnConfig,
 } from "./sim/index";
-import { InputManager, type PlayerSource } from "./input/inputManager";
+import { InputManager, TOUCH_PLAYER_ID, type PlayerSource } from "./input/inputManager";
+import { TouchControls, detectTouchPhone } from "./input/touch";
 import {
   DEFAULT_KEYBOARD_CONFIG,
   cloneLayout,
@@ -128,6 +129,33 @@ const online = new OnlineScreens({
   characters: CHARACTER_LIST,
 });
 
+// Phone mode (MOBILE.md): only on a touch phone. PCs never create any of this.
+const touch = detectTouchPhone()
+  ? new TouchControls({
+      canvas,
+      canvasW: W,
+      canvasH: H,
+      onStart: () => pressKey("Enter", "Enter"),
+      onSelect: () => pressKey("Escape", "Escape"),
+      onTextInput: (kind, value) => online.setText(kind, value),
+      onTextSubmit: (kind) => online.submitText(kind),
+    })
+  : null;
+input.setTouch(touch);
+
+/** Start/Select reuse the keyboard menu logic: Start = Enter, Select = Escape. */
+function pressKey(code: string, key: string): void {
+  window.dispatchEvent(new KeyboardEvent("keydown", { code, key, bubbles: true }));
+  window.dispatchEvent(new KeyboardEvent("keyup", { code, key, bubbles: true }));
+}
+
+// Read-only debug view for self-checks in the browser console (never writes state).
+(window as unknown as { __broGame: unknown }).__broGame = {
+  screen: () => screen,
+  fighters: () =>
+    state?.fighters.map((f) => ({ id: f.id, state: f.state, mp: f.mp, hp: f.health, x: Math.round(f.x), facing: f.facing })) ?? [],
+};
+
 function goOnline(): void {
   online.enter();
   screen = "online";
@@ -156,6 +184,9 @@ function assetUrl(path: string): string {
 }
 
 function handleKeyDown(e: KeyboardEvent): void {
+  // Typing in the phone's name / room-code field is handled by that field.
+  if (e.target instanceof HTMLInputElement) return;
+
   if (e.code === "F1" || e.code === "Backquote") {
     debug = !debug;
     e.preventDefault();
@@ -306,7 +337,11 @@ function loadSelectedArenaImage(): void {
 }
 
 function ensureDefaultRoster(): void {
-  const players = input.listPlayers().filter((p) => p.kind === "keyboard").slice(0, 2);
+  const all = input.listPlayers();
+  const keyboards = all.filter((p) => p.kind === "keyboard");
+  // On a phone the touch pad is Player 1; keyboard Player 2 stays as a sparring partner.
+  const touchSource = all.find((p) => p.id === TOUCH_PLAYER_ID);
+  const players = touchSource ? [touchSource, keyboards[1]!] : keyboards.slice(0, 2);
   roster = players.map((source, i) => ({
     source,
     characterId: CHARACTER_LIST[selectedCharacterIndexes[i] ?? 0].id,
@@ -675,6 +710,11 @@ function frame(now: number): void {
   lastTime = now;
 
   music.want(screen === "play" ? null : "menu");
+  if (touch) {
+    touch.setMode(screen === "play" ? "play" : "menu");
+    touch.syncTextField(screen === "online" ? online.textField() : null);
+    touch.update();
+  }
 
   if (screen !== "play") {
     drawCurrentScreen();

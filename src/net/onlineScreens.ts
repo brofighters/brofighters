@@ -22,6 +22,8 @@ export interface MenuUi {
 type Page = "menu" | "join" | "lobby";
 const PREFS_KEY = "bro-fighters-online-v1";
 const GAME_ADDRESS = "play.brofighters.workers.dev";
+const JOIN_BOX = 72;
+const JOIN_GAP = 16;
 
 /** What main.ts should do after an online key/click. */
 export type OnlineResult = "stay" | "exit";
@@ -100,6 +102,39 @@ export class OnlineScreens {
     return "stay";
   }
 
+  // --- phone text field (MOBILE.md) --------------------------------------------
+
+  /** Where the name / room-code box is on the current page, so a phone can put a
+   *  real text field over it (brings up the phone keyboard). Null when none. */
+  textField(): { kind: "name" | "code"; rect: { x: number; y: number; w: number; h: number }; value: string; maxLength: number } | null {
+    const W = this.ui.W;
+    if (this.page === "menu" && onlineAvailable() && this.client.state.status !== "lobby") {
+      return { kind: "name", rect: { x: W / 2 - 160, y: 190, w: 320, h: 50 }, value: this.name, maxLength: NAME_MAX };
+    }
+    if (this.page === "join") {
+      const total = CODE_LENGTH * JOIN_BOX + (CODE_LENGTH - 1) * JOIN_GAP;
+      return { kind: "code", rect: { x: W / 2 - total / 2, y: 180, w: total, h: 86 }, value: this.codeDraft, maxLength: CODE_LENGTH };
+    }
+    return null;
+  }
+
+  /** Text typed into the phone field. Returns the cleaned value to show. */
+  setText(kind: "name" | "code", raw: string): string {
+    if (kind === "name") {
+      this.setName(raw);
+      return this.name;
+    }
+    if (this.client.state.status === "error") this.client.clearError();
+    this.codeDraft = normalizeCode(raw);
+    return this.codeDraft;
+  }
+
+  /** The phone keyboard's Go/Enter key. */
+  submitText(kind: "name" | "code"): void {
+    if (kind === "name") this.create();
+    else this.joinDraft();
+  }
+
   // --- drawing ----------------------------------------------------------------
 
   draw(): void {
@@ -146,8 +181,8 @@ export class OnlineScreens {
     const { ctx, W } = ui;
     ui.beginMenu("JOIN ROOM", "Type the 4-letter code your friend sees on their screen.");
 
-    const box = 72;
-    const gap = 16;
+    const box = JOIN_BOX;
+    const gap = JOIN_GAP;
     const total = CODE_LENGTH * box + (CODE_LENGTH - 1) * gap;
     const x0 = W / 2 - total / 2;
     for (let i = 0; i < CODE_LENGTH; i++) {

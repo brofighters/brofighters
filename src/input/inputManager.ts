@@ -16,7 +16,10 @@ import {
   type KeyLayout,
 } from "./keyboard";
 
-export type PlayerKind = "keyboard" | "gamepad";
+export type PlayerKind = "keyboard" | "gamepad" | "touch";
+
+/** Id of the phone touch pad in the sim input map (keyboards 0-1, gamepads 100+). */
+export const TOUCH_PLAYER_ID = 200;
 
 export interface PlayerSource {
   /** stable id used as the key in the sim input map */
@@ -32,6 +35,13 @@ export class InputManager {
     p1: cloneLayout(DEFAULT_KEYBOARD_CONFIG.p1),
     p2: cloneLayout(DEFAULT_KEYBOARD_CONFIG.p2),
   };
+
+  private touch: { sample(): InputState } | null = null;
+
+  /** Registers the phone touch pad (only ever set on a touch phone, see MOBILE.md). */
+  setTouch(source: { sample(): InputState } | null): void {
+    this.touch = source;
+  }
 
   setKeyboardConfig(config: KeyboardConfig): void {
     this.layouts = {
@@ -55,6 +65,10 @@ export class InputManager {
         kind: "gamepad",
         sample: () => sampleGamepad(idx),
       });
+    }
+    if (this.touch) {
+      const touch = this.touch;
+      players.push({ id: TOUCH_PLAYER_ID, label: "Touch", kind: "touch", sample: () => touch.sample() });
     }
     return players;
   }

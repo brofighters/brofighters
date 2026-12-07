@@ -1,6 +1,6 @@
 # MOBILE.md — Phone mode
 
-Status: **APPROVED to build** (Galvin lifted the PC-only rule 2026-12-07).
+Status: **BUILT + deployed 2026-12-07** (Galvin lifted the PC-only rule 2026-12-07).
 This is the source of truth for phone mode. If a later instruction
 contradicts it, ask which wins, then update this file.
 
@@ -72,6 +72,35 @@ Verify before reporting done:
 - Deploy to Cloudflare as ONLINE.md describes, and tell Galvin the exact
   steps to test on his own phone, since emulation can't catch every real-
   phone quirk.
+
+## As built (2026-12-07)
+
+- Code: `src/input/touchPad.ts` (pure pad state + D-pad direction maths, unit
+  tested in `test/touch.test.ts`), `src/input/touch.ts` (overlay, text field,
+  rotate cover, browser fixes, debug panel), registered via
+  `InputManager.setTouch()` as source id **200** (`TOUCH_PLAYER_ID`).
+- Phone detection: touch-capable AND no fine pointer (`any-pointer: fine`).
+  URL overrides for testing: `?touch=1` forces phone mode on a PC, `?touch=0`
+  forces it off.
+- Attack sends punch (+kick, same as the keyboard which maps both to one key),
+  Guard sends block. Start = Enter, Select = Escape (synthetic key presses, so
+  every menu reuses the keyboard logic).
+- In menus only Select/Start show (top centre); menus are tapped directly.
+  In a fight the D-pad and Attack/Jump/Guard show, and Select/Start move to
+  the top corners so the health bars stay visible.
+- **Local game on a phone (decision by Claude, 2026-12-07):** online fights
+  are not built yet (ONLINE.md phase 2), so to let a phone actually fight
+  today, "Start Game" on a phone makes the touch pad Player 1 and keyboard
+  Player 2 stands in as an idle sparring partner. PCs unchanged.
+- Name / room-code entry: a see-through real `<input>` sits exactly over the
+  canvas box (16px font so iPhone doesn't zoom); the keyboard's Go key
+  creates / joins.
+- Debug: `?debug=1` shows a panel (held buttons, orientation, size, mode,
+  fullscreen). Console: `__broTouch.status()`, `__broTouch.held()`,
+  `__broTouch.log`; `__broGame.fighters()` (read-only fighter state).
+- Browser-pane emulation note: the pane only emulates a touch phone below
+  768 px wide, so landscape was tested at 740x360 (844x390 looks like a PC
+  there). Fullscreen can't be confirmed in emulation; check on a real Android.
 
 ## Known problems to watch
 1. Small screen with up to 8 fighters; thumbs cover the corners.
