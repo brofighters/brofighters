@@ -25,8 +25,10 @@ rules as 3a. All 10 friend characters now pass `scripts/measure_sprites.py`
 - SPRITE_FIXES.md rewritten: now only the list of what needs new art (mainly
   walk/run cycles with both legs, jump poses, Ivan's run, Lossy's and Lewd's
   idle, the 10 special-3 moves) plus how the rebuild works.
-- Not done / flagged: live sites show the old sheets until a deploy
-  (`npm run deploy:cf`; GitHub Pages deploys on push). SPRITE_PRODUCTION.md and
+- Deployed to Cloudflare 2026-12-07 on Galvin's yes (`npm run deploy:cf -- game`):
+  play.brofighters.workers.dev now serves all 10 rebuilt sheets (checked
+  byte-for-byte against `public/sprites/`). GitHub Pages deploys on push.
+- Not done / flagged: SPRITE_PRODUCTION.md and
   `public/sprites/README.md` still describe the old fixed 96x148 grid. Sim
   hitboxes were not touched, so a few attack boxes may no longer line up with
   the new art (e.g. Radio Yap's X-Ray Burst hits above him, art fires forward)
