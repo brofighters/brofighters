@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-07_
 
-## Update 2026-12-07: fight music playlist DONE (not yet on Cloudflare)
+## Update 2026-12-07: fight music playlist DONE + deployed
 
 Galvin asked for the RI anthem (YouTube instrumental he linked) + other songs,
 ~10 min, looping. Rules + track table in **AUDIO.md**.
@@ -22,7 +22,10 @@ Galvin asked for the RI anthem (YouTube instrumental he linked) + other songs,
 - Verified in dev server: fight 1 = anthem, skip -> Recess Rumble, Esc -> menu
   theme, fight 2 -> Canteen Chaos, skips -> Detention -> Sprint -> anthem again.
   221/221 tests, tsc clean, build OK.
-- Next: Galvin listens; deploy to Cloudflare on his yes.
+- Deployed to Cloudflare 2026-12-07 on Galvin's yes (clean worktree of 4bd33b2;
+  the touch-button deploy had already uploaded the files). All 6 music files on
+  play.brofighters.workers.dev match the repo byte-for-byte.
+- Next: Galvin listens to the anthem remix and says which parts sound wrong.
 
 ## Update 2026-12-07: phone mode (touch controls) DONE + deployed
 
