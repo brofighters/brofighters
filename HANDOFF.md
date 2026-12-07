@@ -2,6 +2,19 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: online play approved (design only, no code yet)
+
+Galvin approved online play: up to 8 players/room, PC browser only, no installer,
+Cloudflare Workers + Durable Objects free plan (like Jio Kaki). Full spec +
+free-plan budget in **ONLINE.md**; CLAUDE.md scope updated to match.
+
+- Open question to Galvin: new Cloudflare account vs reuse the Jio Kaki one
+  (Claude recommends reuse; wrangler on this PC is already logged in with
+  workers write access). Free limits are per account, so they'd share a budget.
+- Next step: build the room server + room codes, then online fights. Sequence
+  against the engine bug-fix list below (both touch the sim).
+- Flagged, not done: portrait cutouts are ~17 MB of the 28 MB first download.
+
 ## Update 2026-12-07: full review — task list PROPOSED, nothing changed yet
 
 Galvin reported: buggy, sprites unresponsive, inconsistent sprite size, moves
