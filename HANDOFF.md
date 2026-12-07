@@ -2,6 +2,21 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: two new arenas — Atrium and Classrooms
+
+Arena select now has 4 arenas: Raffles Institution, Raffles Junior College,
+**Atrium**, **Classrooms** (list in `src/main.ts` `ARENAS`). Galvin's photos were
+small (588x439, 718x474), so `scripts/upscale_arena.py` paints out screenshot UI
+icons (Instagram arrow, Google Lens button), denoises, Lanczos-upscales and
+stretches to 2400x1080 (same wide shape as the old arenas), then sharpens.
+Originals kept in `art/arenas/<name>/<name>-original.png`.
+- Verified in the dev server: both show in the picker and behind a live match.
+  tsc clean. No sim change, so tests not affected.
+- Not deployed to Cloudflare (needs Galvin's yes). GitHub Pages deploys on push.
+- Committed alone: the working tree also holds another session's uncommitted
+  Task 5 work (`src/sim/*`, character JSONs, tests, `scripts/retime-task5.mjs`),
+  which was left untouched.
+
 ## Update 2026-12-07: TASKS.md Task 4 DONE (MP bar for specials)
 
 Every fighter has `mp` (0-100, full at round start, +1 every 12 ticks, +3 when

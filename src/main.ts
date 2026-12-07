@@ -59,6 +59,16 @@ const ARENAS: ArenaOption[] = [
     name: "Raffles Junior College",
     imagePath: "/assets/arenas/raffles-junior-college.png",
   },
+  {
+    id: "atrium",
+    name: "Atrium",
+    imagePath: "/assets/arenas/atrium.png",
+  },
+  {
+    id: "classrooms",
+    name: "Classrooms",
+    imagePath: "/assets/arenas/classrooms.png",
+  },
 ];
 
 const ACTION_ROWS: { action: KeyAction; label: string }[] = [
