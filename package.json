@@ -10,9 +10,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "deploy:cf": "node scripts/deploy-cloudflare.mjs"
+    "deploy:cf": "node scripts/deploy-cloudflare.mjs",
+    "dev:cf": "vite build --base=/ --outDir dist-cf --emptyOutDir && wrangler dev --port 8787 --ip 127.0.0.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
     "typescript": "^5.6.3",
     "vite": "^5.4.10",
     "vitest": "^2.1.5",

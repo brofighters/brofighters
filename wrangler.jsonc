@@ -5,9 +5,15 @@
 {
   "name": "play",
   "account_id": "6507bfd54bc46f68f29788feac4d319d",
+  "main": "src/server/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist-cf",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
 }

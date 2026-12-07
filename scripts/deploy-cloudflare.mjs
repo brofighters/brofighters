@@ -38,6 +38,7 @@ function run(cmd, args) {
 if (which === "all" || which === "game") {
   // GitHub Pages serves under /brofighters/; Cloudflare serves at the root.
   run("npx", ["tsc", "--noEmit"]);
+  run("npx", ["tsc", "-p", "tsconfig.worker.json"]);
   run("npx", ["vite", "build", "--base=/", "--outDir", "dist-cf", "--emptyOutDir"]);
   run("npx", ["wrangler", "deploy"]);
 }

@@ -42,7 +42,7 @@ tool reported 5176). Another session was editing package.json/.gitignore
 (wrangler) at the same time — not touched here.
 Next: Task 2 (drawing fixes) per TASKS.md.
 
-## Update 2026-12-07: online play approved (design only, no code yet)
+## Update 2026-12-07: online play approved — PHASE 1 (rooms) LIVE
 
 Galvin approved online play: up to 8 players/room, PC browser only, no installer,
 Cloudflare Workers + Durable Objects free plan (like Jio Kaki). Full spec +
@@ -52,9 +52,15 @@ free-plan budget in **ONLINE.md**; CLAUDE.md scope updated to match.
   Login done + both names claimed (brofighters subdomain, brofighters Pages);
   deploy rules in ONLINE.md. LIVE: current offline game at play.brofighters.workers.dev,
   brofighters.pages.dev redirects to it. Deploy = `npm run deploy:cf` (manual).
-- Galvin 2026-12-07: build online play ONLY AFTER the bug-fix list (TASKS.md) is done.
-  Then: room server + room codes, then online fights. Sequence
-  against the engine bug-fix list below (both touch the sim).
+- Galvin then said start NOW (overrode "after bug fixes"). Phase 1 done + deployed:
+  main menu "Play Online" (O) → name → Create Room / Join Room (4-letter code)
+  → live lobby of up to 8 (names, bro picks, HOST tag, host passes on leave).
+  Code: `src/net/` (protocol, client, onlineScreens), `src/server/` (Worker +
+  Room Durable Object), small hooks in `src/main.ts`. Verified: 72 tests,
+  both tsc configs, `scripts/online-smoke.mjs` 14/14 locally AND live,
+  two-tab lobby screenshot locally, live lobby in Chrome.
+- Next: phase 2 (online fights) per ONLINE.md. It will run step() in the Room,
+  so the engine bug fixes (TASKS.md) flow into online automatically.
 - Flagged, not done: portrait cutouts are ~17 MB of the 28 MB first download.
 
 ## Update 2026-12-07: full review — task list PROPOSED, nothing changed yet

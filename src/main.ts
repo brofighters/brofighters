@@ -24,6 +24,7 @@ import {
   type KeyboardConfig,
 } from "./input/keyboard";
 import { Renderer, type RenderTransform, type PlayerView } from "./render/renderer";
+import { OnlineScreens } from "./net/onlineScreens";
 
 const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
 const KEY_CONFIG_STORAGE = "bro-fighters-key-config-v1";
@@ -31,7 +32,7 @@ const ASSET_VERSION = "pope-height-20260623";
 const W = 960;
 const H = 540;
 
-type Screen = "mainMenu" | "keyConfig" | "characterSelect" | "arenaSelect" | "play" | "moveList";
+type Screen = "mainMenu" | "keyConfig" | "characterSelect" | "arenaSelect" | "play" | "moveList" | "online";
 type UiButton = { id: string; label: string; x: number; y: number; w: number; h: number };
 type ConfigField = { player: "p1" | "p2"; action: KeyAction };
 
@@ -98,6 +99,23 @@ loadImages();
 window.addEventListener("keydown", handleKeyDown);
 canvas.addEventListener("click", handleClick);
 
+const online = new OnlineScreens({
+  ctx,
+  W,
+  H,
+  beginMenu,
+  drawButton,
+  drawSmallHint,
+  roundRect,
+  portraits: characterPortraits,
+  characters: CHARACTER_LIST,
+});
+
+function goOnline(): void {
+  online.enter();
+  screen = "online";
+}
+
 function loadImages(): void {
   loadSelectedArenaImage();
 
@@ -134,6 +152,11 @@ function handleKeyDown(e: KeyboardEvent): void {
     return;
   }
 
+  if (screen === "online") {
+    if (online.handleKey(e) === "exit") screen = "mainMenu";
+    return;
+  }
+
   if (e.code === "Escape") {
     if (screen === "play") backToMainMenu();
     else if (screen !== "mainMenu") screen = "mainMenu";
@@ -143,6 +166,7 @@ function handleKeyDown(e: KeyboardEvent): void {
     if (e.code === "Enter") goToCharacterSelect();
     if (e.code === "KeyC") goToKeyConfig();
     if (e.code === "KeyM") goToMoveList();
+    if (e.code === "KeyO") goOnline();
   } else if (screen === "keyConfig") {
     if (e.code === "Enter") saveKeyConfig();
   } else if (screen === "characterSelect") {
@@ -172,7 +196,13 @@ function handleClick(e: MouseEvent): void {
   const hit = buttons.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
   if (!hit) return;
 
+  if (hit.id.startsWith("online:")) {
+    if (online.handleClick(hit.id) === "exit") screen = "mainMenu";
+    return;
+  }
+
   if (hit.id === "start") goToCharacterSelect();
+  else if (hit.id === "online") goOnline();
   else if (hit.id === "keys") goToKeyConfig();
   else if (hit.id === "moves") goToMoveList();
   else if (hit.id === "back") screen = "mainMenu";
@@ -308,6 +338,7 @@ function drawCurrentScreen(): void {
   else if (screen === "characterSelect") drawCharacterSelect();
   else if (screen === "arenaSelect") drawArenaSelect();
   else if (screen === "moveList") drawMoveList();
+  else if (screen === "online") online.draw();
 }
 
 function beginMenu(title: string, subtitle = ""): void {
@@ -332,11 +363,12 @@ function beginMenu(title: string, subtitle = ""): void {
 }
 
 function drawMainMenu(): void {
-  beginMenu("BRO FIGHTERS", "Local couch brawler prototype");
-  drawButton("start", "Start Game", W / 2 - 140, 205, 280, 54, true);
-  drawButton("keys", "Configure Keys", W / 2 - 140, 275, 280, 54);
-  drawButton("moves", "Move List", W / 2 - 140, 345, 280, 54);
-  drawSmallHint("Enter: start  |  C: configure keys  |  M: move list", 455);
+  beginMenu("BRO FIGHTERS", "Couch or online brawler prototype");
+  drawButton("start", "Start Game", W / 2 - 140, 175, 280, 54, true);
+  drawButton("online", "Play Online", W / 2 - 140, 241, 280, 54);
+  drawButton("keys", "Configure Keys", W / 2 - 140, 307, 280, 54);
+  drawButton("moves", "Move List", W / 2 - 140, 373, 280, 54);
+  drawSmallHint("Enter: start  |  O: online  |  C: configure keys  |  M: move list", 470);
 }
 
 function drawKeyConfig(): void {

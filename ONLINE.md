@@ -7,7 +7,7 @@ If a later instruction contradicts this file, ask which wins, then update it.
 
 | Decision | Value |
 |---|---|
-| Online play | **Approved — build after the bug-fix list (TASKS.md) is done** (supersedes the old "optional future, not planned" note) |
+| Online play | **Approved — build now** (Galvin 2026-12-07, overriding his earlier "after bug fixes"; supersedes the old "optional future, not planned" note) |
 | Players per online room | **Up to 8** (local couch play keeps its own limit) |
 | Platform | **PC only**: desktop/laptop browser, keyboard or game controller. No touch/mobile controls. |
 | Delivery | **Pure browser, no installer.** Friends open a link; the browser downloads the art once and keeps it cached. |
@@ -67,6 +67,48 @@ Set up and verified 2026-12-07:
   Cloudflare (static assets + Worker), like Jio Kaki. GitHub Pages copy can stay
   as the local/offline build or redirect.
 - The sim module stays DOM-free and shared verbatim between browser and Worker.
+
+## Build phases
+
+### Phase 1 — rooms + room codes (DONE + live 2026-12-07)
+
+How to test:
+- Local: `npm run dev:cf` (or preview config `online-local`) → http://localhost:8787.
+  Open 2+ tabs. Background tabs don't redraw, so front a tab before clicking.
+- Headless: `node scripts/online-smoke.mjs [url]` — 14 checks (8 seats, full,
+  not found, host hand-off, room wipe). Default url is local; pass
+  https://play.brofighters.workers.dev to check live.
+- Debug: browser console `__brofightersNet.log` shows the connection history.
+- Server types check with `npx tsc -p tsconfig.worker.json` (main tsconfig
+  excludes `src/server`).
+
+Goal: friends on different PCs gather in the same online room before fighting.
+
+Steps:
+1. Room server: Worker routes `POST /api/rooms` (makes a 4-letter code) and
+   `GET /api/rooms/<CODE>/ws` (WebSocket into that room's Durable Object).
+   Hibernating WebSockets so an idle lobby costs no duration.
+2. Shared message format in `src/net/protocol.ts` (pure, used by both sides).
+3. Client: main menu "Play Online" → enter name → Create room / Join with code
+   → lobby showing the code, every player's name + chosen bro, live.
+4. Local test with several tabs (`wrangler dev` + Vite proxy), then deploy.
+
+Success criteria:
+- Create a room → a 4-letter code appears (letters only, no look-alikes I/O/L).
+- A second and third browser join with that code and all see each other's names
+  and bro choices update live.
+- 9th player is refused ("Room is full"); unknown code says "Room not found".
+- Closing a tab removes that player for everyone; if the host leaves, the next
+  player becomes host. Empty rooms are wiped so codes get reused.
+- Offline/couch play unchanged. GitHub Pages copy says online is only at
+  play.brofighters.workers.dev.
+
+Not in phase 1: the fight itself over the network (phase 2), reconnect (phase 3).
+
+### Phase 2 — online fights (next)
+Host starts the match; server runs `step()` at 60 Hz; prediction + interpolation.
+
+### Phase 3 — reconnect + polish
 
 ## Free-plan budget (Cloudflare docs, checked 2026-12-07)
 
