@@ -30,6 +30,11 @@ export interface Fighter {
   health: number;
   alive: boolean;
 
+  /** energy spent by specials; 0..MP_MAX */
+  mp: number;
+  /** ticks counted toward the next 1 MP of passive refill */
+  mpRegenTicks: number;
+
   /** current state name (key into CharacterDef.states) */
   state: string;
   /** index into the current state's frames array */

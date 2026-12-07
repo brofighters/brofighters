@@ -987,6 +987,7 @@
         "punch"
       ],
       "windowTicks": 30,
+      "mpCost": 20,
       "state": "special1"
     },
     {
@@ -997,6 +998,7 @@
         "punch"
       ],
       "windowTicks": 30,
+      "mpCost": 30,
       "state": "special2"
     },
     {
@@ -1007,6 +1009,7 @@
         "jump"
       ],
       "windowTicks": 30,
+      "mpCost": 15,
       "state": "special3"
     }
   ]

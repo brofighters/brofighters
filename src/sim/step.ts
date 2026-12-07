@@ -29,6 +29,9 @@ import {
   HEAVY_HIT_KNOCKDOWN_DAMAGE,
   HITSTOP_TICKS,
   KNOCKDOWN_GET_UP_TICKS,
+  MP_GAIN_PUNCH_HIT,
+  MP_MAX,
+  MP_REGEN_INTERVAL_TICKS,
   REGULAR_JUMP_FORWARD_SPEED_DEPTH,
   REGULAR_JUMP_FORWARD_SPEED_X,
   RUN_DOUBLE_TAP_TICKS,
@@ -61,6 +64,7 @@ export function step(state: GameState, inputs: InputMap): GameState {
   // 1. Per-fighter logic (input -> state machine -> physics).
   for (const f of state.fighters) {
     const input = inputs[f.id] ?? emptyInput();
+    regenMp(f);
     updateFighter(state, f, input);
   }
 
@@ -313,19 +317,46 @@ function handleDoubleJumpDash(f: Fighter, char: CharacterDef, input: InputState)
 // Specials & command buffer
 // ---------------------------------------------------------------------------
 
+/**
+ * Fire the first special whose input matches and that the fighter can afford.
+ * The cost is paid on the tick the move starts. A matching input with too
+ * little MP is consumed (so it can't fire late once MP refills) and returns
+ * false: the final button then falls through to the normal punch / jump.
+ */
 function tryStartSpecial(f: Fighter, char: CharacterDef): boolean {
+  let matchedUnaffordable = false;
   for (const sp of char.specials) {
-    if (matchSequence(f.commandBuffer, sp.inputSequence as CommandToken[], sp.windowTicks)) {
-      f.commandBuffer = []; // consume so it can't re-fire
-      f.comboKey = null;
-      f.comboIndex = 0;
-      f.hasHitThisAttack = false;
-      stopMomentum(f);
-      enterState(f, char, sp.state);
-      return true;
+    if (!matchSequence(f.commandBuffer, sp.inputSequence as CommandToken[], sp.windowTicks)) {
+      continue;
     }
+    if (f.mp < sp.mpCost) {
+      matchedUnaffordable = true;
+      continue;
+    }
+    f.mp -= sp.mpCost;
+    f.commandBuffer = []; // consume so it can't re-fire
+    f.comboKey = null;
+    f.comboIndex = 0;
+    f.hasHitThisAttack = false;
+    stopMomentum(f);
+    enterState(f, char, sp.state);
+    return true;
   }
+  if (matchedUnaffordable) f.commandBuffer = [];
   return false;
+}
+
+/** Passive MP refill: +1 every MP_REGEN_INTERVAL_TICKS while below max. */
+function regenMp(f: Fighter): void {
+  if (!f.alive || f.mp >= MP_MAX) {
+    f.mpRegenTicks = 0;
+    return;
+  }
+  f.mpRegenTicks++;
+  if (f.mpRegenTicks >= MP_REGEN_INTERVAL_TICKS) {
+    f.mpRegenTicks = 0;
+    f.mp = Math.min(MP_MAX, f.mp + 1);
+  }
 }
 
 /**
@@ -653,8 +684,17 @@ function resolveHits(state: GameState): void {
   for (const { atk, vic, hb, blocked } of pending) {
     atk.hasHitThisAttack = true;
     if (!vic.alive) continue; // already KO'd by another hit this same tick
+    // A normal punch (one of the punch-combo states) that lands unblocked
+    // earns the attacker a little MP. Specials and dash attacks earn none.
+    if (!blocked && isNormalPunch(atk, state.characters[atk.characterId])) {
+      atk.mp = Math.min(MP_MAX, atk.mp + MP_GAIN_PUNCH_HIT);
+    }
     applyHit(state, atk, vic, hb, blocked);
   }
+}
+
+function isNormalPunch(f: Fighter, char: CharacterDef): boolean {
+  return char.combos?.punch?.includes(f.state) ?? false;
 }
 
 function applyHit(

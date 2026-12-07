@@ -76,6 +76,8 @@ export interface Special {
   windowTicks: number;
   /** state to enter when the sequence matches */
   state: string;
+  /** MP spent when the move starts; the move can't fire with less MP than this */
+  mpCost: number;
 }
 
 export interface CharacterDef {

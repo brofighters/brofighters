@@ -132,11 +132,17 @@ Valid tokens: `forward`, `back`, `up`, `down`, `jump`, `punch`, `kick`, `block`.
 ```jsonc
 {
   "name": "Rising Fist",
-  "inputSequence": ["block", "back", "jump"],
+  "inputSequence": ["block", "up", "jump"],
   "windowTicks": 30,
+  "mpCost": 20,
   "state": "special"
 }
 ```
+
+`mpCost` (required, added 2026-12-07) is the MP the move spends when it starts.
+A fighter with less MP than this can't use the move; the final button then
+does the normal punch / jump instead. Costs per move are listed in SPECIALS.md,
+MP refill/gain knobs in BALANCING.md.
 
 ## Adding a fighter
 

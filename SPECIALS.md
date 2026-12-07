@@ -34,6 +34,33 @@ block + [forward / up / down] + [attack OR jump]
   valid token in the engine's command-buffer vocabulary for other uses; it's just
   excluded from special-move design by convention.)
 
+## MP cost (decided by Galvin 2026-12-07; first-pass numbers, Task 4)
+
+Every special spends **MP** (the thin blue bar under the health bar). Each
+fighter has 0-100 MP, starts every round full, refills 1 MP every 12 ticks
+(about 5 per second), and gets +3 MP each time a normal punch lands unblocked.
+Knobs: BALANCING.md "MP (energy for specials)".
+
+- The cost is paid the moment the move starts.
+- **Not enough MP: the special does not come out.** The final button acts as
+  if block were not part of it: attack gives the normal punch, jump gives the
+  normal jump. The refused input is thrown away, so it can't fire by itself a
+  moment later once the bar refills.
+- Each move's cost is its `mpCost` in the character's JSON and is shown on the
+  Move List screen.
+
+| Move | MP |
+| --- | --- |
+| Move 1 (`special1`) — every character | 20 |
+| Move 2 (`special2`) — every character | 30 |
+| Move 3 (`special3`) — every character | 40 |
+| Yao's **Flash** (move 2, zero-damage utility) | 15 |
+| All-In Bay's **River Bluff** (move 3, zero-damage utility) | 15 |
+| Template Guy's **Rising Fist** | 20 |
+
+So a full bar buys move 1 + move 2 + move 3 back to back (90 MP), and then
+there's a wait of a few seconds before the next one.
+
 ## Art status
 
 Each character sheet currently has **two** unique effect animations:

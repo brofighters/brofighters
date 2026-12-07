@@ -240,5 +240,9 @@ the fighter visibly stuck long enough to be punished.
   Task 3b may start)
 - [x] Task 3b — Sprite rebuild, remaining characters (done 2026-12-07; pictures in
   `art/review/`, awaiting Galvin's look)
-- [ ] Task 4 — MP bar
+- [x] Task 4 — MP bar (done 2026-12-07, numbers exactly as briefed. Done-check only
+  holds for frame-perfect chaining: at human speed the bar refills ~20 MP during
+  the three moves, so a 20 MP 4th special still comes out; Yao and All-In Bay
+  can always afford a 4th via their 15 MP move. **Awaiting Galvin's call** on
+  pausing refill while a special plays — see HANDOFF.md.)
 - [ ] Task 5 — Pace, commitment, guard break

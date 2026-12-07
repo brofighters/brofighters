@@ -3,7 +3,7 @@
  * round. Pure data — safe to run headless. Determinism comes from the seed.
  */
 
-import { ARENA, GROUND_HEIGHT, MAX_HEALTH } from "./constants";
+import { ARENA, GROUND_HEIGHT, MAX_HEALTH, MP_ROUND_START } from "./constants";
 import type { CharacterDef } from "./characters/types";
 import { emptyInput } from "./input";
 import { createRng } from "./prng";
@@ -30,6 +30,8 @@ export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fight
     facing: cfg.facing,
     health: character?.maxHealth ?? MAX_HEALTH,
     alive: true,
+    mp: MP_ROUND_START,
+    mpRegenTicks: 0,
     state: "idle",
     frameIndex: 0,
     frameTicks: 1,

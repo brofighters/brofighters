@@ -9,9 +9,13 @@
  * Until real sprite sheets exist, fighters are coloured placeholder rectangles.
  */
 
-import { ARENA, MAX_HEALTH } from "../sim/constants";
+import { ARENA, MAX_HEALTH, MP_MAX } from "../sim/constants";
 import type { Box, CharacterDef } from "../sim/characters/types";
 import type { Fighter, GameState } from "../sim/types";
+
+/** HUD MP bar: height and gap below the health bar, in canvas pixels. */
+const MP_BAR_H = 6;
+const MP_BAR_GAP = 3;
 
 export interface RenderTransform {
   x: number;
@@ -290,13 +294,23 @@ export class Renderer {
       const pct = Math.max(0, f.health) / maxHealth;
 
       ctx.fillStyle = "#00000066";
-      ctx.fillRect(x - 2, y - 2, barW + 4, 22);
+      ctx.fillRect(x - 2, y - 2, barW + 4, 22 + MP_BAR_GAP + MP_BAR_H);
       ctx.fillStyle = "#3a3a4a";
       ctx.fillRect(x, y, barW, 18);
       ctx.fillStyle = color;
       ctx.fillRect(x, y, barW * pct, 18);
       ctx.strokeStyle = "#0008";
       ctx.strokeRect(x, y, barW, 18);
+
+      // MP (energy for specials): thinner blue bar under the health bar.
+      const mpY = y + 18 + MP_BAR_GAP;
+      const mpPct = Math.max(0, Math.min(MP_MAX, f.mp)) / MP_MAX;
+      ctx.fillStyle = "#1c2440";
+      ctx.fillRect(x, mpY, barW, MP_BAR_H);
+      ctx.fillStyle = "#3d8bff";
+      ctx.fillRect(x, mpY, barW * mpPct, MP_BAR_H);
+      ctx.strokeStyle = "#0008";
+      ctx.strokeRect(x, mpY, barW, MP_BAR_H);
 
       ctx.fillStyle = "#e6e6f0";
       ctx.font = "12px ui-monospace, monospace";

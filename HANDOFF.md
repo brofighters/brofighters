@@ -2,6 +2,33 @@
 
 _Last updated: 2026-12-07_
 
+## Update 2026-12-07: TASKS.md Task 4 DONE (MP bar for specials)
+
+Every fighter has `mp` (0-100, full at round start, +1 every 12 ticks, +3 when
+a normal punch lands unblocked). Each special has `mpCost` in its JSON
+(move 1/2/3 = 20/30/40, Yao's Flash + All-In Bay's River Bluff = 15, Rising
+Fist = 20). Too little MP: the special input is thrown away and the button
+does the normal punch/jump. HUD: thin blue MP bar under each health bar. Move
+List shows "N MP" per move. Docs: SPECIALS.md (costs), BALANCING.md (knobs),
+CHARACTERS.md (`mpCost` field).
+- Code: `src/sim/constants.ts` (MP_*), `types.ts`/`world.ts` (mp, mpRegenTicks),
+  `step.ts` (tryStartSpecial gate, regenMp, punch gain), renderer HUD,
+  `main.ts` Move List. All 11 JSONs: only `mpCost` lines added.
+- Tests: new `test/mp.test.ts` (42 tests; each MP rule was disabled in turn
+  and a test failed every time). 114/114 green, both tsc configs clean.
+- Live check (dev server, real key events as Pope): bar 99 -> 60 -> 33 -> 17
+  over three specials. **Done-check gap:** a human chain takes ~2-3 s, refill
+  puts back ~10-15 MP, so the 4th (20 MP) special still came out at ~20 MP.
+  Frame-perfect chaining leaves 17 MP (4th refused) for 8 of 10 friends; Yao
+  and All-In Bay spend only 75 on three moves so always get a 4th. Task 5's
+  slower moves will make this worse. Recommended fix (needs Galvin's yes):
+  no MP refill while a special is playing.
+- Flagged: P2's health bar is light blue, close to the MP blue.
+- Test harness note: the hidden preview pane runs rAF at ~2 fps, so key taps
+  fall between frames. Overriding `window.requestAnimationFrame` with a 16 ms
+  setTimeout in the page (harness only) makes it playable.
+Next: Galvin's call on refill-during-specials, then Task 5.
+
 ## Update 2026-12-07: TASKS.md Task 3b DONE (sprite rebuild, other 8 characters)
 
 Baller Bin, Dotard Yao, Radio Yap, Gastro Sian, Lossy, Lewd, Dentist Ivan and

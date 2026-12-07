@@ -39,6 +39,23 @@ Edit `src/sim/constants.ts` for values shared by everyone:
 
 The sim runs at 60 ticks per second, so `6` ticks is `0.1` seconds and `12` ticks is `0.2` seconds.
 
+## MP (energy for specials)
+
+Decided by Galvin 2026-12-07; first-pass numbers (TASKS.md Task 4). Global
+knobs in `src/sim/constants.ts`:
+
+| Value | Now | What it controls |
+| --- | --- | --- |
+| `MP_MAX` | 100 | Size of the MP bar. |
+| `MP_ROUND_START` | 100 | MP every fighter has when a round starts. |
+| `MP_REGEN_INTERVAL_TICKS` | 12 | Ticks per 1 MP of passive refill. 12 = about 5 MP per second, so an empty bar takes 20 s to fill. Lower = faster. |
+| `MP_GAIN_PUNCH_HIT` | 3 | MP the attacker gets when a normal punch (punch1/2/3) lands unblocked. Blocked punches, specials and dash attacks give none. |
+
+Per-move cost: each special's `mpCost` in the character JSON (table in
+SPECIALS.md). Raise a move's cost to make it rarer; lower it to make it a
+spammable tool. Refill does not run while a fighter is KO'd or after the round
+ends.
+
 ## Per-Character Values
 
 Edit a character JSON file such as `src/sim/characters/brawler.json` for fighter-specific balance:

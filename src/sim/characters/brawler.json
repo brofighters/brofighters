@@ -858,6 +858,7 @@
         "jump"
       ],
       "windowTicks": 30,
+      "mpCost": 20,
       "state": "special"
     }
   ]

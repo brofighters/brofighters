@@ -527,6 +527,13 @@ function drawMoveList(): void {
       ctx.font = "15px ui-monospace, monospace";
       ctx.fillText(inputLabel, listX + 16, y + 54);
 
+      // MP cost, right-aligned on the move's row, in the HUD's MP blue.
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#3d8bff";
+      ctx.font = "bold 16px ui-monospace, monospace";
+      ctx.fillText(`${sp.mpCost} MP`, listX + 580 - 16, y + 26);
+      ctx.textAlign = "left";
+
       y += 92;
     }
   }

@@ -57,3 +57,16 @@ export const COMMAND_BUFFER_TICKS = 30;
 
 /** Ticks after round end before an automatic reset. */
 export const ROUND_RESET_TICKS = 180;
+
+/**
+ * MP (energy) for specials — decided by Galvin 2026-12-07. Every special costs
+ * MP (its `mpCost` in the character data) and can't fire without enough.
+ * Knobs are listed in BALANCING.md.
+ */
+export const MP_MAX = 100;
+/** MP every fighter has when a round starts. */
+export const MP_ROUND_START = 100;
+/** Ticks per 1 MP of passive refill (12 ticks = about 5 MP per second). */
+export const MP_REGEN_INTERVAL_TICKS = 12;
+/** MP gained by the attacker when a normal punch (combo hit) lands unblocked. */
+export const MP_GAIN_PUNCH_HIT = 3;
