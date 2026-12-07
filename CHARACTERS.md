@@ -110,8 +110,45 @@ A named state = an animation + behaviour. Required engine state keys:
   "loop": false,         // true = repeat (idle/walk/jump); false = play once
   "control": "locked",   // "free" = player can move/act; "locked" = committed
   "attack": true,        // frames in this state carry hitboxes
-  "next": "idle"         // state entered when a non-looping animation ends
+  "next": "idle",        // state entered when a non-looping animation ends
+  "counter": { ... },    // optional; see Counter-hit below
+  "heal": { ... }        // optional; see Self-heal below
 }
+```
+
+#### Counter-hit (optional `counter`)
+
+A state with a `counter` absorbs the first hit that lands on it within
+`windowTicks` of entering the state. The absorbed hit deals no damage
+(`chipDamage` optional, clamped so it can never kill the holder), the attacker
+immediately takes the `punish` hit (same fields as a HitBox minus position),
+and the counter state cancels to `counter.next` (defaults to the state's own
+`next`). One counter per activation — after it fires, later hits in the same
+activation land normally. Works regardless of facing; it is not a block.
+
+```jsonc
+"counter": {
+  "windowTicks": 14,     // ticks from state entry the counter stays armed
+  "chipDamage": 0,       // optional; damage the holder still takes (min 1 HP)
+  "punish": {
+    "damage": 20,
+    "hitstun": 26,
+    "knockbackX": 5,
+    "knockbackH": 6,
+    "knockdown": false   // optional; forces a knockdown
+  },
+  "next": "idle"         // optional; follow-up state on absorb
+}
+```
+
+#### Self-heal (optional `heal`)
+
+A state with a `heal` restores health once per activation, when its animation
+reaches frame `atFrame` (default 0). Healing never exceeds the character's max
+health. Pure utility — pair it with hitbox-free frames for a committed heal.
+
+```jsonc
+"heal": { "amount": 50, "atFrame": 1 }
 ```
 
 ### combos

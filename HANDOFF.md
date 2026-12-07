@@ -649,6 +649,32 @@ back/middle/front.
 Left for Task 3b: Dentist Ivan's art still hovers 4px (feet row 135, not 139).
 Next: Task 3a / Task 4 per TASKS.md.
 
+## Update 2026-12-07: real counter-hit + self-heal mechanics
+
+The three moves that shipped simplified on 2026-07-10 now run their real
+mechanics. Two new data-driven StateDef fields (`counter`, `heal` —
+documented in CHARACTERS.md, values in SPECIALS.md and BALANCING.md):
+
+- **Objection!** (lawyer-vd) is a pure counter stance again: absorbs any hit
+  in its first 14 ticks (zero damage, can never kill the holder), punishes the
+  attacker for 20, and cancels straight to idle. Its old whiff hitbox is gone.
+- **Hotfix** (lewd) heals 50 HP; **Miracle Cure** (pope-benedict-max) heals
+  75 HP, capped at max health. Both fire once at frame 1 of 3; both dropped
+  their jab/damage hitboxes.
+- Sim changes are confined to `src/sim/step.ts`, two type files and `world.ts`
+  fighter init — renderer untouched, same placeholder c1 frames, no new art
+  needed. New test file `test/counter-heal.test.ts` (7 tests).
+- Rebased onto main's Task 1 engine fixes and the strict-tap special matcher:
+  the counter intercept sits at the top of `applyHit(...)` and takes
+  precedence over blocking and guard break; get-up invulnerability still
+  protects (invuln victims are skipped before `applyHit`); the punish
+  knockback replaces the attacker's x-speed like every other hit. Objection!,
+  Hotfix and Miracle Cure fire under the new tap rule unchanged — their input
+  sequences are plain block/direction/button triples, and the tests tap them
+  through real `step()` calls. Suite: 233/233 green (this branch's 7 counter/
+  heal tests adapted to the 50-tick special commitment — waits extended to
+  match main's own specials tests).
+
 ## Update 2026-12-07: TASKS.md Task 1 DONE (engine bugs + no auto-facing)
 
 All six items shipped in `src/sim/` (step, types, world, constants, input):
@@ -886,9 +912,9 @@ awaiting Galvin's approval. CLAUDE.md references it.
   Yap's Full Body Scan, Gastro Sian's Probe Launch, Lawyer's Objection!,
   Lossy's Moon Shot, Lewd's Hotfix, Pope's Miracle Cure, Ivan's Anaesthesia,
   All-In Bay's River Bluff. New sprite rows would replace these.
-- 3 moves shipped as simplified versions of their original design (no
-  counter-hit or self-heal system exists in the sim yet) — see SPECIALS.md
-  "Simplified on implementation" for exactly which moves and what changed.
+- 3 moves originally shipped as simplified versions of their design (the sim
+  had no counter-hit or self-heal system yet) — **fixed 2026-12-07**, the real
+  mechanics are live; see SPECIALS.md "Simplified on implementation".
 - `preview_screenshot`/rAF don't work in the headless preview tab; verify via
   the sim harness pattern (drive `step()` + renderer manually via
   `preview_eval`, POST canvas to a local receiver).
@@ -914,6 +940,6 @@ awaiting Galvin's approval. CLAUDE.md references it.
 2. Playtest the 30 new specials, tune numbers in a BALANCING.md pass.
 3. Commission/draw sprite art for the 10 "move 3" placeholder specials +
    the 3 enemy types (art briefs in LEVEL-1-1.md).
-4. If wanted: real counter-hit (Objection!) and self-heal (Hotfix, Miracle
-   Cure) mechanics — small, contained sim additions, currently deferred.
+4. ~~If wanted: real counter-hit (Objection!) and self-heal (Hotfix, Miracle
+   Cure) mechanics~~ — **done 2026-12-07** (see update at top).
 5. Gamepad roster support (fix `ensureDefaultRoster` + N-player select).

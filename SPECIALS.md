@@ -1,9 +1,11 @@
 # SPECIALS.md — Special-move input format & per-character move plan
 
-**Status (2026-07-10): implemented.** All 30 moves below are live in the character
+**Status (2026-12-07): implemented.** All 30 moves below are live in the character
 JSON files and covered by `test/specials.test.ts` (each move is fired via its real
-input sequence and, if it deals damage, verified to land). Three moves shipped as
-simplified versions — see "Simplified on implementation" at the bottom.
+input sequence and, if it deals damage, verified to land). The three moves that
+shipped simplified on 2026-07-10 (Objection!, Hotfix, Miracle Cure) now run their
+**real counter-hit / self-heal mechanics** — see "Simplified on implementation"
+at the bottom for the history and the current values.
 
 ## Input format (decided by Galvin, 2026-07-09; narrowed 2026-07-10)
 
@@ -122,7 +124,7 @@ marked *(needs art)*.
 | --- | --- | --- |
 | Verdict Dealer | block + forward + attack | Gavel slam — heavy overhead, knockdown (row 12 art). |
 | Subpoena | block + forward + jump | Fast paper-serve dash: low damage but very long hitstun ("you've been served") (row 11 art). |
-| Objection! | block + up + attack | ~~Counter stance~~ **Shipped as:** a fast anti-air poke (placeholder art) — see "Simplified on implementation" below. |
+| Objection! | block + up + attack | Counter stance: absorbs any hit in its first 14 ticks and punishes the attacker for 20 (placeholder art). |
 
 ### Lossy — finance bro
 | Move | Input | What it does |
@@ -136,14 +138,14 @@ marked *(needs art)*.
 | --- | --- | --- |
 | Vibe Deploy | block + forward + attack | Ships a buggy-code projectile that floats forward slowly (row 12 art). |
 | Force Push | block + forward + jump | `git push --force`: shove with huge knockback, low damage (row 11 art). |
-| Hotfix | block + down + attack | ~~Self-heal~~ **Shipped as:** a quick low-damage jab (placeholder art) — see "Simplified on implementation" below. |
+| Hotfix | block + down + attack | Self-heal: restores 50 HP mid-animation, deals no damage (placeholder art). |
 
 ### Pope Benedict Max — holy doctor
 | Move | Input | What it does |
 | --- | --- | --- |
 | Divine Diagnosis | block + up + attack | Pillar of light above him — anti-air knockdown (row 12 art). |
 | Excommunicate | block + forward + attack | Banishing palm: modest damage, enormous horizontal knockback (row 11 art). |
-| Miracle Cure | block + down + jump | ~~Self-heal~~ **Shipped as:** a modest damaging attack (placeholder art) — see "Simplified on implementation" below. |
+| Miracle Cure | block + down + jump | Self-heal: restores 75 HP, capped at max health, deals no damage (placeholder art). |
 
 ### Dentist Ivan — dentist
 | Move | Input | What it does |
@@ -194,20 +196,38 @@ Every character got 3 new animation states (`special1`/`special2`/`special3`):
   for — same behavior as a character with no sprite sheet at all. These need real
   sprite art before they'll look like anything but a rectangle.
 
-## Simplified on implementation (2026-07-10)
+## Simplified on implementation (2026-07-10) — real mechanics shipped 2026-12-07
 
-Three moves needed sim mechanics that don't exist yet (a counter-hit system, a
-self-heal system). Rather than block the other 27 moves on new engine work, these
-three shipped as plain attacks with the same input/art slot, flavor text updated
-to match what they actually do now:
+Three moves originally needed sim mechanics that didn't exist yet (a counter-hit
+system, a self-heal system). Rather than block the other 27 moves on new engine
+work, they shipped as plain attacks with the same input/art slot:
 
-- **Lawyer's Objection!** (was: punish-on-hit counter stance) → now a fast anti-air
+- **Lawyer's Objection!** (was: punish-on-hit counter stance) → a fast anti-air
   poke, same input (block+up+attack).
-- **Lewd's Hotfix** (was: self-heal) → now a quick low-damage jab, same input
+- **Lewd's Hotfix** (was: self-heal) → a quick low-damage jab, same input
   (block+down+attack).
-- **Pope Benedict Max's Miracle Cure** (was: self-heal) → now a modest damaging
+- **Pope Benedict Max's Miracle Cure** (was: self-heal) → a modest damaging
   attack, same input (block+down+jump).
 
-If you want the real counter/heal versions later, that's a small, contained sim
-change (a "punish window" flag on a state, and a health-restore field on a hitbox
-or state) — flag it and it can be scoped separately.
+**2026-12-07: the real versions are live.** The sim gained two data-driven
+StateDef fields (documented in CHARACTERS.md):
+
+- `counter` — if a state carrying a counter is hit within `windowTicks` of
+  entering it, the hit is fully absorbed (zero chip by default, can never kill
+  the holder), the attacker immediately takes the `punish` hit, and the counter
+  state cancels to its `next` state. One counter per activation; works
+  regardless of facing (it is not a block).
+- `heal` — the state restores `amount` HP once, when its animation reaches
+  `atFrame`, capped at the character's max health.
+
+Current values (first-pass, awaiting human playtest):
+
+| Move | Mechanic | Values |
+| --- | --- | --- |
+| Objection! | counter | window 14 ticks; punish 20 dmg / 26 hitstun / knockback 5×6 |
+| Hotfix | heal | +50 HP at frame 1 (of 3) |
+| Miracle Cure | heal | +75 HP at frame 1 (of 3) |
+
+The three `special3` states no longer carry hitboxes — they are pure utility.
+Covered by `test/counter-heal.test.ts` (7 tests: absorb+punish, window expiry,
+punish KO, heal-once, heal cap, and 2 determinism replays).
