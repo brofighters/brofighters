@@ -2,6 +2,24 @@
 
 _Last updated: 2026-12-08_
 
+## Update 2026-12-08 (latest): TASK S1 DONE — NEXT = TASK S2
+
+One swing now hits everyone it touches (versus too).
+- Code: `Fighter.hasHitThisAttack` replaced by `hitVictimIds` (per-swing
+  victim list) + `swingEarnedMp`; `resetSwing()` in `src/sim/step.ts` clears
+  both wherever a new swing starts. `resolveHits` no longer breaks after the
+  first victim. Two-pass order kept (trades still work).
+- Tests: new `test/crowd-hits.test.ts` (10). 240 pass, both tsc configs green.
+  6 of the new tests fail on the old code (checked via git stash).
+- 1v1 unchanged: 121 random 1500-tick fights (every character pairing) gave
+  byte-identical fighter state before and after.
+- Live check: `npm run dev:cf`, 3 tabs in one room, two bros stood together,
+  one punch took both from 500 to 494 HP.
+- Docs: BALANCING.md (crowd-hit note, MP once per swing), SPECIALS.md,
+  CLAUDE.md (removed the "until S1" sentence). Not deployed to Cloudflare.
+- Testing tip: a tab that joined via console `createAndJoin` stays on the main
+  menu and ignores keys until you click "Play Online".
+
 ## Update 2026-12-08 (later): STAGE MODE PLANNED — NEXT = TASK S1
 
 Fable checked LEVEL-1-1.md and the Opus assessment below against the live

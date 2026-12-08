@@ -42,12 +42,16 @@ block + [forward / up / down] + [attack OR jump]
   to add more specials — only character data + animation frames. (`back` remains a
   valid token in the engine's command-buffer vocabulary for other uses; it's just
   excluded from special-move design by convention.)
+- Every hitbox hits **every** fighter it touches, each once per swing (crowd-hit
+  rule, task S1, 2026-12-08). Moves described below as "hits both sides" really
+  can hit fighters on both sides at once, as long as their hitboxes reach there.
 
 ## MP cost (decided by Galvin 2026-12-07; first-pass numbers, Task 4)
 
 Every special spends **MP** (the thin blue bar under the health bar). Each
 fighter has 0-100 MP, starts every round full, refills 1 MP every 12 ticks
-(about 5 per second), and gets +3 MP each time a normal punch lands unblocked.
+(about 5 per second), and gets +3 MP each time a normal punch lands unblocked
+(once per swing, however many fighters that punch hits).
 Knobs: BALANCING.md "MP (energy for specials)".
 
 - The cost is paid the moment the move starts.

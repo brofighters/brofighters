@@ -21,8 +21,8 @@ Combat model: discrete key-combo specials (e.g. block+forward+attack), NOT motio
   frame of a character is packed at the same scale as that character's idle.
 - **One swing hits everyone it touches** (decided by Galvin 2026-12-08, for
   versus and story mode alike). A punch or special damages every fighter its
-  hitbox overlaps, each of them once per swing. Until TASKS.md task S1 is
-  built the engine still stops at the first fighter hit.
+  hitbox overlaps, each of them once per swing. Built by TASKS.md task S1
+  (2026-12-08).
 
 The work list that implements these lives in TASKS.md.
 

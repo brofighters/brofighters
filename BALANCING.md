@@ -119,7 +119,7 @@ knobs in `src/sim/constants.ts`:
 | `MP_MAX` | 100 | Size of the MP bar. |
 | `MP_ROUND_START` | 100 | MP every fighter has when a round starts. |
 | `MP_REGEN_INTERVAL_TICKS` | 12 | Ticks per 1 MP of passive refill. 12 = about 5 MP per second, so an empty bar takes 20 s to fill. Lower = faster. |
-| `MP_GAIN_PUNCH_HIT` | 3 | MP the attacker gets when a normal punch (punch1/2/3) lands unblocked. Blocked punches, specials and dash attacks give none. |
+| `MP_GAIN_PUNCH_HIT` | 3 | MP the attacker gets when a normal punch (punch1/2/3) lands unblocked. Earned once per swing, even if the punch hits several fighters. Blocked punches, specials and dash attacks give none. |
 
 Per-move cost: each special's `mpCost` in the character JSON (table in
 SPECIALS.md). Raise a move's cost to make it rarer; lower it to make it a
@@ -170,6 +170,11 @@ Attack tuning lives on each active `hitbox` inside `frames`.
 | `knockbackX` | Horizontal pushback. |
 | `knockbackH` | Upward launch. |
 | `knockdown` | Whether the hit knocks the victim down. |
+
+**Crowd hits (task S1, 2026-12-08):** a hitbox hits every fighter it overlaps,
+each once per swing, in versus and story mode. Each victim's block and guard are
+judged on their own. So a wide `w` or `d` now makes a move hit more people, not
+just hit more easily: tune crowd-clearing moves with that in mind.
 
 Any unblocked single hit with `damage` greater than `HEAVY_HIT_KNOCKDOWN_DAMAGE`
 also knocks the victim down, even if `knockdown` is not set on the hitbox.
