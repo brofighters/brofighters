@@ -411,7 +411,10 @@ function pushCommands(f: Fighter, input: InputState, tick: number): void {
   if (edge(f.prevInput, input, "down")) add("down");
   if (edge(f.prevInput, input, "jump")) add("jump");
   if (edge(f.prevInput, input, "punch")) add("punch");
-  if (edge(f.prevInput, input, "kick")) add("kick");
+  // No "kick" token: kicks are not in the game (3-button LF2 rule) and no
+  // special uses one. Keyboard and touch Attack set punch AND kick, so a kick
+  // token landed right after "punch" and broke strict-order matching for
+  // every special ending in Attack (bug found 2026-12-08).
 }
 
 function pruneBuffer(f: Fighter, tick: number): void {

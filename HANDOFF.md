@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-08_
 
-## Update 2026-12-08: SPECIAL 3 SPRITES (not deployed yet)
+## Update 2026-12-08: SPECIAL 3 SPRITES + ATTACK-SPECIAL FIX
 
 Galvin spotted a red box with an eye during a fight: that was the renderer's
 placeholder, shown for every fighter's 3rd special (no art existed). All 10
@@ -12,13 +12,14 @@ a few new pose boxes), the packed sheets and the c1_* `spriteRect`s changed.
 - Verified: `measure_sprites.py` 0 failing frames on all 10, 229 tests, both
   tsc configs, All-In Bay's River Bluff captured live in the dev game
   (crouch, dive, slide, land; no box).
-- **BUG FOUND, NOT FIXED (live on the site):** keyboard and touch Attack set
-  `punch` AND `kick`, so `pushCommands` adds a `kick` token right after
-  `punch`; strict-order `matchSequence` then fails every special that ends
-  in Attack. Only Jump-ending specials work on keyboard/phone. Seen live:
-  Radio Yap block+down+attack gave block>walk>punch1. Fix idea: don't push a
-  `kick` token on the same tick as `punch` (or drop kick tokens entirely).
-  Waiting on Galvin's go.
+- **Attack-special bug FIXED 2026-12-08 (on Galvin's "fix and deploy"):**
+  keyboard and touch Attack set `punch` AND `kick`, so `pushCommands` added
+  a `kick` token after `punch` and strict-order matching rejected every
+  special ending in Attack (only Jump-ending ones worked). `pushCommands`
+  no longer pushes a `kick` token (kicks aren't in the game; no special uses
+  one). New test in `test/engine-fixes.test.ts` presses punch+kick for every
+  Attack special. Real keyboard code driven through `step()` in Node: 9/31
+  specials fired before the fix, 31/31 after.
 - `rebuild_sprites.py review` crashes on `sp_w` (old backup JSON lacks it);
   `pack` works. Pre-existing.
 

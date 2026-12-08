@@ -249,6 +249,24 @@ describe("A3: specials are taps in exact order within 0.5s (SPECIALS.md)", () =>
     expect(s.fighters[0].state).not.toBe(SPECIAL.state);
   });
 
+  it("keyboard/touch Attack (punch AND kick together) still fires every Attack special", () => {
+    // Keyboard and touch set kick with punch; that must not break the sequence.
+    for (const char of Object.values(CHARACTERS)) {
+      for (const sp of char.specials) {
+        if (sp.inputSequence[2] !== "punch") continue;
+        const d = sp.inputSequence[1];
+        const s = duel(400, 1200);
+        s.fighters[0].characterId = char.id;
+        tick(s, { block: true });
+        tick(s, {});
+        tick(s, d === "up" ? { up: true } : d === "down" ? { down: true } : { right: true });
+        tick(s, {});
+        tick(s, { punch: true, kick: true });
+        expect(`${char.id} ${sp.name}: ${s.fighters[0].state}`).toBe(`${char.id} ${sp.name}: ${sp.state}`);
+      }
+    }
+  });
+
   it("block+forward+punch: tap block, tap forward, punch fires; walking a while first does not", () => {
     const bin = CHARACTERS.bin;
     const fwd = bin.specials.find((sp) => sp.inputSequence.join("+") === "block+forward+punch")!;
