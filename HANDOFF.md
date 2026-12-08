@@ -2,6 +2,39 @@
 
 _Last updated: 2026-12-08_
 
+## Update 2026-12-08: STAGE MODE (PvE) — ASSESSED, NEXT = FABLE PLANS IT
+
+Galvin asked how hard a walk-right-and-fight stage mode would be. Opus's
+assessment (no code changed): **medium**. The approved design already exists
+in **LEVEL-1-1.md** (2026-07-10), and the engine already fits it: N fighters,
+input-driven, characters as data, the arena is 1680 wide with a scrolling camera
+(`cameraX` in `src/render/renderer.ts`), which matches the spec's stage length.
+To build: teams (no friendly fire), wave spawning inside `step()`, deterministic
+enemy AI (`src/sim/ai.ts`) that only emits InputStates, stage phase flow
+(fail/win), Story Mode menu button, 3 enemy character JSONs. Long poles:
+making the AI fun (needs Galvin's play-testing) and 3 enemy sprite sheets
+(placeholder boxes are OK for v1).
+- **LEVEL-1-1.md is stale** (written before): MP bar (teacher's special must
+  cost MP), guard meter, tap-in-strict-order specials (AI must tap
+  block, forward, attack within 0.5s), online play + phone mode (spec says
+  local only; online co-op would need the AI to run in the room server too),
+  gamepads, "47 tests" (now 230+). Co-op "up to 2" may be worth widening.
+- Galvin chose **Fable, high effort** for the next session. Its job is
+  check + plan only, no game code. Prompt to paste:
+
+> Read CLAUDE.md, HANDOFF.md (top entry), LEVEL-1-1.md, SPECIALS.md,
+> ONLINE.md and MOBILE.md. Then check the existing stage-mode work against
+> the live code (`src/sim/step.ts`, `types.ts`, `world.ts`, `src/render/`,
+> `src/main.ts`, `src/server/`, `test/`): list every place LEVEL-1-1.md is
+> wrong, stale or missing something, and every place Opus's assessment in
+> HANDOFF.md is wrong. Then plan the entire stage-mode build: update
+> LEVEL-1-1.md in place so it matches today's game, and split the build into
+> ordered tasks (each with files touched, what "done" looks like and how to
+> verify it, and a suggested model + effort). Write the task list into
+> TASKS.md. Ask Galvin only the product questions (e.g. online co-op in v1
+> or not, how many players), in plain language, one recommendation each.
+> Do not write game code. Commit only the files you changed and push.
+
 ## Update 2026-12-08: SPECIAL 3 SPRITES + ATTACK-SPECIAL FIX
 
 Galvin spotted a red box with an eye during a fight: that was the renderer's
