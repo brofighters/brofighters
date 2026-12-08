@@ -719,6 +719,22 @@
   "sp_r": {
    "pose": "chip_thrust",
    "class": "lean"
+  },
+  "c1_0": {
+   "pose": "crouch",
+   "class": "low"
+  },
+  "c1_1": {
+   "pose": "dive",
+   "class": "low"
+  },
+  "c1_2": {
+   "pose": "slide_kick",
+   "class": "low"
+  },
+  "c1_r": {
+   "pose": "land",
+   "class": "low"
   }
  }
 }

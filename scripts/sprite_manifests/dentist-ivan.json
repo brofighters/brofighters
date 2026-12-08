@@ -493,6 +493,18 @@
   "sp_r": {
    "pose": "drill_jab",
    "class": "upright"
+  },
+  "c1_0": {
+   "pose": "drill_wind",
+   "class": "lean"
+  },
+  "c1_1": {
+   "pose": "drill_jab",
+   "class": "upright"
+  },
+  "c1_2": {
+   "pose": "ready",
+   "class": "upright"
   }
  }
 }

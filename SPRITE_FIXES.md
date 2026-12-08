@@ -54,8 +54,10 @@ are repeated or borrowed. Listed per character, most visible in play first.
   Radio Yap (Radio Yap's are passable).
 - **Jump (4 frames: take-off, rise, peak, fall).** Most originals have one
   jump pose, held for the whole jump.
-- **Special 3 (3 frames each)** — still the coloured placeholder box on all 10.
-  Themes are in the table at the bottom.
+- **Special 3** — no longer the coloured placeholder box (fixed 2026-12-08,
+  see "Special 3" at the bottom). It uses poses that already exist in each
+  original, so several are borrowed from other moves; new art would still
+  make them better.
 - **Block** is a single pose on everyone (2 more frames wanted: arms coming up,
   guard flinching when hit).
 
@@ -141,20 +143,34 @@ are repeated or borrowed. Listed per character, most visible in play first.
   with a tiny Pope and cannot be used.
 - **Punch wind-ups** reuse the hand-on-chin pose.
 
-### Special 3 — the 10 moves with no art (3 frames each: wind-up, hit, recover)
+### Special 3 — built from existing poses (2026-12-08)
 
-| Character | Move | Theme |
-| --- | --- | --- |
-| Baller Bin | Market Crash | slams barrel down, small oil shockwave at his feet |
-| Dotard Yao | Rage Quit | smashes a keyboard down, small lightning burst both sides |
-| Radio Yap | Full Body Scan | raises an X-ray panel, brief radiation ring around him |
-| Gastro Sian | Probe Launch | leaping lunge leading with the scope |
-| Lawyer VD | Objection! | points skyward, small "!" flash above (an unused pointing-with-scales pose exists in his original) |
-| Lossy | Moon Shot | rocket-boosted rising uppercut, small flame at the fist |
-| Lewd | Hotfix | rapid keyboard jab straight ahead, tiny code glyphs at impact |
-| Pope Benedict Max | Miracle Cure | quick prayer clasp, then radiant palm strike |
-| Dentist Ivan | Anaesthesia | sprays a small numbing mist cloud ahead of him |
-| All-In Bay | River Bluff | ducks low, hops back, then springs forward low |
+Until 2026-12-08 every fighter's 3rd special showed the coloured placeholder
+box (the renderer's fallback when a frame has no picture). Each one now uses
+drawings already in that friend's original art (frames: wind-up, hit,
+recover). "Borrowed" = the same drawing is also used by another move.
+
+| Character | Move | Frames used now | How good |
+| --- | --- | --- | --- |
+| All-In Bay | River Bluff | crouch, dive, slide kick, landing | good, all fit the move |
+| Baller Bin | Market Crash | grips barrel, crouched in an oil splash, stance | good; no drawing of the barrel being slammed |
+| Dotard Yao | Rage Quit | raises tablet, crouched under a pixel dome, kneel | good |
+| Radio Yap | Full Body Scan | holds X-ray, thrusts X-ray (borrowed), holds X-ray | OK; looks like his other X-ray moves, no radiation ring |
+| Gastro Sian | Probe Launch | holds scope, long scope lunge, landing crouch | good |
+| Lawyer VD | Objection! | points, points with the scales blast, points | good |
+| Lossy | Moon Shot | kneel, leap with fist up (borrowed from jump), kneel | OK; no flame at the fist |
+| Lewd | Hotfix | finger-up "aha", crouched under a code dome, glasses (borrowed) | OK; a dome, not a jab |
+| Pope Benedict Max | Miracle Cure | finger up (borrowed), glowing open book, finger up (borrowed) | OK; no prayer clasp or palm strike |
+| Dentist Ivan | Anaesthesia | drill wind-up, drill jab (both borrowed), ready | weakest; same drawings as his other moves, no mist cloud |
+
+Original themes, for anyone asking ChatGPT for proper poses later:
+Market Crash = slams barrel down, oil shockwave; Rage Quit = smashes a
+keyboard, lightning both sides; Full Body Scan = raises an X-ray panel,
+radiation ring; Probe Launch = leaping lunge leading with the scope;
+Objection! = points skyward, "!" flash; Moon Shot = rocket uppercut, flame at
+the fist; Hotfix = rapid keyboard jab, code glyphs; Miracle Cure = prayer
+clasp then radiant palm strike; Anaesthesia = numbing mist cloud ahead;
+River Bluff = ducks low, hops back, springs forward low.
 
 ### Not needed yet
 

@@ -324,6 +324,14 @@
      ]
     ]
    }
+  },
+  "radiant_book": {
+   "box": [
+    963,
+    449,
+    1150,
+    621
+   ]
   }
  },
  "frames": {
@@ -595,6 +603,18 @@
    "class": "upright"
   },
   "sp_r": {
+   "pose": "preach_a",
+   "class": "upright"
+  },
+  "c1_0": {
+   "pose": "preach_b",
+   "class": "upright"
+  },
+  "c1_1": {
+   "pose": "radiant_book",
+   "class": "upright"
+  },
+  "c1_2": {
    "pose": "preach_a",
    "class": "upright"
   }

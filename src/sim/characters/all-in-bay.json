@@ -789,10 +789,10 @@
     {
       "id": "c1_0",
       "spriteRect": [
-        0,
-        0,
-        0,
-        0
+        104,
+        1776,
+        96,
+        148
       ],
       "durationTicks": 5,
       "impulse": {
@@ -803,9 +803,9 @@
       "id": "c1_1",
       "spriteRect": [
         0,
-        0,
-        0,
-        0
+        1628,
+        96,
+        148
       ],
       "durationTicks": 6,
       "impulse": {
@@ -816,19 +816,19 @@
       "id": "c1_2",
       "spriteRect": [
         0,
-        0,
-        0,
-        0
+        1776,
+        104,
+        148
       ],
       "durationTicks": 10
     },
     {
       "id": "c1_r",
       "spriteRect": [
-        0,
-        0,
-        0,
-        0
+        96,
+        1628,
+        96,
+        148
       ],
       "durationTicks": 20,
       "impulse": {

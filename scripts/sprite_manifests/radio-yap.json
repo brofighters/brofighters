@@ -343,6 +343,22 @@
     523,
     1235
    ]
+  },
+  "xray_hold_a": {
+   "box": [
+    427,
+    25,
+    537,
+    174
+   ]
+  },
+  "xray_hold_c": {
+   "box": [
+    690,
+    26,
+    802,
+    174
+   ]
   }
  },
  "frames": {
@@ -611,6 +627,18 @@
   },
   "sp_r": {
    "pose": "xray_thrust",
+   "class": "upright"
+  },
+  "c1_0": {
+   "pose": "xray_hold_a",
+   "class": "upright"
+  },
+  "c1_1": {
+   "pose": "xray_thrust",
+   "class": "upright"
+  },
+  "c1_2": {
+   "pose": "xray_hold_c",
    "class": "upright"
   }
  }

@@ -283,6 +283,22 @@
      936
     ]
    ]
+  },
+  "tablet_raise": {
+   "box": [
+    65,
+    541,
+    219,
+    681
+   ]
+  },
+  "rage_dome": {
+   "box": [
+    772,
+    530,
+    967,
+    681
+   ]
   }
  },
  "frames": {
@@ -551,6 +567,18 @@
   "sp_r": {
    "pose": "glasses",
    "class": "upright"
+  },
+  "c1_0": {
+   "pose": "tablet_raise",
+   "class": "lean"
+  },
+  "c1_1": {
+   "pose": "rage_dome",
+   "class": "low"
+  },
+  "c1_2": {
+   "pose": "kneel",
+   "class": "low"
   }
  }
 }

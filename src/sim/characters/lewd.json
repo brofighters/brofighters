@@ -788,19 +788,19 @@
       "id": "c1_0",
       "spriteRect": [
         0,
-        0,
-        0,
-        0
+        2072,
+        96,
+        148
       ],
       "durationTicks": 14
     },
     {
       "id": "c1_1",
       "spriteRect": [
-        0,
-        0,
-        0,
-        0
+        96,
+        2072,
+        152,
+        148
       ],
       "durationTicks": 6,
       "hitboxes": [
@@ -821,10 +821,10 @@
     {
       "id": "c1_2",
       "spriteRect": [
-        0,
-        0,
-        0,
-        0
+        370,
+        1776,
+        96,
+        148
       ],
       "durationTicks": 30
     }

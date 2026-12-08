@@ -283,6 +283,22 @@
     887,
     824
    ]
+  },
+  "aha": {
+   "box": [
+    224,
+    854,
+    312,
+    993
+   ]
+  },
+  "hotfix_dome": {
+   "box": [
+    783,
+    537,
+    979,
+    692
+   ]
   }
  },
  "frames": {
@@ -549,6 +565,18 @@
    "class": "upright"
   },
   "sp_r": {
+   "pose": "glasses",
+   "class": "upright"
+  },
+  "c1_0": {
+   "pose": "aha",
+   "class": "upright"
+  },
+  "c1_1": {
+   "pose": "hotfix_dome",
+   "class": "low"
+  },
+  "c1_2": {
    "pose": "glasses",
    "class": "upright"
   }

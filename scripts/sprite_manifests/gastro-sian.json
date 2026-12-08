@@ -347,6 +347,38 @@
     496,
     1295
    ]
+  },
+  "scope_hold": {
+   "box": [
+    404,
+    609,
+    479,
+    742
+   ]
+  },
+  "probe_lunge": {
+   "box": [
+    396,
+    922,
+    761,
+    1053
+   ],
+   "body": [
+    396,
+    922,
+    484,
+    1053
+   ],
+   "holes": [
+    [
+     521,
+     960
+    ],
+    [
+     521,
+     1005
+    ]
+   ]
   }
  },
  "frames": {
@@ -613,6 +645,18 @@
   "sp_r": {
    "pose": "scope_fwd",
    "class": "upright"
+  },
+  "c1_0": {
+   "pose": "scope_hold",
+   "class": "upright"
+  },
+  "c1_1": {
+   "pose": "probe_lunge",
+   "class": "lean"
+  },
+  "c1_2": {
+   "pose": "land_a",
+   "class": "low"
   }
  }
 }

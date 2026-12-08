@@ -499,6 +499,28 @@
      411
     ]
    ]
+  },
+  "point_ready": {
+   "box": [
+    40,
+    1028,
+    143,
+    1153
+   ]
+  },
+  "objection": {
+   "box": [
+    585,
+    1046,
+    852,
+    1156
+   ],
+   "body": [
+    585,
+    1046,
+    672,
+    1156
+   ]
   }
  },
  "frames": {
@@ -765,6 +787,18 @@
   "sp_r": {
    "pose": "gavel_down",
    "class": "low"
+  },
+  "c1_0": {
+   "pose": "point_ready",
+   "class": "upright"
+  },
+  "c1_1": {
+   "pose": "objection",
+   "class": "lean"
+  },
+  "c1_2": {
+   "pose": "point_relaxed",
+   "class": "upright"
   }
  }
 }

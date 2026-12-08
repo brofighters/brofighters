@@ -357,6 +357,14 @@
     860,
     977
    ]
+  },
+  "oil_slam": {
+   "box": [
+    816,
+    766,
+    951,
+    859
+   ]
   }
  },
  "frames": {
@@ -623,6 +631,18 @@
   "sp_r": {
    "pose": "lunge_punch",
    "class": "low"
+  },
+  "c1_0": {
+   "pose": "barrel_grip",
+   "class": "upright"
+  },
+  "c1_1": {
+   "pose": "oil_slam",
+   "class": "low"
+  },
+  "c1_2": {
+   "pose": "stance_c",
+   "class": "lean"
   }
  }
 }

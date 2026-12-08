@@ -2,6 +2,26 @@
 
 _Last updated: 2026-12-08_
 
+## Update 2026-12-08: SPECIAL 3 SPRITES (not deployed yet)
+
+Galvin spotted a red box with an eye during a fight: that was the renderer's
+placeholder, shown for every fighter's 3rd special (no art existed). All 10
+now use poses from their own original art (table in **SPRITE_FIXES.md
+"Special 3"**). Only `scripts/sprite_manifests/*.json` (new c1_* frames +
+a few new pose boxes), the packed sheets and the c1_* `spriteRect`s changed.
+- Verified: `measure_sprites.py` 0 failing frames on all 10, 229 tests, both
+  tsc configs, All-In Bay's River Bluff captured live in the dev game
+  (crouch, dive, slide, land; no box).
+- **BUG FOUND, NOT FIXED (live on the site):** keyboard and touch Attack set
+  `punch` AND `kick`, so `pushCommands` adds a `kick` token right after
+  `punch`; strict-order `matchSequence` then fails every special that ends
+  in Attack. Only Jump-ending specials work on keyboard/phone. Seen live:
+  Radio Yap block+down+attack gave block>walk>punch1. Fix idea: don't push a
+  `kick` token on the same tick as `punch` (or drop kick tokens entirely).
+  Waiting on Galvin's go.
+- `rebuild_sprites.py review` crashes on `sp_w` (old backup JSON lacks it);
+  `pack` works. Pre-existing.
+
 ## Update 2026-12-07: SPECIALS ARE TAPS, STRICT ORDER (deployed)
 
 Galvin's call (phones can't hold block easily): specials no longer need block
