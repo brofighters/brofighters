@@ -1,7 +1,7 @@
 // Headless check of the room server (phase 1: lobby). Run against local
 // `npm run dev:cf` (default) or the live site:
 //   node scripts/online-smoke.mjs                       -> http://127.0.0.1:8787
-//   node scripts/online-smoke.mjs https://play.brofighters.workers.dev
+//   node scripts/online-smoke.mjs https://brofighters.galvingames.workers.dev
 // Exits non-zero on the first failed check. Needs Node 22+ (global WebSocket).
 
 const base = (process.argv[2] ?? "http://127.0.0.1:8787").replace(/\/$/, "");

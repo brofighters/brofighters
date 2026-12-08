@@ -1,6 +1,6 @@
 # HANDOFF.md — session state
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Update 2026-12-07: SPECIALS ARE TAPS, STRICT ORDER (deployed)
 
@@ -19,10 +19,13 @@ in `index.html` updated.
   is now `galvingames` and Worker `play` was renamed `brofighters`;
   play.brofighters.workers.dev no longer resolves. `wrangler.jsonc` name is
   now `brofighters` (deploying as `play` failed: "play_Room already in use").
-  STILL BROKEN, not fixed (flagged to Galvin): invite links
-  (`GAME_ADDRESS` in `src/net/onlineScreens.ts`) and the
-  brofighters.pages.dev redirect (`cloudflare/home/index.html`) point at the
-  dead old address. Other docs still mention the old address too.
+  Fixed 2026-12-08 on Galvin's yes: brofighters.pages.dev now forwards to
+  the new address (`cloudflare/home/`), and the "Online play only works at"
+  message (`GAME_ADDRESS`) names it. Invite links were never broken: they
+  use the address the game is opened from. Checked live in real Chrome:
+  pages.dev forwards, a room made there, its ?join= link joined in a 2nd tab.
+  ONLINE.md / MOBILE.md updated; older HANDOFF entries keep the old address
+  as history.
 - Undoes Task 1's A3 "accidental specials" guard; the 0.5s + strict order is
   now the only guard.
 - Risk to watch: phone D-pad diagonals (8 slices) can add a stray up/down tap

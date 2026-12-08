@@ -25,7 +25,7 @@ type Page = "menu" | "join" | "invite" | "lobby";
 const INVITE_PARAM = "join";
 const FLASH_MS = 2500;
 const PREFS_KEY = "bro-fighters-online-v1";
-const GAME_ADDRESS = "play.brofighters.workers.dev";
+const GAME_ADDRESS = "brofighters.galvingames.workers.dev";
 const JOIN_BOX = 72;
 const JOIN_GAP = 16;
 

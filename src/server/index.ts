@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker "play" (https://play.brofighters.workers.dev).
+ * Cloudflare Worker "brofighters" (https://brofighters.galvingames.workers.dev).
  * Static game files are served by Cloudflare's asset layer; only /api/* reaches
  * this code (see wrangler.jsonc run_worker_first). See ONLINE.md.
  */

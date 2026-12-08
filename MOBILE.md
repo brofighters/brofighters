@@ -29,7 +29,7 @@ does.
 
 ## Build brief (one task, one session)
 
-Goal: a friend opens play.brofighters.workers.dev on a phone, turns it
+Goal: a friend opens brofighters.galvingames.workers.dev on a phone, turns it
 sideways, joins a room by code, picks a fighter and fights using on-screen
 buttons — with nothing else on a PC changing.
 

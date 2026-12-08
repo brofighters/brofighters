@@ -15,7 +15,7 @@ If a later instruction contradicts this file, ask which wins, then update it.
 | Audience / lag | Friends in Singapore. Galvin accepted the expected lag (~20-50 ms round trip). |
 | Joining | One player creates a room, others type a short room code. |
 | Cloudflare account | **New dedicated account** (created 2026-12-07), separate from Jio Kaki — Bro Fighters gets its own full free allowance. |
-| Game address | **brofighters.galvingames.workers.dev** — Worker named `brofighters` on account subdomain `galvingames`. Moved in the Cloudflare account (not from this repo) on 2026-12-07 evening; was play.brofighters.workers.dev (Worker `play`), which no longer resolves. Room storage is still named `play_Room`. Invite links and the brofighters.pages.dev redirect still point at the OLD address. |
+| Game address | **brofighters.galvingames.workers.dev** — Worker named `brofighters` on account subdomain `galvingames`. Moved in the Cloudflare account (not from this repo) on 2026-12-07 evening; was play.brofighters.workers.dev (Worker `play`), which no longer resolves. Room storage is still named `play_Room`. Invite links use whatever address the game is opened from, so they follow automatically; brofighters.pages.dev forwards to the new address (2026-12-08). |
 | Home address | **brofighters.pages.dev** — Pages project `brofighters` (checked free 2026-12-07). Default: redirect to the game, same as jiokaki.pages.dev, unless Galvin asks for a real landing page. |
 
 ### Deploy login (this PC)
@@ -77,7 +77,7 @@ How to test:
   Open 2+ tabs. Background tabs don't redraw, so front a tab before clicking.
 - Headless: `node scripts/online-smoke.mjs [url]` — 14 checks (8 seats, full,
   not found, host hand-off, room wipe). Default url is local; pass
-  https://play.brofighters.workers.dev to check live.
+  https://brofighters.galvingames.workers.dev to check live.
 - Debug: browser console `__brofightersNet.log` shows the connection history.
 - Server types check with `npx tsc -p tsconfig.worker.json` (main tsconfig
   excludes `src/server`).
@@ -101,7 +101,7 @@ Success criteria:
 - Closing a tab removes that player for everyone; if the host leaves, the next
   player becomes host. Empty rooms are wiped so codes get reused.
 - Offline/couch play unchanged. GitHub Pages copy says online is only at
-  play.brofighters.workers.dev.
+  brofighters.galvingames.workers.dev.
 
 Not in phase 1: the fight itself over the network (phase 2), reconnect (phase 3).
 
@@ -165,7 +165,7 @@ Success criteria:
 
 Galvin: "allow us to copy a link that contains the room code, so if we paste
 it in WhatsApp they can join immediately."
-- Link format: `https://play.brofighters.workers.dev/?join=ABCD`.
+- Link format: `https://brofighters.galvingames.workers.dev/?join=ABCD`.
 - Lobby button **Copy Invite Link** (key C). PC: copies the link. Phone: opens
   the phone's share sheet (pick WhatsApp); falls back to copying. If copying
   is blocked, the link is shown on screen to copy by hand.
