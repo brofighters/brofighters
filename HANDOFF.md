@@ -20,6 +20,10 @@ a few new pose boxes), the packed sheets and the c1_* `spriteRect`s changed.
   one). New test in `test/engine-fixes.test.ts` presses punch+kick for every
   Attack special. Real keyboard code driven through `step()` in Node: 9/31
   specials fired before the fix, 31/31 after.
+- **Deployed 2026-12-08** (commit 827c611, `npm run deploy:cf -- game`, clean
+  working folder) to brofighters.galvingames.workers.dev: live JS matches the
+  build byte for byte, new sprite sheets served, `online-smoke.mjs` +
+  `smoke:fight` PASS live. Not checked: a real phone or gamepad by hand.
 - `rebuild_sprites.py review` crashes on `sp_w` (old backup JSON lacks it);
   `pack` works. Pre-existing.
 
