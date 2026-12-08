@@ -5,7 +5,8 @@
 //   npm run deploy:cf -- home    -> home page only
 //
 // Game: https://brofighters.galvingames.workers.dev   (Worker "brofighters", static assets in dist-cf/)
-// Home: https://brofighters.pages.dev          (Pages "brofighters", redirect in cloudflare/home/)
+// Old home: https://brofighters.pages.dev      (Pages "brofighters", forwards to the game; cloudflare/home/)
+// Real home: https://galvingames.pages.dev     (Galvin Games hub, NOT in this repo, not deployed here)
 //
 // Uses the project-local login in .cf-auth/ so this never touches the PC's
 // global wrangler login (the Jio Kaki account). See ONLINE.md "Deploy login".
@@ -45,4 +46,4 @@ if (which === "all" || which === "game") {
 if (which === "all" || which === "home") {
   run("npx", ["wrangler", "pages", "deploy", "cloudflare/home", "--project-name", "brofighters", "--branch", "main", "--commit-dirty=true"]);
 }
-console.log("\nDone. Game: https://brofighters.galvingames.workers.dev  Home: https://brofighters.pages.dev");
+console.log("\nDone. Game: https://brofighters.galvingames.workers.dev  Forwarder: https://brofighters.pages.dev  Hub (not deployed here): https://galvingames.pages.dev");

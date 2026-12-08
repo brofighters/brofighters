@@ -33,7 +33,7 @@ in `index.html` updated.
 
 ## Update 2026-12-07: INVITE LINKS DONE + deployed
 
-Lobby has **Copy Invite Link (C)**: copies `play.brofighters.workers.dev/?join=CODE`
+Lobby has **Copy Invite Link (C)**: copies `<address the game is open on>/?join=CODE`
 (phone: share sheet). Opening the link joins the room at once (saved name) or
 shows "Join room CODE" with a name box. Spec: **ONLINE.md "Invite links"**.
 Code: `src/net/onlineScreens.ts` (`openFromLink`, `copyInvite`, invite page),

@@ -16,7 +16,7 @@ If a later instruction contradicts this file, ask which wins, then update it.
 | Joining | One player creates a room, others type a short room code. |
 | Cloudflare account | **New dedicated account** (created 2026-12-07), separate from Jio Kaki — Bro Fighters gets its own full free allowance. |
 | Game address | **brofighters.galvingames.workers.dev** — Worker named `brofighters` on account subdomain `galvingames`. Moved in the Cloudflare account (not from this repo) on 2026-12-07 evening; was play.brofighters.workers.dev (Worker `play`), which no longer resolves. Room storage is still named `play_Room`. Invite links use whatever address the game is opened from, so they follow automatically; brofighters.pages.dev forwards to the new address (2026-12-08). |
-| Home address | **brofighters.pages.dev** — Pages project `brofighters` (checked free 2026-12-07). Default: redirect to the game, same as jiokaki.pages.dev, unless Galvin asks for a real landing page. |
+| Home address | **galvingames.pages.dev** (Galvin 2026-12-08) — the Galvin Games hub listing all his games; it links to brofighters.galvingames.workers.dev. Its files are NOT in this repo and `npm run deploy:cf` never touches it. The old home brofighters.pages.dev (Pages project `brofighters`, `cloudflare/home/`) stays as a forwarder to the game so old links keep working. |
 
 ### Deploy login (this PC)
 
@@ -156,7 +156,7 @@ Success criteria:
   bro; hits, MP, guard, KO and round reset match on both screens.
 - Headless test: client copies fed the server's stream end identical to the
   server after a scripted fight (`test/netplay.test.ts`), including late inputs.
-- Live smoke test: 2 scripted players fight on play.brofighters.workers.dev and
+- Live smoke test: 2 scripted players fight on brofighters.galvingames.workers.dev and
   the server's sync snapshots never disagree with the clients.
 - Free-plan check: input messages only on button change (count logged).
 - Couch play, phone touch pad and lobby unchanged.
