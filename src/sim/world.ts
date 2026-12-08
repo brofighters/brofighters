@@ -51,7 +51,8 @@ export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fight
     runDirection: 0,
     comboKey: null,
     comboIndex: 0,
-    hasHitThisAttack: false,
+    hitVictimIds: [],
+    swingEarnedMp: false,
     commandBuffer: [],
     prevInput: emptyInput(),
   };

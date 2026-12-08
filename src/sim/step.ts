@@ -263,17 +263,23 @@ function handleAttackCancels(f: Fighter, char: CharacterDef, input: InputState):
   // The same button that started the chain advances it.
   if (edge(f.prevInput, input, f.comboKey as keyof InputState)) {
     f.comboIndex++;
-    f.hasHitThisAttack = false;
+    resetSwing(f);
     stopMomentum(f);
     enterState(f, char, nextState);
   }
+}
+
+/** A new swing starts: it may hit everyone again and earn MP again. */
+function resetSwing(f: Fighter): void {
+  f.hitVictimIds = [];
+  f.swingEarnedMp = false;
 }
 
 function startCombo(f: Fighter, char: CharacterDef, key: string, firstState: string): void {
   if (!char.states[firstState]) return;
   f.comboKey = key;
   f.comboIndex = 0;
-  f.hasHitThisAttack = false;
+  resetSwing(f);
   stopMomentum(f);
   enterState(f, char, firstState);
 }
@@ -306,13 +312,13 @@ function startDoubleJumpDash(f: Fighter, char: CharacterDef, input: InputState):
   f.runDirection = 0;
   f.comboKey = null;
   f.comboIndex = 0;
-  f.hasHitThisAttack = false;
+  resetSwing(f);
   enterState(f, char, "doubleJumpDash");
 }
 
 function handleDoubleJumpDash(f: Fighter, char: CharacterDef, input: InputState): void {
   if (edge(f.prevInput, input, "punch") && char.states.doubleJumpAttack) {
-    f.hasHitThisAttack = false;
+    resetSwing(f);
     enterState(f, char, "doubleJumpAttack");
   }
 }
@@ -341,7 +347,7 @@ function tryStartSpecial(f: Fighter, char: CharacterDef): boolean {
     f.commandBuffer = []; // consume so it can't re-fire
     f.comboKey = null;
     f.comboIndex = 0;
-    f.hasHitThisAttack = false;
+    resetSwing(f);
     stopMomentum(f);
     enterState(f, char, sp.state);
     return true;
@@ -656,7 +662,7 @@ function resolveHits(state: GameState): void {
   const pending: PendingHit[] = [];
 
   for (const atk of state.fighters) {
-    if (!atk.alive || atk.hitstop > 0 || atk.hasHitThisAttack) continue;
+    if (!atk.alive || atk.hitstop > 0) continue;
     const atkChar = state.characters[atk.characterId];
     const atkDef = atkChar.states[atk.state];
     if (!atkDef?.attack) continue;
@@ -667,6 +673,7 @@ function resolveHits(state: GameState): void {
       if (vic.id === atk.id || !vic.alive) continue;
       if (vic.state === "knockdown") continue; // can't combo a downed fighter
       if (vic.invulnTicks > 0) continue; // just got up: protected
+      if (atk.hitVictimIds.includes(vic.id)) continue; // once per swing
 
       const vicChar = state.characters[vic.characterId];
       const vicFrame = currentFrame(vic, vicChar);
@@ -689,13 +696,13 @@ function resolveHits(state: GameState): void {
         const attackerSide = atk.x >= vic.x ? 1 : -1;
         const blocked = vic.state === "block" && attackerSide === vic.facing;
         pending.push({ atk, vic, hb: landed, blocked });
-        break; // one victim per swing keeps things readable for milestone 1
+        // No break: one swing hits everyone it touches (crowd-hit rule).
       }
     }
   }
 
   for (const { atk, vic, hb, blocked: blockedAtContact } of pending) {
-    atk.hasHitThisAttack = true;
+    atk.hitVictimIds.push(vic.id);
     if (!vic.alive) continue; // already KO'd by another hit this same tick
     // Guard: a blocked hit drains guard by its full damage. The hit that
     // empties it is taken unblocked (guard break) and guard refills to full.
@@ -713,9 +720,15 @@ function resolveHits(state: GameState): void {
       }
     }
     // A normal punch (one of the punch-combo states) that lands unblocked
-    // earns the attacker a little MP. Specials and dash attacks earn none.
-    if (!blocked && isNormalPunch(atk, state.characters[atk.characterId])) {
+    // earns the attacker a little MP, once per swing however many it hits.
+    // Specials and dash attacks earn none.
+    if (
+      !blocked &&
+      !atk.swingEarnedMp &&
+      isNormalPunch(atk, state.characters[atk.characterId])
+    ) {
       atk.mp = Math.min(MP_MAX, atk.mp + MP_GAIN_PUNCH_HIT);
+      atk.swingEarnedMp = true;
     }
     applyHit(state, atk, vic, hb, blocked, guardBreak);
   }

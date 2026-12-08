@@ -73,8 +73,14 @@ export interface Fighter {
   /** which combo chain key is active ("punch"/"kick") and how far along */
   comboKey: string | null;
   comboIndex: number;
-  /** true once this attack's active frames have connected (one hit per swing) */
-  hasHitThisAttack: boolean;
+  /**
+   * Ids of every fighter this swing has already hit. A swing hits everyone
+   * its hitbox touches, each victim at most once (CLAUDE.md crowd-hit rule).
+   * Emptied whenever a new swing starts.
+   */
+  hitVictimIds: number[];
+  /** true once this swing has earned its normal-punch MP (once per swing) */
+  swingEarnedMp: boolean;
 
   /** recent discrete inputs for combo/special matching */
   commandBuffer: BufferedCommand[];
