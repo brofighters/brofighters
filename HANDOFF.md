@@ -16,7 +16,12 @@ One swing now hits everyone it touches (versus too).
 - Live check: `npm run dev:cf`, 3 tabs in one room, two bros stood together,
   one punch took both from 500 to 494 HP.
 - Docs: BALANCING.md (crowd-hit note, MP once per swing), SPECIALS.md,
-  CLAUDE.md (removed the "until S1" sentence). Not deployed to Cloudflare.
+  CLAUDE.md (removed the "until S1" sentence).
+- **Deployed 2026-12-08** on Galvin's "commit and push and deploy" (commit
+  4af3017, `npm run deploy:cf -- game`, clean working folder) to
+  brofighters.galvingames.workers.dev: live JS matches the build byte for
+  byte, `online-smoke.mjs` + `smoke:fight` PASS live. The 3-player crowd hit
+  was checked locally only (`dev:cf`), not on the live site.
 - Testing tip: a tab that joined via console `createAndJoin` stays on the main
   menu and ignores keys until you click "Play Online".
 
