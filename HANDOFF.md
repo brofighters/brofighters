@@ -2,6 +2,51 @@
 
 _Last updated: 2026-12-08_
 
+## Update 2026-12-08 (later): STAGE MODE PLANNED — NEXT = TASK S1
+
+Fable checked LEVEL-1-1.md and the Opus assessment below against the live
+code. **No game code changed.** 230 tests, both tsc configs green before and
+after (docs only).
+- **LEVEL-1-1.md rewritten in place** to match today's game. Its last section
+  lists everything that was wrong, stale or missing in the July version.
+- **TASKS.md Part 1 = the build, tasks S1-S8**, each with files, done-check,
+  how to verify, model + effort. Prompt per task: "Do Task S1 in TASKS.md.
+  Read CLAUDE.md, HANDOFF.md (top entry) and LEVEL-1-1.md first."
+- **Galvin's decisions 2026-12-08** (in LEVEL-1-1.md "Product decisions",
+  CLAUDE.md, ONLINE.md): online co-op in v1; whole room up to 8 (one PC: 1-2
+  on the keyboard); a knocked-out friend stays out until the level ends; one
+  swing hits everyone it touches, **in versus too** (new CLAUDE.md combat
+  feel rule, built by S1).
+- Main technical calls (Claude's): the enemy brain runs INSIDE `step()` (so
+  couch, server and client prediction all get it with no extra messages);
+  the screen scroll position lives in the sim with walls for players; enemy
+  characters go in a separate registry so they never show in pickers; one
+  brain driven by an `ai` block in each enemy's JSON.
+- **Where the Opus assessment below was wrong:**
+  - The camera is not in the renderer. `cameraFor()` in `src/main.ts` centres
+    on ALL fighters, and nothing stops a player walking past a "gate".
+  - "Online co-op needs the AI to run in the room server too" misses the real
+    work: `WireState` in `src/net/netplay.ts` lists fields by hand (stage
+    progress would be dropped), `createMatch` / `advanceFrame` are hard-wired
+    to versus spawns and round resets, the lobby has no mode, 2 players are
+    needed to start.
+  - Its to-build list missed: one swing only hits one fighter; the HUD draws
+    a bar for every fighter; enemies registered as characters would show in
+    character select / Move List / online lobby; character select always
+    makes two fighters (no solo); the renderer ignores `placeholderColor`;
+    no projectiles exist for the teacher's "throw"; the AI needs memory.
+  - "AI must tap block, forward, attack within 0.5s": it can press all three
+    on one tick. The real traps are no auto-facing and needing a released
+    button the tick before.
+  - Gamepads: the spec was right to leave them out. Couch gamepads still
+    don't join (`ensureDefaultRoster`); they only work online.
+  - Size: medium for one PC, but 8 sessions with online + 8 players.
+- Flagged, not fixed: `AGENTS.md` still says no online and no stage mode;
+  `index.html` hint says "Gamepads auto-join" (false for couch play).
+- My reading, for Galvin to confirm: when everyone is knocked out and the
+  wave restarts, everybody comes back, including friends knocked out in an
+  earlier wave.
+
 ## Update 2026-12-08: STAGE MODE (PvE) — ASSESSED, NEXT = FABLE PLANS IT
 
 Galvin asked how hard a walk-right-and-fight stage mode would be. Opus's

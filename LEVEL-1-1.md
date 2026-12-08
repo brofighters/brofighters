@@ -1,170 +1,418 @@
 # LEVEL-1-1.md — Stage Mode design: "Level 1-1: Morning Assembly"
 
-**Status: DESIGN APPROVED (Galvin, 2026-07-10) — NOT YET BUILT.**
-This document is the implementation spec. It is written to be self-contained:
-an implementing session should be able to build the whole feature from this
-file plus CLAUDE.md / CHARACTERS.md, without any other context.
+**Status: DESIGN APPROVED (Galvin, 2026-07-10), REWRITTEN 2026-12-08 to match
+today's game. NOT YET BUILT.** The build is split into tasks S1-S8 in TASKS.md.
+This file is the implementation spec and the source of truth for stage mode.
+If a later instruction contradicts it, ask which wins, then update this file.
+
+Read with: CLAUDE.md (architecture rules), CHARACTERS.md (character data),
+BALANCING.md (pace rules), ONLINE.md (network model).
 
 ## What it is
 
-A simple LF2-style beat-em-up stage: 1-2 players (co-op, both keyboard
-layouts) walk right through the Raffles Institution arena and fight waves of
-generic baddies — **students in the all-white RI uniform** — capped by a
-**teacher mini-boss**. First stage mode in the game; keep it minimal.
+A simple LF2-style beat-em-up stage: friends on the same team walk right
+through the Raffles Institution arena and fight four waves of baddies —
+**students in the all-white RI uniform**, a **prefect**, then a **teacher
+mini-boss**. First stage mode in the game; keep it minimal. Menu name:
+**Story Mode**. Versus mode stays as it is.
 
-- Co-op up to 2 players (the engine is N-player; do not hardcode 2).
-- Versus mode is untouched. Story Mode is a new parallel flow from the menu.
+## Product decisions (Galvin's)
 
-## NON-NEGOTIABLE architecture rules (read before coding)
+| Decision | Value | Date |
+|---|---|---|
+| Fail rule | Everyone knocked out = "LEVEL FAILED", then the **current wave** restarts with everyone back at full health (not the whole level). | 2026-07-10 |
+| Bros hurting each other | No. Players are one team and cannot hit each other in story mode. | 2026-07-10 |
+| Enemy art | Coloured placeholder boxes are fine for the first playable build. | 2026-07-10 |
+| Online co-op | **In the first version.** Friends join from their own PC or phone with a room code, same as versus. Built last, after the one-screen version feels good. | 2026-12-08 |
+| How many players | **The whole room, up to 8** online. One PC: 1 or 2 on the keyboard. More players = more baddies. | 2026-12-08 |
+| Knocked-out friend | **Out until the level ends.** They do not come back when a wave is cleared. (They do come back if everyone is knocked out and the wave restarts.) | 2026-12-08 |
+| Crowd hits | **One swing hits everyone it touches, in versus too.** This is a game-wide combat rule now (CLAUDE.md "Combat feel rules"), not a story-mode special case. | 2026-12-08 |
 
-These follow from CLAUDE.md's constraints. Violating them breaks determinism
-and the future-online door:
+No lives, no score, no items in v1.
 
-1. **Enemy AI produces `InputState`s, nothing else.** An AI-controlled fighter
-   is an ordinary fighter whose per-tick input comes from an AI controller
-   instead of a keyboard. The AI is a **pure, deterministic function**
-   `(state, fighterId) → InputState`. No wall clock, no `Math.random`.
-   For randomness, hash `(state.tick, fighterId)` — do NOT consume `state.rng`
-   from outside `step()`.
-2. **Wave spawning happens inside `step()`**, driven by stage data + current
-   state (tick, enemies alive, camera gate). Nothing outside the input map may
-   mutate game state.
-3. **Stages are DATA, not code** — same philosophy as characters. A stage is a
-   JSON file (`src/sim/stages/level-1-1.json`); the engine reads it. Adding
-   level 1-2 later must require zero engine changes.
-4. Enemies are ordinary `CharacterDef`s (`ri-student.json`, `ri-prefect.json`,
-   `ri-teacher.json`). No enemy-specific engine branches.
+## Architecture rules (read before coding)
 
-## Engine additions required (small, listed exhaustively)
+These follow from CLAUDE.md's constraints. Breaking them breaks online play.
 
-1. **`team` field on `Fighter`** (number; players = 0, enemies = 1).
-   `resolveHits` skips attacker/victim pairs on the same team. Versus mode
-   spawns everyone on distinct teams (or all on team -1 meaning free-for-all —
-   implementer's choice, but versus behavior must not change).
-2. **Mid-round spawning**: `step()` consults the active stage script and
-   appends fighters when a wave triggers. Fighter ids for enemies start at
-   1000+ to never collide with player ids (players: 0-99, gamepads 100+).
-3. **AI controller** (`src/sim/ai.ts`): deterministic brain per enemy type
-   (see AI section). The client game loop calls it to fill the input map for
-   every fighter whose id is an enemy id; headless tests can do the same.
-4. **Stage state on `GameState`**: optional `stage` object holding
-   `{ scriptId, waveIndex, phase: "fighting" | "walkOn" | "cleared" | "failed" | "won" }`.
-   `updateRoundFlow` is bypassed in stage mode (players losing ≠ round over;
-   see Fail/Win rules).
-5. **Camera gate**: in stage mode the camera follows players but clamps to a
-   per-wave `cameraMax`. When a wave is cleared, show a "GO →" indicator
-   (renderer-only); the next wave triggers when any living player crosses the
-   wave's `triggerX`.
-6. **Menu**: main menu gains a "Story Mode" button → existing character select
-   (players pick any bro) → straight into the stage (arena is fixed by the
-   stage script; skip arena select).
+1. **The enemy brain's only output is an `InputState`.** An AI fighter is an
+   ordinary fighter whose buttons come from a brain instead of a keyboard. It
+   goes through the same `updateFighter` path: same command buffer, same
+   specials, same MP, same guard meter, same recovery.
+2. **The brain runs INSIDE `step()`.** For every fighter that is AI-controlled
+   and has no entry in the input map, `step()` calls the brain
+   (`src/sim/ai.ts`) to get that tick's buttons. The brain is a pure function
+   `think(state, fighter) -> { input, memory }`: it reads state, mutates
+   nothing, and only `step()` stores the returned memory on the fighter.
+   Why inside: the couch loop, the room server, the client's confirmed copy
+   and the client's prediction all advance the game through `step()`, so the
+   AI runs identically everywhere with no extra call sites and no network
+   messages. (The July version had the client loop call the AI. That was
+   written before online play existed and would need four call sites.)
+   An explicit input-map entry for an AI fighter wins over the brain, so tests
+   can script an enemy.
+3. **Randomness comes from `state.rng`** (`nextInt` in `src/sim/prng.ts`),
+   consumed only inside `step()`. No `Math.random`, no clock, no hashing the
+   tick number.
+4. **Wave spawning, scrolling, fail/win and despawning all happen inside
+   `step()`**, driven by stage data + current state.
+5. **Stages are DATA.** A stage is a JSON file in `src/sim/stages/`; adding
+   level 1-2 later must need zero engine changes.
+6. **Enemies are DATA.** Ordinary `CharacterDef` JSON files plus an `ai`
+   parameter block. One brain reads the parameters; no per-enemy code.
+7. **Everything stage mode adds to the match lives in `GameState`** and is
+   plain JSON, so it survives `toWire` / `fromWire` (`src/net/netplay.ts`).
+   Static definitions (characters, stage script) are looked up by id and are
+   never sent over the network.
+8. **Versus must not change** when `state.stage` is absent, apart from the
+   crowd-hit rule (task S1), which is a deliberate game-wide change.
 
-## Stage script schema (`src/sim/stages/level-1-1.json`)
+## Engine additions (exhaustive)
+
+File references are to the code as of 2026-12-08.
+
+1. **Crowd hits (game-wide, task S1).** `resolveHits` in `src/sim/step.ts`
+   stops at the first victim (`break` after the first hit) and `Fighter.
+   hasHitThisAttack` is one flag. Replace with a per-swing list of victim ids:
+   a swing hits every fighter its hitbox touches, each victim at most once per
+   swing. Attacker hitstop is applied once per tick, the +3 MP for a landed
+   normal punch once per swing. With exactly one possible victim the result
+   must be identical to today.
+2. **`team` on `Fighter`.** Players in story mode = 0, enemies = 1, versus
+   fighters = -1 (no team). `resolveHits` skips a pair only when both teams
+   are equal and >= 0.
+3. **`maxHealth` on `Fighter`**, set at spawn (character's `maxHealth` or
+   `MAX_HEALTH`, times any stage scaling). The HUD reads it instead of the
+   character file. Needed for boss health that grows with player count.
+4. **Enemy registry.** `src/sim/characters/index.ts` gains `ENEMIES` and
+   `ALL_CHARACTERS` (bros + enemies). `CHARACTERS` / `CHARACTER_LIST` stay the
+   11 playable bros: those feed character select, the Move List, the online
+   lobby and the server's `validCharacter`, and enemies must not appear there.
+   Story-mode states and `fromWire` use `ALL_CHARACTERS`.
+5. **Stage state on `GameState`:** optional `stage` object:
+   `{ id, waveIndex, phase, phaseTicks, scrollX, queue, nextEnemyId, players }`
+   with `phase: "intro" | "fight" | "advance" | "failed" | "won"`.
+   `state.phase` stays `"fighting"` for the whole stage and `updateRoundFlow`
+   is skipped when `state.stage` exists. Stage scripts are looked up from a
+   registry (`src/sim/stages/index.ts`) by `stage.id`. A new
+   `createStageState(stageId, players, seed)` builds the starting state;
+   `resetRound` is never used in story mode (it zeroes the tick).
+6. **Scrolling screen with walls (replaces the July "camera gate").**
+   `stage.scrollX` is the left edge of the screen in world units and lives in
+   the sim, because it decides where players may stand. Living players are
+   clamped to `[scrollX + 40, scrollX + viewWidth - 40]`; enemies and
+   knocked-out bodies are only clamped to the arena. In phase `advance`,
+   `scrollX` follows the front-most living player (target = their x - 400),
+   never moves left, moves at most 6 per tick, and stops at the next wave's
+   `lockX`. Reaching `lockX` starts that wave (phase `fight`, screen locked).
+   The renderer uses `stage.scrollX` as its camera in story mode; `cameraFor`
+   in `src/main.ts` (centre of ALL fighters) stays for versus.
+7. **Wave spawning.** When a wave starts, its enemy list (plus scaling) goes
+   into `stage.queue`. Each tick, while fewer enemies are alive than the cap,
+   the next queued enemy spawns: at the named screen side, just off-screen
+   where the arena allows (`scrollX - 60` or `scrollX + viewWidth + 60`,
+   clamped to the arena), facing the screen centre, with `invulnTicks = 30`
+   so it blinks in and can't be hit for half a second (the renderer already
+   blinks on `invulnTicks`). Enemy ids come from `stage.nextEnemyId`, starting
+   at 1000 and never reused (players: couch 0-1, gamepads 100+, touch 200,
+   online seats 1-8).
+8. **KO handling.** New `Fighter.koTicks` counts once a dead fighter is on the
+   floor. A dead enemy is removed from `state.fighters` at 90 ticks (in its
+   own pass, not while iterating). A dead player stays in the list, lying
+   where they fell, until the level ends or the wave restarts.
+9. **AI brain** (`src/sim/ai.ts`) and `Fighter.ai` memory. See "Enemy brain".
+10. **Renderer.** Story HUD, enemy health bars, banners, "GO" arrow,
+    character-level placeholder colour. See "Screen".
+11. **Menus.** Story Mode button, 1-or-2 player join screen. See "Menus".
+12. **Online.** See "Online story mode".
+
+## Stage script (`src/sim/stages/level-1-1.json`)
 
 ```jsonc
 {
   "id": "level-1-1",
   "name": "Level 1-1: Morning Assembly",
   "arena": "raffles-institution",
-  "playerSpawnX": 120,
-  "healBetweenWaves": 80,        // HP restored to living players on wave clear
+  "viewWidth": 960,              // screen width in world units (sim never reads the canvas)
+  "introTicks": 90,              // title banner before wave 1
+  "healBetweenWaves": 80,        // HP restored to living players when a wave is cleared
+  "maxAlive": { "base": 3, "perPlayer": 1, "cap": 8 },   // 1 player: 4 at once, 5+ players: 8
+  "maxAttackersPerPlayer": 2,    // extra enemies hover instead of piling on
+  "extraPerPlayer": { "characterId": "ri-student", "count": 1 },  // added to EVERY wave per player beyond the first
   "waves": [
-    { "triggerX": 200,  "cameraMax": 600,  "enemies": [
-        { "characterId": "ri-student", "x": 520,  "depth": 80  },
-        { "characterId": "ri-student", "x": 560,  "depth": 140 } ] },
-    { "triggerX": 640,  "cameraMax": 1000, "enemies": [
-        { "characterId": "ri-student", "x": 950,  "depth": 60  },
-        { "characterId": "ri-student", "x": 990,  "depth": 120 },
-        { "characterId": "ri-student", "x": 1030, "depth": 170 } ] },
-    { "triggerX": 1060, "cameraMax": 1400, "enemies": [
-        { "characterId": "ri-student", "x": 1340, "depth": 70  },
-        { "characterId": "ri-student", "x": 1380, "depth": 150 },
-        { "characterId": "ri-prefect", "x": 1420, "depth": 110 } ] },
-    { "triggerX": 1460, "cameraMax": 1680, "enemies": [
-        { "characterId": "ri-teacher", "x": 1600, "depth": 100 },
-        { "characterId": "ri-student", "x": 1560, "depth": 50  },
-        { "characterId": "ri-student", "x": 1640, "depth": 160 } ] }
+    { "lockX": 0,   "enemies": [
+        { "characterId": "ri-student", "side": "right", "depth": 60  },
+        { "characterId": "ri-student", "side": "right", "depth": 140 } ] },
+    { "lockX": 240, "enemies": [
+        { "characterId": "ri-student", "side": "right", "depth": 60  },
+        { "characterId": "ri-student", "side": "right", "depth": 120 },
+        { "characterId": "ri-student", "side": "left",  "depth": 170 } ] },
+    { "lockX": 480, "enemies": [
+        { "characterId": "ri-student", "side": "left",  "depth": 70  },
+        { "characterId": "ri-student", "side": "right", "depth": 150 },
+        { "characterId": "ri-prefect", "side": "right", "depth": 110 } ] },
+    { "lockX": 720, "enemies": [
+        { "characterId": "ri-teacher", "side": "right", "depth": 100, "healthPerExtraPlayer": 0.5 },
+        { "characterId": "ri-student", "side": "left",  "depth": 50  },
+        { "characterId": "ri-student", "side": "left",  "depth": 160 } ] }
   ]
 }
 ```
 
-**Co-op scaling:** when 2 players join, add one extra `ri-student` per wave
-(spawn 40px behind the last listed enemy). Data stays as authored; scaling is
-a rule, not extra JSON.
-
-**Concurrency cap:** max 4 enemies alive at once. If a wave lists more than
-fits, the surplus spawns as slots free up (deterministic order).
+- The arena is 1680 wide and the screen is 960, so the screen can only scroll
+  720 in total: four full-screen fights, about 1.3 s of walking between them.
+  A longer stage needs per-stage arena bounds (not in v1).
+- Player start: left third of the first screen, spread in x and depth so no
+  two overlap, facing right.
+- **Scaling:** every wave gets `extraPerPlayer.count` extra students per
+  player beyond the first, alternating sides (8 players = 7 extra students per
+  wave). The teacher's health is multiplied by `1 + 0.5 x (players - 1)`.
+  `maxAlive` limits how many are on the field; the rest wait in the queue and
+  spawn in listed order as slots free up.
+- All numbers here are first-pass. Task S6 tunes them with Galvin.
 
 ## Enemy roster (3 new character JSONs)
 
-All follow the existing character schema and the 96x148 row-sheet contract
-(SPRITE_PRODUCTION.md). Until sheets exist they render as colored placeholder
-boxes — that is acceptable for the first playable build.
+Files: `src/sim/characters/ri-student.json`, `ri-prefect.json`,
+`ri-teacher.json`. Start each from `brawler.json`'s frame map and trim.
+`spriteSheet: null` and a character-level `placeholderColor` until art exists.
 
 | | ri-student | ri-prefect | ri-teacher |
 | --- | --- | --- | --- |
 | Role | grunt | elite grunt | mini-boss |
-| maxHealth | 60 | 120 | 320 |
-| walkSpeedX | 3.0 | 3.6 | 2.6 |
-| Moves | punch1, punch2 only | full 3-punch combo + dash-jump | heavy punch (12 dmg, knockdown) + one special |
-| Special | none | none | "Detention Slip" — block+forward+attack, mid-range paper throw, 14 dmg, long hitstun |
-| Placeholder color | white (`#f0f0f0`) | white + red tint (`#f0d0d0`) | dark green (`#2f5d3a`) |
+| maxHealth | 60 | 120 | 320 (+50% per extra player) |
+| Walk x / depth | 2.2 / 1.6 | 2.6 / 1.8 | 1.9 / 1.4 |
+| Run | none | 4.2 | none |
+| Moves | punch1, punch2 | punch1, punch2, punch3 | heavy punch + one special |
+| Damage | 5, 6 | 6, 7, 12 | heavy punch 14 (knockdown); special 18 |
+| Punch wind-up | 10 ticks | 7 ticks | 16 ticks |
+| Recovery after last hit | 14 ticks | bro timings | 30 ticks |
+| Special | none | none | "Detention Slip" |
+| Jump / dash-jump | no | no | no |
+| Placeholder colour | `#f0f0f0` | `#f0d0d0` | `#2f5d3a` |
 
-Damage reference: students hit for 4-5 (below the punch scale) so a co-op pair
-can wade through crowds; the teacher hits for 12-15 with knockdown.
+Why these differ from July: bros now walk at 3.0 (they walked 4.2 when the
+July table said students walk 3.0), so enemies are slowed to stay slower than
+the players. Bros have 500 health, so July's 4-5 damage per student hit meant
+a player could take 100+ hits and the level could not really be failed;
+enemies now hit on the bros' own scale (bro punches are 6 / 7 / 12). Enemy
+wind-ups are longer than a bro's 5 ticks so a crowd's attacks can be read
+(CLAUDE.md "Commitment").
 
-**Art brief (for the sprite pipeline, later):** teenage students in the
-all-white Raffles Institution uniform (short-sleeve white shirt, white
-trousers, black shoes, school crest on pocket); prefect adds a tie and badge;
-teacher is an adult in office wear (tucked shirt, lanyard, holding a file).
-Same 21-row sheet layout as every existing fighter.
+**Detention Slip** (teacher): input `block, forward, punch`, `mpCost: 40`,
+20 ticks of wind-up, one hit of 18 damage with 30 ticks of hitstun and no
+knockdown, 30+ ticks of recovery (BALANCING.md rule: at least 14 wind-up and
+30 recovery). The engine has **no projectiles**: every "thrown" special in the
+game is a hitbox that appears in front of the fighter for a few ticks. So the
+slip is a long, thin hitbox reaching roughly 140-260 in front of the teacher.
+Its MP cost is its cooldown: MP refills 5 per second, so the teacher can fire
+twice early, then about once every 8 s.
 
-## AI brains (deterministic, per type)
+Enemies have MP and a guard meter like everyone (blocked hits drain their
+guard; breaking it stuns them 45 ticks). No engine change needed for either.
 
-State machine evaluated per tick; all thresholds in ticks/sim units.
-Pseudo-randomness = `hash(state.tick ^ fighterId * 2654435761) % 100`.
+**Art (task S8, later):** teenage students in the all-white Raffles
+Institution uniform (short-sleeve white shirt, white trousers, black shoes,
+school crest on the pocket); prefect adds a tie and badge; teacher is an adult
+in office wear (tucked shirt, lanyard, holding a file). Sheets follow the
+current pipeline, not the old 96x148 grid: original art in `art/<id>/`, a pose
+map in `scripts/sprite_manifests/<id>.json`, packed by
+`scripts/rebuild_sprites.py`, checked by `scripts/measure_sprites.py` (one
+scale per character, feet on row 139). See SPRITE_FIXES.md "How the rebuild
+works". `src/main.ts` only loads sheets for `CHARACTER_LIST` today; it must
+also load enemy sheets.
 
-- **Student**: pick nearest living player. If |dx| > 60: walk toward them
-  (also close depth to within 12). If in range: 60% punch, 20% block for
-  20-40 ticks, 20% idle. After landing a 2-hit string, back off for 30 ticks.
-  Never runs, never jumps.
-- **Prefect**: as student, but closes distance with run when |dx| > 220,
-  uses the full 3-punch combo, and blocks 35% of the time when the target is
-  mid-attack.
-- **Teacher**: slow approach; prefers heavy punch at range 70; fires
-  Detention Slip when |dx| between 150-260 (cooldown 180 ticks); blocks 50%
-  of the time while a player is attacking within 100 units; never retreats.
+## Enemy brain (`src/sim/ai.ts`)
 
-Global AI rules: AI never reads anything but `GameState`; AI inputs go through
-the same command buffer/special system as humans (the teacher literally inputs
-block→forward→punch).
+One brain, driven by an `ai` block in the enemy's JSON (new optional field on
+`CharacterDef`; a fighter spawned from a character that has it is
+AI-controlled). First-pass parameters:
 
-## Fail / win flow
+| Parameter | student | prefect | teacher | Meaning |
+| --- | --- | --- | --- | --- |
+| `thinkTicks` | 24 | 18 | 20 | re-decide every N ticks (offset by id so they don't all think on the same tick) |
+| `attackRangeX` / `attackRangeDepth` | 70 / 22 | 70 / 22 | 75 / 24 | close enough to punch |
+| `attackChance` | 60 | 65 | 70 | % per decision when in range |
+| `blockChance` | 20 | 15 | 10 | % per decision when in range (holds block 20-40 ticks) |
+| `comboHits` | 2 | 3 | 1 | how many punches of its chain it presses |
+| `retreatTicks` | 30 | 20 | 0 | backs off this long after finishing a string |
+| `runRangeX` | 0 | 220 | 0 | runs when further than this (0 = never) |
+| `reactBlockChance` | 0 | 35 | 50 | % to block when its target starts an attack within 100 |
+| `specialRangeX` | none | none | [150, 260] | fires its special in this band when MP allows |
 
-- A KO'd **enemy** stays down 60 ticks then despawns (removed from
-  `state.fighters` inside `step()` — deterministic).
-- A KO'd **player** stays down. If ALL players are KO'd → `stage.phase =
-  "failed"` → "LEVEL FAILED" banner → retry restarts the **current wave** with
-  full HP (friendlier than restarting the level).
-- Clearing wave 4 → `stage.phase = "won"` → "LEVEL CLEAR" banner → return to
-  main menu after 5 seconds.
-- No lives, no score, no items in v1 (items remain on the do-not-build list).
+Behaviour: pick the nearest living fighter on another team (x distance + 2 x
+depth distance), re-picked every decision. Too far: walk toward a "slot" next
+to the target. In range: roll attack / block / wait from the percentages.
+Never jumps. Memory (`Fighter.ai`: current plan, ticks left on it, target id,
+slot, combo step) is written only by `step()`.
 
-## Acceptance criteria (the implementing session must verify these)
+Engine facts the brain must respect (all checked in `src/sim/step.ts`):
 
-1. Headless determinism test: same seed + same scripted player inputs through
-   the whole stage ⇒ byte-identical final state (extend the existing pattern
-   in `test/determinism.test.ts`).
-2. Headless playthrough test: a scripted player clears wave 1; enemies spawn,
-   fight back, die, despawn; wave 2 triggers on crossing `triggerX`.
-3. Versus mode is bit-for-bit unaffected (existing 47 tests still pass).
-4. Players cannot damage each other in stage mode (team check).
-5. In-browser: Story Mode reachable from menu, playable with both keyboard
-   layouts simultaneously, placeholder enemies visible, GO→ indicator shows
-   between waves.
+- **No auto-facing.** A fighter faces the last left/right it pressed, and only
+  in a free-control state. To hit someone behind it, the brain taps toward
+  them first.
+- **Buttons act on the press, not the hold.** Attack and specials need the
+  button released on the previous tick. Never hold Attack. The next combo hit
+  must be pressed again inside the previous hit's cancel window.
+- **Specials are taps in strict order within 30 ticks, and same-tick presses
+  count in order.** So the teacher fires Detention Slip by pressing nothing
+  for one tick, then block + forward-direction + punch all on one tick, while
+  grounded, in a free-control state, already facing the target, with 40+ MP.
+  "Forward" is judged against the facing it had before that tick.
+- **Run** = tap a direction twice within 15 ticks, then hold.
+- **Fighters do not push each other.** Without slots every enemy would stand
+  on the same spot. Each enemy takes a slot around its target (alternating
+  sides, staggered in x and depth). At most `maxAttackersPerPlayer` enemies
+  attack one player at a time; the rest hover 120-160 away.
+- A target that is knocked down or blinking (`invulnTicks > 0`) cannot be
+  hit: hover, don't swing.
+- While the enemy's own spawn blink runs, it only walks in.
 
-## Explicitly out of scope for v1
+## Flow
 
-Items/pickups, throws/grabs, more stages, difficulty settings, score, enemy
-specials beyond the teacher's one move, gamepad support (tracked separately in
-HANDOFF.md), any online play.
+- `intro` (`introTicks`): players can move; title banner; then wave 1 starts.
+- `fight`: screen locked at the wave's `lockX`. The wave is cleared when its
+  queue is empty and no enemy is alive.
+- Wave cleared, more waves left: living players get `healBetweenWaves` (capped
+  at max health), phase `advance`, "GO" arrow, screen scrolls with the players
+  until the next `lockX`.
+- **Failed:** every player is knocked out -> phase `failed`, "LEVEL FAILED"
+  banner with a countdown. After 180 ticks the current wave restarts inside
+  `step()`: all enemies removed, the wave re-queued, every player (including
+  anyone knocked out in an earlier wave) back at the left of the current
+  screen with full health, MP and guard. No button press needed, so it works
+  the same online.
+- **Won:** last wave cleared -> phase `won`, "LEVEL CLEAR" banner. `phaseTicks`
+  counts up; at 300 (5 s) the couch game returns to the main menu and an
+  online room returns to its lobby.
+- A knocked-out player lies where they fell and is out until the level ends
+  or the wave restarts. The screen may scroll past the body.
+- Esc: same as versus (couch: back to the main menu; online: host ends it for
+  everyone, others leave the room).
+
+## Screen (renderer only; `src/render/renderer.ts` never writes state)
+
+- Top HUD shows **players only** (health, MP, guard as today; a knocked-out
+  player's bar reads "KO"). Today `drawHud` draws a bar for every fighter and
+  labels unknown ids "P1000".
+- Each enemy: a small health bar above its head. The teacher also gets its
+  name.
+- Camera = `stage.scrollX`.
+- Placeholder enemies use their character's `placeholderColor` (today the
+  renderer ignores that field and colours by player slot only).
+- Banners: stage name (intro), "Wave 2 / 4" (small, top centre), blinking
+  "GO ->" at the right edge during `advance`, "LEVEL FAILED - again in 3",
+  "LEVEL CLEAR".
+
+## Menus (`src/main.ts`)
+
+- Main menu: new **Story Mode** button (hotkey S).
+- Story select: Player 1 picks a bro. Player 2's panel says "Press
+  [P2's Attack key] to join" and toggles in or out. Today's character select
+  always creates exactly two fighters, so solo play needs this. Confirm goes
+  straight into the stage (no arena select; the stage names its arena).
+- Phone, not in a room: the touch pad is the only player (no idle keyboard
+  partner).
+- Couch gamepads still do not join local matches (`ensureDefaultRoster` keeps
+  the two keyboard layouts only). Separate known issue; not part of this build.
+- Fight music plays as in versus.
+
+## Online story mode (task S7)
+
+Reuses the versus netcode unchanged in shape: the room server runs `step()`
+at 60 frames/s, clients send button changes only and predict ahead. The AI
+costs **no network messages** because every copy computes it inside `step()`;
+the free-plan budget in ONLINE.md is unaffected.
+
+- Lobby: host picks **Mode: Versus / Story** next to the arena. New client
+  message `{ t: "mode", mode }` (host only); the lobby message carries `mode`.
+  In Story the arena picker is hidden and Start reads "Start Story". Story can
+  start with 1+ players (`MIN_PLAYERS_TO_START` stays 2 for versus).
+- `MatchSetup` gains `mode` and `stageId`. `createMatch` builds a stage state
+  for story (all seats on team 0); `advanceFrame` skips the versus round reset.
+- `WireState` / `toWire` / `fromWire` must carry `stage`, and `fromWire` must
+  use `ALL_CHARACTERS`. Today they list fields by hand and would silently drop
+  stage progress on a late join or a "heal".
+- Everyone in the room when the host starts is a player (up to 8). Someone
+  who joins mid-level watches and is in the next one (existing rule). A player
+  who leaves mid-level: their bro stands still (existing rule) and will get
+  knocked out.
+- The room ends the match by itself 300 ticks after `won`.
+- Phones need nothing new: the touch pad is already just an input source.
+
+## Debug (Galvin's Rule 2: self-diagnosing from day one)
+
+- F1 overlay in story mode adds: stage phase, wave n/N, `scrollX`, enemies
+  alive / queued, and each enemy's current plan + target above its head.
+- `window.__broGame.stage()` returns the stage object (read-only copy) and
+  `__broGame.fighters()` gains `team` and the AI plan.
+- A headless bot in the tests plays the stage (walk right, punch what is in
+  range) and reports waves cleared, time taken and health lost, so balance
+  changes can be checked without a human.
+
+## Acceptance criteria
+
+1. Determinism: same seed + same scripted player inputs through the whole
+   stage, run twice, gives an identical `stateFingerprint`.
+2. Versus: with `state.stage` absent, every test that existed before S2 still
+   passes unchanged. (S1's crowd-hit change is covered by its own tests; with
+   two fighters it changes nothing.)
+3. Players cannot damage each other in story mode; enemies cannot damage each
+   other; enemies and players can.
+4. Headless playthrough: a bot player clears all four waves and reaches `won`;
+   an idle player ends in `failed`, and the wave restarts with full health.
+5. Scaling: 1, 2 and 8 players spawn the documented number of enemies and the
+   alive cap is never exceeded.
+6. In the browser: Story Mode from the menu, solo and two-on-one-keyboard,
+   placeholder enemies visible and fighting back, "GO" arrow, fail and clear
+   banners, back to the menu after the clear.
+7. Online: 2+ browsers in one room play the stage together with 0 heals in
+   the netplay test; a late joiner's copy matches the server.
+8. A knocked-out player stays out until the level ends or the wave restarts.
+
+## Out of scope for v1
+
+Items/pickups, throws/grabs, more stages, stages longer than the arena,
+difficulty settings, score, lives, enemy specials beyond the teacher's one,
+projectiles, enemy jumping, couch gamepad support, reconnecting to an online
+level after a dropped connection.
+
+## What was wrong or stale in the 2026-07-10 version (fixed above)
+
+Stale (the game changed underneath it):
+- Said local only, 2 players, "any online play" out of scope. Online play and
+  phone mode now exist; Galvin's 2026-12-08 decisions replace this.
+- Had the client game loop call the AI. With online play that is four call
+  sites; the AI now runs inside `step()`.
+- Enemy speeds were set against a 4.2 bro walk; bros now walk 3.0.
+- Ignored MP, guard meter and the wind-up / recovery rules (all added
+  2026-12-07). The teacher's special had no MP cost and a "180-tick cooldown".
+- "Existing 47 tests": there are 230.
+- Pointed at the old 96x148 / 21-row sprite sheet contract; sheets are now
+  built by `scripts/rebuild_sprites.py`.
+- Player id ranges didn't know about touch (200) or online seats (1-8).
+
+Wrong (would not have worked as written):
+- "Pure function, no memory" AI, but behaviours that need memory (block for
+  20-40 ticks, back off for 30, cooldowns).
+- Randomness by `hash(tick ^ id * 2654435761) % 100`: not a real hash, and
+  re-rolled every tick, so "60% punch" meant "punch within 3 ticks, always".
+- The camera gate only limited the camera; nothing stopped players walking
+  past it. Its `cameraMax` values (600-1680) could not be camera positions:
+  the camera's maximum is 720.
+- Enemy damage 4-5 against 500 health: the level could not be failed.
+- Enemies as ordinary registered characters would have appeared in character
+  select, the Move List and the online lobby.
+- "Mid-range paper throw": there are no projectiles in the engine.
+- Prefect listed a dash-jump its brain never used.
+- "Existing character select" always makes two fighters: no solo play.
+
+Missing:
+- One swing only ever hits one fighter (crowds).
+- HUD draws every fighter; camera centres on every fighter.
+- No timer field for removing a dead enemy; no rule for who triggers the
+  retry or the return to menu; no trigger for wave 1.
+- Fighters don't push each other, so enemies stack on one spot.
+- Scaling was defined for exactly 2 players.
+- Where stage progress lives for the network copy (`WireState`).
+- The renderer ignores `placeholderColor`.
+- Any debug tooling.

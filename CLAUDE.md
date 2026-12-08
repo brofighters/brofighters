@@ -19,6 +19,10 @@ Combat model: discrete key-combo specials (e.g. block+forward+attack), NOT motio
   "Forward" in a special input means the direction the fighter is facing.
 - **Sprites are drawn at one size.** No scaling by field position, and every
   frame of a character is packed at the same scale as that character's idle.
+- **One swing hits everyone it touches** (decided by Galvin 2026-12-08, for
+  versus and story mode alike). A punch or special damages every fighter its
+  hitbox overlaps, each of them once per swing. Until TASKS.md task S1 is
+  built the engine still stops at the first fighter hit.
 
 The work list that implements these lives in TASKS.md.
 
@@ -39,11 +43,15 @@ brief in **MOBILE.md**.
 - Sound effects polish, menus beyond a basic character select
   (Background music is APPROVED 2026-12-07 — rules in AUDIO.md.)
 
-**Stage mode (Level 1-1) — design approved 2026-07-10, build only when Galvin says go.**
-The full spec lives in LEVEL-1-1.md: co-op beat-em-up stage vs RI-uniform student
-baddies and a teacher mini-boss. Enemy AI must be deterministic and input-driven
-(AI emits InputStates; see the spec's architecture rules). Until Galvin green-lights
-implementation, stage mode and enemy AI remain design-only.
+**Stage mode (Level 1-1, "Story Mode") — design approved 2026-07-10, build planned
+2026-12-08.** The full spec lives in LEVEL-1-1.md (rewritten 2026-12-08 to match
+today's game): co-op beat-em-up stage vs RI-uniform student baddies and a teacher
+mini-boss. Galvin's decisions (2026-12-08): online co-op in the first version, the
+whole room plays (up to 8), a knocked-out friend stays out until the level ends.
+Enemy AI must be deterministic and its only output is an InputState; it runs
+inside `step()` (see the spec's architecture rules). The build is split into tasks
+S1-S8 in TASKS.md, each run in its own session when Galvin starts it. Do not build
+stage mode or enemy AI outside those tasks.
 
 ## NON-NEGOTIABLE architecture constraints
 

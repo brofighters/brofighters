@@ -174,6 +174,15 @@ it in WhatsApp they can join immediately."
   name box and a Join button (Enter / phone Go also joins).
 - After joining, `?join=` is removed from the address bar.
 
+### Story mode online (approved by Galvin 2026-12-08, not built)
+
+Story mode (LEVEL-1-1.md) will be playable in a room: the host picks
+**Mode: Versus / Story** in the lobby and everyone in the room (up to 8) plays
+the level on the same team. Spec: LEVEL-1-1.md "Online story mode"; build
+task: TASKS.md S7. It reuses the phase 2 netcode. Enemies are computed inside
+`step()` on the server and on every client, so they add no network messages
+and the free-plan budget below is unchanged.
+
 ### Phase 3 — reconnect + polish
 
 ## Free-plan budget (Cloudflare docs, checked 2026-12-07)
