@@ -43,9 +43,9 @@ after (docs only).
   - Size: medium for one PC, but 8 sessions with online + 8 players.
 - Flagged, not fixed: `AGENTS.md` still says no online and no stage mode;
   `index.html` hint says "Gamepads auto-join" (false for couch play).
-- My reading, for Galvin to confirm: when everyone is knocked out and the
-  wave restarts, everybody comes back, including friends knocked out in an
-  earlier wave.
+- Galvin confirmed 2026-12-08: when everyone is knocked out and the wave
+  restarts, everybody comes back, including friends knocked out in an
+  earlier wave (LEVEL-1-1.md "Product decisions").
 
 ## Update 2026-12-08: STAGE MODE (PvE) — ASSESSED, NEXT = FABLE PLANS IT
 

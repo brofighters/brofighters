@@ -25,7 +25,8 @@ mini-boss**. First stage mode in the game; keep it minimal. Menu name:
 | Enemy art | Coloured placeholder boxes are fine for the first playable build. | 2026-07-10 |
 | Online co-op | **In the first version.** Friends join from their own PC or phone with a room code, same as versus. Built last, after the one-screen version feels good. | 2026-12-08 |
 | How many players | **The whole room, up to 8** online. One PC: 1 or 2 on the keyboard. More players = more baddies. | 2026-12-08 |
-| Knocked-out friend | **Out until the level ends.** They do not come back when a wave is cleared. (They do come back if everyone is knocked out and the wave restarts.) | 2026-12-08 |
+| Knocked-out friend | **Out until the level ends.** They do not come back when a wave is cleared. | 2026-12-08 |
+| Wave restart | When everyone is knocked out and the wave restarts, **everybody comes back** at full health, including friends knocked out in an earlier wave. | 2026-12-08 (Galvin confirmed) |
 | Crowd hits | **One swing hits everyone it touches, in versus too.** This is a game-wide combat rule now (CLAUDE.md "Combat feel rules"), not a story-mode special case. | 2026-12-08 |
 
 No lives, no score, no items in v1.
