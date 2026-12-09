@@ -9,13 +9,17 @@ Until this art exists the game uses the code-drawn sprites from
 
 ## What to make: 5 sheets
 
-| # | Sheet | Save it as |
-| --- | --- | --- |
-| 1 | Boy student | `art/ri-student/ri-student-sprites-source.png` |
-| 2 | Girl student | `art/ri-student/ri-student-girl-sprites-source.png` |
-| 3 | Boy prefect | `art/ri-prefect/ri-prefect-sprites-source.png` |
-| 4 | Girl prefect | `art/ri-prefect/ri-prefect-girl-sprites-source.png` |
-| 5 | Teacher (mini-boss) | `art/ri-teacher/ri-teacher-sprites-source.png` |
+| # | Sheet | Grid | Aspect ratio | Save it as |
+| --- | --- | --- | --- | --- |
+| 1 | Boy student | 6 x 4 | 3:2 landscape (1536x1024) | `art/ri-student/ri-student-sprites-source.png` |
+| 2 | Girl student | 6 x 4 | 3:2 landscape (1536x1024) | `art/ri-student/ri-student-girl-sprites-source.png` |
+| 3 | Boy prefect | 6 x 6 | 1:1 square (1024x1024 or larger) | `art/ri-prefect/ri-prefect-sprites-source.png` |
+| 4 | Girl prefect | 6 x 6 | 1:1 square (1024x1024 or larger) | `art/ri-prefect/ri-prefect-girl-sprites-source.png` |
+| 5 | Teacher (mini-boss) | 6 x 5 | 1:1 square (1024x1024 or larger) | `art/ri-teacher/ri-teacher-sprites-source.png` |
+
+The aspect ratio fits the grid so each pose gets a roughly square slot (the
+Lossy reference is 6 x 4 at 1536x1024). Pick the biggest size the tool offers:
+more pixels per pose means cleaner sprites after cutting.
 
 Prefects get their own sheets, not an edit of the student sheets, because they
 also need a run and a 3-hit uppercut combo that students don't have.
