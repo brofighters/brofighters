@@ -264,7 +264,8 @@ game show all three drawn, at a steady size, feet on the floor.
 - [ ] S7 — Online story mode
 - [ ] S8 — Enemy sprites (students + prefects, boys and girls, drawn by code on
   Galvin's request 2026-12-09: LEVEL-1-1.md "Enemy sprites as built". Teacher
-  still a box. Real art from Galvin would replace them via this task.)
+  still a box. Real art from Galvin would replace them via this task.
+  First half done 2026-12-09: image prompts + save paths in RI-ENEMY-ART.md.)
 
 ---
 
