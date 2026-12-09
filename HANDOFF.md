@@ -22,9 +22,20 @@ Galvin sent a photo of RI students and asked for male + female uniform enemies.
 - Live check (dev server): wave 1 boy + girl students, wave 3 girl/boy students
   + girl prefect, all drawn, punching, feet on the floor, no console errors.
 
-## Update 2026-12-09: TASK S6 IN PROGRESS — first pass done, waiting for Galvin to play
+## Update 2026-12-09: TASK S6 DONE + DEPLOYED — NEXT = S7 (online story) or S8 (teacher art)
 
-- First-pass numbers (uncommitted until Galvin approves): student HP 60->80,
+- Galvin played: "overall it kind of works"; level is short next to LF2,
+  accepted for v1; his other wants are engine features, not level problems.
+- Committed 6512099 (tuning + 10 roster-pinning tests updated + LEVEL-1-1.md
+  "Tuning (task S6)" + BALANCING.md "Story mode"). Built from a clean
+  worktree: 330 tests, both tsc green.
+- **Deployed 6512099** (`npm run deploy:cf -- game` from a clean worktree, on
+  Galvin's "yes, deploy fix"): live JS identical to the build, teacher 400
+  in the live bundle, `online-smoke.mjs` + `smoke:fight` PASS live.
+  **The RI sprites (bbd1b01, committed after) are NOT live yet.**
+- Notes below were written mid-task; the numbers in them are the final ones.
+
+- First-pass numbers (committed in 6512099): student HP 60->80,
   damage 5/6->6/7, ai attackChance 60->75, thinkTicks 24->22, retreatTicks
   30->24; prefect HP 120->160; teacher HP 320->400. Stage JSON unchanged.
 - Bot report after (seeds 1-6): solo ~104 s, ends ~55% health; 2 bots ~62 s,
