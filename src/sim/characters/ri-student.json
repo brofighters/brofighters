@@ -1,0 +1,369 @@
+{
+  "id": "ri-student",
+  "name": "RI Student",
+  "portrait": null,
+  "spriteSheet": null,
+  "placeholderColor": "#f0f0f0",
+  "body": {
+    "w": 22,
+    "d": 16,
+    "h": 58
+  },
+  "maxHealth": 60,
+  "walkSpeedX": 2.2,
+  "walkSpeedDepth": 1.6,
+  "runSpeedX": 2.2,
+  "frames": [
+    {
+      "id": "idle0",
+      "spriteRect": [
+        0,
+        0,
+        96,
+        148
+      ],
+      "durationTicks": 20
+    },
+    {
+      "id": "idle1",
+      "spriteRect": [
+        96,
+        0,
+        96,
+        148
+      ],
+      "durationTicks": 20
+    },
+    {
+      "id": "idle2",
+      "durationTicks": 20,
+      "spriteRect": [
+        192,
+        0,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "walk0",
+      "spriteRect": [
+        0,
+        148,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
+      "id": "walk1",
+      "spriteRect": [
+        96,
+        148,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
+      "id": "walk2",
+      "spriteRect": [
+        192,
+        148,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
+      "id": "walk3",
+      "spriteRect": [
+        288,
+        148,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
+      "id": "walk4",
+      "durationTicks": 8,
+      "spriteRect": [
+        384,
+        148,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "walk5",
+      "durationTicks": 8,
+      "spriteRect": [
+        480,
+        148,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "block0",
+      "spriteRect": [
+        0,
+        2072,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
+      "id": "hit0",
+      "spriteRect": [
+        0,
+        2220,
+        96,
+        148
+      ],
+      "durationTicks": 6
+    },
+    {
+      "id": "hit1",
+      "durationTicks": 6,
+      "spriteRect": [
+        96,
+        2220,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "kd0",
+      "spriteRect": [
+        0,
+        2516,
+        96,
+        148
+      ],
+      "durationTicks": 7
+    },
+    {
+      "id": "kd1",
+      "durationTicks": 7,
+      "spriteRect": [
+        96,
+        2516,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "kd2",
+      "durationTicks": 7,
+      "spriteRect": [
+        192,
+        2516,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "kd3",
+      "durationTicks": 7,
+      "spriteRect": [
+        288,
+        2516,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "kd4",
+      "durationTicks": 16,
+      "spriteRect": [
+        288,
+        2812,
+        96,
+        148
+      ]
+    },
+    {
+      "id": "p1_0",
+      "spriteRect": [
+        0,
+        1184,
+        96,
+        148
+      ],
+      "durationTicks": 10
+    },
+    {
+      "id": "p1_1",
+      "spriteRect": [
+        96,
+        1184,
+        96,
+        148
+      ],
+      "durationTicks": 4,
+      "hitboxes": [
+        {
+          "x": 42,
+          "z": 0,
+          "h": 72,
+          "w": 20,
+          "d": 18,
+          "hh": 16,
+          "damage": 5,
+          "hitstun": 12,
+          "knockbackX": 3,
+          "knockbackH": 0
+        }
+      ],
+      "cancelInto": [
+        "punch2"
+      ]
+    },
+    {
+      "id": "p1_2",
+      "spriteRect": [
+        192,
+        1184,
+        96,
+        148
+      ],
+      "durationTicks": 14,
+      "cancelInto": [
+        "punch2"
+      ]
+    },
+    {
+      "id": "p2_0",
+      "spriteRect": [
+        0,
+        1332,
+        96,
+        148
+      ],
+      "durationTicks": 10
+    },
+    {
+      "id": "p2_1",
+      "spriteRect": [
+        96,
+        1332,
+        96,
+        148
+      ],
+      "durationTicks": 4,
+      "hitboxes": [
+        {
+          "x": 44,
+          "z": 0,
+          "h": 70,
+          "w": 20,
+          "d": 18,
+          "hh": 16,
+          "damage": 6,
+          "hitstun": 13,
+          "knockbackX": 4,
+          "knockbackH": 0
+        }
+      ]
+    },
+    {
+      "id": "p2_2",
+      "spriteRect": [
+        192,
+        1332,
+        96,
+        148
+      ],
+      "durationTicks": 14
+    }
+  ],
+  "states": {
+    "idle": {
+      "frames": [
+        "idle0",
+        "idle1",
+        "idle2"
+      ],
+      "loop": true,
+      "control": "free"
+    },
+    "walk": {
+      "frames": [
+        "walk0",
+        "walk1",
+        "walk2",
+        "walk3",
+        "walk4",
+        "walk5"
+      ],
+      "loop": true,
+      "control": "free"
+    },
+    "block": {
+      "frames": [
+        "block0"
+      ],
+      "loop": true,
+      "control": "free"
+    },
+    "hit": {
+      "frames": [
+        "hit0",
+        "hit1"
+      ],
+      "loop": true,
+      "control": "locked"
+    },
+    "knockdown": {
+      "frames": [
+        "kd0",
+        "kd1",
+        "kd2",
+        "kd3",
+        "kd4"
+      ],
+      "loop": false,
+      "control": "locked"
+    },
+    "punch1": {
+      "frames": [
+        "p1_0",
+        "p1_1",
+        "p1_2"
+      ],
+      "control": "locked",
+      "attack": true,
+      "next": "idle"
+    },
+    "punch2": {
+      "frames": [
+        "p2_0",
+        "p2_1",
+        "p2_2"
+      ],
+      "control": "locked",
+      "attack": true,
+      "next": "idle"
+    }
+  },
+  "combos": {
+    "punch": [
+      "punch1",
+      "punch2"
+    ]
+  },
+  "specials": [],
+  "ai": {
+    "thinkTicks": 24,
+    "attackRangeX": 70,
+    "attackRangeDepth": 22,
+    "attackChance": 60,
+    "blockChance": 20,
+    "comboHits": 2,
+    "retreatTicks": 30,
+    "runRangeX": 0,
+    "reactBlockChance": 0
+  }
+}

@@ -15,9 +15,14 @@ export interface SpawnConfig {
   x: number;
   depth: number;
   facing: Facing;
+  /** -1 (default) = no team. Same team >= 0 can't hit each other. */
+  team?: number;
+  /** multiplies the character's max health (default 1), e.g. boss scaling */
+  healthScale?: number;
 }
 
 export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fighter {
+  const maxHealth = Math.round((character?.maxHealth ?? MAX_HEALTH) * (cfg.healthScale ?? 1));
   return {
     id: cfg.id,
     characterId: cfg.characterId,
@@ -28,8 +33,10 @@ export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fight
     vdepth: 0,
     vheight: 0,
     facing: cfg.facing,
-    health: character?.maxHealth ?? MAX_HEALTH,
+    health: maxHealth,
+    maxHealth,
     alive: true,
+    team: cfg.team ?? -1,
     mp: MP_ROUND_START,
     mpRegenTicks: 0,
     guard: GUARD_MAX,

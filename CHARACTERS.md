@@ -41,6 +41,7 @@ depth **and** height (3-axis AABB test).
   "name": "Template Guy",     // display name
   "portrait": "/assets/icons/template-guy-cutout.png", // character-select portrait
   "spriteSheet": null,        // renderer-only; null => coloured placeholder
+  "placeholderColor": "#f0f0f0", // optional, renderer-only; whole-character placeholder colour
   "body": { "w": 22, "d": 16, "h": 58 },   // half-extents; default hurtbox + footprint
   "maxHealth": 500,           // optional; falls back to MAX_HEALTH
   "walkSpeedX": 3.0,          // optional; sim units per tick (x)
@@ -58,7 +59,8 @@ depth **and** height (3-axis AABB test).
   "frames":   [ /* Frame[]  */ ],
   "states":   { /* name -> StateDef */ },
   "combos":   { /* key  -> [stateName, ...] */ },
-  "specials": [ /* Special[] */ ]
+  "specials": [ /* Special[] */ ],
+  "ai":       { /* AiParams, enemies only */ }
 }
 ```
 
@@ -143,6 +145,50 @@ Valid tokens: `forward`, `back`, `up`, `down`, `jump`, `punch`, `kick`, `block`.
 A fighter with less MP than this can't use the move; the final button then
 does the normal punch / jump instead. Costs per move are listed in SPECIALS.md,
 MP refill/gain knobs in BALANCING.md.
+
+### placeholderColor (added 2026-12-09, task S2)
+
+Optional, renderer-only. The colour the whole character is drawn in while it
+has no sprite sheet. Today the renderer still colours placeholders by player
+slot; story mode's renderer (task S4) reads this field. A frame-level
+`placeholderColor` also exists for per-frame tints.
+
+### ai (added 2026-12-09, task S2)
+
+Optional. Only enemies have it, and a fighter spawned from a character with an
+`ai` block is AI-controlled (the brain is task S5, `src/sim/ai.ts`; until then
+the engine ignores this block). One brain reads these numbers; there is no
+per-enemy code. Meanings (LEVEL-1-1.md "Enemy brain"):
+
+| Field | Meaning |
+| --- | --- |
+| `thinkTicks` | re-decide every N ticks |
+| `attackRangeX` / `attackRangeDepth` | close enough to punch |
+| `attackChance` | % per decision when in range |
+| `blockChance` | % per decision when in range |
+| `comboHits` | how many punches of its chain it presses |
+| `retreatTicks` | backs off this long after finishing a string |
+| `runRangeX` | runs when further than this in x (0 = never) |
+| `reactBlockChance` | % to block when its target starts an attack within 100 |
+| `specialRangeX` | optional `[min, max]`: fires its special in this x band when MP allows |
+
+### Enemies (story mode)
+
+`ri-student.json`, `ri-prefect.json`, `ri-teacher.json` are ordinary character
+files plus `ai`, built from `brawler.json`'s frame map with unused states
+dropped (no jump, no dash). They are registered in `ENEMIES`, not
+`CHARACTERS`, so they never appear in character select, the Move List or the
+online lobby. `ALL_CHARACTERS` = bros + enemies, for story-mode states. An
+enemy with no run sets `runSpeedX` equal to its walk speed (otherwise a
+double-tap would run at the 5.0 default). Numbers: LEVEL-1-1.md "Enemy roster".
+
+### Spawn options: team and health scale
+
+Not character data, but set per fighter at spawn (`SpawnConfig`):
+`team` (default -1 = no team; fighters on the same team >= 0 can't hit each
+other: story players 0, enemies 1) and `healthScale` (default 1; multiplies
+the character's `maxHealth`, e.g. the teacher's per-player boost). The result
+is stored on the fighter as `maxHealth`.
 
 ## Adding a fighter
 

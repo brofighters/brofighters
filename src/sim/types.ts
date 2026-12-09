@@ -28,7 +28,15 @@ export interface Fighter {
   facing: Facing;
 
   health: number;
+  /** health this fighter started with (character maxHealth x spawn healthScale) */
+  maxHealth: number;
   alive: boolean;
+  /**
+   * Side this fighter is on. -1 = no team (versus: everyone hits everyone).
+   * Fighters on the same team >= 0 can't hit each other (story mode:
+   * players 0, enemies 1).
+   */
+  team: number;
 
   /** energy spent by specials; 0..MP_MAX */
   mp: number;

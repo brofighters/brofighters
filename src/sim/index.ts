@@ -13,5 +13,11 @@ export {
   resetRound,
   type SpawnConfig,
 } from "./world";
-export { CHARACTERS, CHARACTER_LIST, getCharacter } from "./characters/index";
-export type { CharacterDef } from "./characters/types";
+export {
+  ALL_CHARACTERS,
+  CHARACTERS,
+  CHARACTER_LIST,
+  ENEMIES,
+  getCharacter,
+} from "./characters/index";
+export type { AiParams, CharacterDef } from "./characters/types";

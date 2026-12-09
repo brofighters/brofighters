@@ -80,6 +80,33 @@ export interface Special {
   mpCost: number;
 }
 
+/**
+ * Enemy brain parameters (LEVEL-1-1.md "Enemy brain"). A fighter spawned from
+ * a character that has an `ai` block is AI-controlled. Read only by the brain
+ * (src/sim/ai.ts, task S5); the rest of the engine ignores it.
+ */
+export interface AiParams {
+  /** re-decide every N ticks */
+  thinkTicks: number;
+  /** close enough to punch, in x and in depth */
+  attackRangeX: number;
+  attackRangeDepth: number;
+  /** % per decision when in range */
+  attackChance: number;
+  /** % per decision when in range */
+  blockChance: number;
+  /** how many punches of its chain it presses */
+  comboHits: number;
+  /** backs off this long after finishing a string */
+  retreatTicks: number;
+  /** runs when further than this in x (0 = never) */
+  runRangeX: number;
+  /** % to block when its target starts an attack within 100 */
+  reactBlockChance: number;
+  /** fires its special when the target's x distance is in [min, max] and MP allows */
+  specialRangeX?: [number, number];
+}
+
 export interface CharacterDef {
   id: string;
   name: string;
@@ -87,6 +114,8 @@ export interface CharacterDef {
   portrait?: string;
   /** sprite sheet path, renderer-only. May be null for placeholder rendering. */
   spriteSheet: string | null;
+  /** fill colour for the whole character while it has no sprite sheet. Renderer-only. */
+  placeholderColor?: string;
   /** body half-extents used for the default hurtbox and body collision */
   body: { w: number; d: number; h: number };
   /** optional; defaults to MAX_HEALTH */
@@ -107,4 +136,6 @@ export interface CharacterDef {
   /** ground combo chain: pressing the key again during a cancel window advances */
   combos?: Record<string, string[]>;
   specials: Special[];
+  /** present only on enemies: makes the fighter AI-controlled (see AiParams) */
+  ai?: AiParams;
 }

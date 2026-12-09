@@ -671,6 +671,7 @@ function resolveHits(state: GameState): void {
 
     for (const vic of state.fighters) {
       if (vic.id === atk.id || !vic.alive) continue;
+      if (atk.team >= 0 && atk.team === vic.team) continue; // same side: no friendly fire
       if (vic.state === "knockdown") continue; // can't combo a downed fighter
       if (vic.invulnTicks > 0) continue; // just got up: protected
       if (atk.hitVictimIds.includes(vic.id)) continue; // once per swing

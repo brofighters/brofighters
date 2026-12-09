@@ -1,8 +1,33 @@
 # HANDOFF.md — session state
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-09_
 
-## Update 2026-12-08 (latest): TASK S1 DONE — NEXT = TASK S2
+## Update 2026-12-09 (latest): TASK S2 DONE — NEXT = TASK S3
+
+Teams, per-fighter max health and the three enemy data files. Nothing
+visible changes in the game.
+- Code: `Fighter.team` (-1 = no team) and `Fighter.maxHealth`; `SpawnConfig`
+  gains optional `team` and `healthScale`. `resolveHits` skips a pair only
+  when both teams are equal and >= 0. `CharacterDef` gains optional
+  `placeholderColor` and `ai` (`AiParams`). Registry: `ENEMIES` and
+  `ALL_CHARACTERS`; `CHARACTERS` / `CHARACTER_LIST` still the 11 bros.
+- Data: `src/sim/characters/ri-student.json`, `ri-prefect.json`,
+  `ri-teacher.json`, generated from `brawler.json`'s frames, numbers from
+  LEVEL-1-1.md (no number changed). Choices the spec left open: "punch
+  wind-up" applies to every punch of the chain; student punch1 recovery is
+  14 too; students and teacher have `runSpeedX` = walk speed (a double-tap
+  would otherwise run at the 5.0 default); teacher heavy punch = one state
+  `punch1` (hitstun 24, knockback 7/6); Detention Slip hitbox reaches
+  140-260 in front, 6 ticks active, 20 wind-up, 30 recovery.
+- Tests: new `test/teams.test.ts` (22). 262 pass, both tsc configs green.
+  Removing the team check makes 3 of them fail (checked).
+- Live check: `npm run dev`, character select still wraps after 11 bros,
+  a versus punch took 500 -> 494, no console errors.
+- Flagged, not fixed (belongs to S7): `fromWire` in `src/net/netplay.ts`
+  still uses `CHARACTERS`, so a state holding enemies would break there.
+- Not deployed.
+
+## Update 2026-12-08 (S1): TASK S1 DONE — NEXT = TASK S2
 
 One swing now hits everyone it touches (versus too).
 - Code: `Fighter.hasHitThisAttack` replaced by `hitVictimIds` (per-swing
