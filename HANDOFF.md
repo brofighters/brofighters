@@ -2,7 +2,26 @@
 
 _Last updated: 2026-12-09_
 
-## Update 2026-12-09 (latest): TASK S5 DONE — NEXT = TASK S6 (Galvin plays)
+## Update 2026-12-09 (latest): TASK S6 IN PROGRESS — first pass done, waiting for Galvin to play
+
+- First-pass numbers (uncommitted until Galvin approves): student HP 60->80,
+  damage 5/6->6/7, ai attackChance 60->75, thinkTicks 24->22, retreatTicks
+  30->24; prefect HP 120->160; teacher HP 320->400. Stage JSON unchanged.
+- Bot report after (seeds 1-6): solo ~104 s, ends ~55% health; 2 bots ~62 s,
+  wave 1 costs ~5% each; idle player fails in ~42-49 s. Before: 86 s / 74% /
+  48 s / 59-66 s idle.
+- Student thinkTicks must stay >= 22: at 21 or lower the `blockChance 100`
+  test in test/ai.test.ts fails (back-to-back blocks merge into one > 40 ticks).
+- 10 tests pin the old spec numbers (teams, stage scaling, "enemy numbers
+  match LEVEL-1-1.md"): update them with LEVEL-1-1.md in the final commit.
+- Engine bug to flag (not fixed, src/sim off limits): at student attackChance
+  80, bot seed 1 deadlocked — teacher and player pinned at the right screen
+  wall, teacher stuck in "approach" forever (its standing spot is past the
+  wall). 1 run in 80. Not seen at 75. Needs an ai.ts fix in its own session.
+- Bot report scripts: scratchpad report.ts / seeds.ts (esbuild-bundled, import
+  test/helpers/bot.ts) — rewrite if the scratchpad is gone.
+
+## Update 2026-12-09: TASK S5 DONE — NEXT = TASK S6 (Galvin plays)
 
 The baddies fight back. Story Mode is a real level on one PC now.
 - **Deployed 2026-12-09** on Galvin's "commit, push to repo, deploy" (commit
@@ -11,6 +30,14 @@ The baddies fight back. Story Mode is a real level on one PC now.
   matches the build byte for byte, `online-smoke.mjs` + `smoke:fight` PASS
   live. Story Mode is on the live site's menu, one PC only (online = S7),
   numbers untuned (S6).
+- **Correction (same day, later):** three sessions deployed within minutes
+  while a fourth was editing the enemy JSONs (uncommitted tuning: student 80
+  HP, prefect 160, teacher 400). One of those builds caught the half-edited
+  files, so the live game briefly had teacher 400. **Redeployed from a clean
+  `git worktree` of f546d56** (same code as d1f8bec): live JS matches that
+  build byte for byte, enemies live = 60 / 120 / 320, both smoke tests PASS
+  live. Rule: deploy from a clean checkout, never while another session has
+  uncommitted edits in this folder.
 - Code: new `src/sim/ai.ts` (`think(state, fighter) -> { input, memory, rngSeed }`,
   pure), one call site in `step()` (fighter has no input-map entry + its character
   has an `ai` block), `Fighter.ai` memory (`AiMemory` / `AiPlan` in `types.ts`, set
