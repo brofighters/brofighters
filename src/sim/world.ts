@@ -62,6 +62,9 @@ export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fight
     comboIndex: 0,
     hitVictimIds: [],
     swingEarnedMp: false,
+    stateTicks: 0,
+    counterConsumed: false,
+    healApplied: false,
     commandBuffer: [],
     prevInput: emptyInput(),
     // Only AI-controlled fighters carry brain memory; bros have no `ai` field.

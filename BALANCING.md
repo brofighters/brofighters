@@ -237,3 +237,18 @@ Template Guy is the baseline fighter. When adding a new bro, copy Template Guy's
 - Longer hitboxes but slower startup/recovery = ranged melee.
 - Higher damage but shorter range = risky brawler.
 - Strong dash-jump but longer recovery = burst movement.
+
+## Counter & heal (added 2026-12-07)
+
+Two new per-state mechanics; values are first-pass and awaiting playtest:
+
+- **Counter (`counter` on a StateDef):** Objection! — 14-tick window, absorbs
+  the incoming hit fully, 20-damage punish (26 hitstun). Keep the window
+  shorter than the state's total duration so a whiffed counter still leaves a
+  punishable tail — the read has to be worth the commitment. Under the
+  slower-pace specials (~50-tick stance) a whiffed Objection! now leaves a
+  ~36-tick punishable tail.
+- **Heal (`heal` on a StateDef):** Hotfix +50, Miracle Cure +75, both firing at
+  frame 1 of 3. A heal is a commitment (control locked for the full ~50-tick
+  animation, no damage); size it against the 500-HP pool and the punish window
+  it opens.
