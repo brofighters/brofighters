@@ -232,17 +232,18 @@ guard; breaking it stuns them 45 ticks). No engine change needed for either.
 Both kinds of student are baddies, and so are both kinds of prefect. The prefect
 wears the same uniform plus a dark-green tie and a gold badge.
 
-**Enemy sprites as built (2026-12-09, Galvin's request):** drawn by code, not
-by an image model: `scripts/draw_ri_sprites.py` draws the student and the
-prefect, boy and girl, straight into the cells the enemy JSONs already use
-(96x148 grid, feet on row 139, ~104 px tall vs the bros' 112: teenagers).
-Sheets: `public/sprites/ri-student-row-sheet.png` (boy),
-`ri-student-girl-row-sheet.png`, `ri-prefect-row-sheet.png`,
-`ri-prefect-girl-row-sheet.png`. A character's `spriteVariants` lists extra
-sheets with the same layout; the renderer picks one by fighter id
-(`id % (1 + variants)`), so boys and girls alternate as they spawn. It is
-looks only: the sim never reads it, so nothing about the fight changes.
-The teacher is still a coloured box.
+**Enemy sprites as built (2026-12-09):** Galvin generated 5 sheets from the
+prompts in RI-ENEMY-ART.md (boy/girl student, boy/girl prefect, teacher),
+saved in `art/ri-student/`, `art/ri-prefect/`, `art/ri-teacher/`.
+`scripts/pack_ri_sprites.py` cuts them (grid slot -> frame id map at the top
+of the script) into `public/sprites/ri-{student,prefect}[-girl]-row-sheet.png`
+and `ri-teacher-row-sheet.png` and writes the spriteRects. Idle heights: student
+106 px, prefect 110, teacher 116 (bros 112). A character's `spriteVariants`
+lists extra sheets with the SAME spriteRects (the packer gives every look of a
+character one shared cell layout); the renderer picks one by fighter id
+(`id % (1 + variants)`), so boys and girls alternate as they spawn. Looks only:
+the sim never reads it. (A first, code-drawn version the same day was replaced
+by this art.)
 
 **Original art plan (task S8, later):** teenage students in the
 Institution uniform above; teacher is an adult

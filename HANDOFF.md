@@ -2,7 +2,23 @@
 
 _Last updated: 2026-12-09_
 
-## Update 2026-12-09 (latest): RI UNIFORM SPRITES FOR STUDENTS + PREFECTS
+## Update 2026-12-09 (latest): GALVIN'S RI ENEMY ART IS IN (TASK S8 DONE)
+
+- Galvin generated 5 sheets from RI-ENEMY-ART.md (boy/girl student, boy/girl
+  prefect, teacher). Sources in `art/ri-*/`. New `scripts/pack_ri_sprites.py`
+  (reuses rebuild_sprites.py's cutout/scaling) packs every look of a character
+  into ONE shared cell layout, because `spriteVariants` share spriteRects.
+- Replaced the code-drawn sprites below; `scripts/draw_ri_sprites.py` deleted
+  (re-running it would have overwritten the art). Teacher has a sheet now.
+- Idle heights: student 106, prefect 110, teacher 116 (bros 112).
+- Prefect jab: the art drew the fist already out in the wind-up slot, so
+  p1_0 uses the guard pose (r3c2). Teacher idle skips r0c0 (no file in it).
+- Checks: measure_sprites 0 failing frames on all 5 sheets (girls via
+  `--sheet`), 330 tests, both tsc. Live (dev server): wave 1 girl+boy students,
+  wave 4 teacher + students drawn, no console errors. ASSET_VERSION bumped.
+- Not deployed.
+
+## Update 2026-12-09: RI UNIFORM SPRITES FOR STUDENTS + PREFECTS (superseded)
 
 Galvin sent a photo of RI students and asked for male + female uniform enemies.
 - Uniform written into LEVEL-1-1.md "The RI uniform": white short-sleeve shirt

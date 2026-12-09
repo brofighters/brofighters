@@ -2,7 +2,7 @@
   "id": "ri-teacher",
   "name": "RI Teacher",
   "portrait": null,
-  "spriteSheet": null,
+  "spriteSheet": "/sprites/ri-teacher-row-sheet.png",
   "placeholderColor": "#2f5d3a",
   "body": {
     "w": 22,
@@ -38,7 +38,7 @@
       "id": "idle2",
       "durationTicks": 20,
       "spriteRect": [
-        192,
+        0,
         0,
         96,
         148
@@ -48,7 +48,7 @@
       "id": "walk0",
       "spriteRect": [
         0,
-        148,
+        444,
         96,
         148
       ],
@@ -58,7 +58,7 @@
       "id": "walk1",
       "spriteRect": [
         96,
-        148,
+        444,
         96,
         148
       ],
@@ -68,7 +68,7 @@
       "id": "walk2",
       "spriteRect": [
         192,
-        148,
+        444,
         96,
         148
       ],
@@ -78,7 +78,7 @@
       "id": "walk3",
       "spriteRect": [
         288,
-        148,
+        444,
         96,
         148
       ],
@@ -89,7 +89,7 @@
       "durationTicks": 8,
       "spriteRect": [
         384,
-        148,
+        444,
         96,
         148
       ]
@@ -99,7 +99,7 @@
       "durationTicks": 8,
       "spriteRect": [
         480,
-        148,
+        444,
         96,
         148
       ]
@@ -108,7 +108,7 @@
       "id": "block0",
       "spriteRect": [
         0,
-        2072,
+        148,
         96,
         148
       ],
@@ -118,7 +118,7 @@
       "id": "hit0",
       "spriteRect": [
         0,
-        2220,
+        296,
         96,
         148
       ],
@@ -129,7 +129,7 @@
       "durationTicks": 6,
       "spriteRect": [
         96,
-        2220,
+        296,
         96,
         148
       ]
@@ -138,8 +138,8 @@
       "id": "kd0",
       "spriteRect": [
         0,
-        2516,
-        96,
+        1184,
+        102,
         148
       ],
       "durationTicks": 7
@@ -148,9 +148,9 @@
       "id": "kd1",
       "durationTicks": 7,
       "spriteRect": [
-        96,
-        2516,
-        96,
+        102,
+        1184,
+        108,
         148
       ]
     },
@@ -158,9 +158,9 @@
       "id": "kd2",
       "durationTicks": 7,
       "spriteRect": [
-        192,
-        2516,
-        96,
+        210,
+        1184,
+        112,
         148
       ]
     },
@@ -168,9 +168,9 @@
       "id": "kd3",
       "durationTicks": 7,
       "spriteRect": [
-        288,
-        2516,
-        96,
+        322,
+        1184,
+        112,
         148
       ]
     },
@@ -178,9 +178,9 @@
       "id": "kd4",
       "durationTicks": 16,
       "spriteRect": [
-        288,
-        2812,
-        96,
+        434,
+        1184,
+        112,
         148
       ]
     },
@@ -188,7 +188,7 @@
       "id": "p3_0",
       "spriteRect": [
         0,
-        1480,
+        592,
         96,
         148
       ],
@@ -198,8 +198,8 @@
       "id": "p3_1",
       "spriteRect": [
         96,
-        1480,
-        96,
+        592,
+        100,
         148
       ],
       "durationTicks": 8
@@ -207,9 +207,9 @@
     {
       "id": "p3_2",
       "spriteRect": [
-        192,
-        1480,
-        96,
+        196,
+        592,
+        104,
         148
       ],
       "durationTicks": 5,
@@ -233,8 +233,8 @@
       "id": "p3_5",
       "durationTicks": 30,
       "spriteRect": [
-        480,
-        1480,
+        300,
+        592,
         96,
         148
       ]
@@ -243,7 +243,7 @@
       "id": "sp_w",
       "spriteRect": [
         0,
-        1776,
+        740,
         96,
         148
       ],
@@ -252,9 +252,9 @@
     {
       "id": "sp_1",
       "spriteRect": [
-        96,
-        1776,
-        96,
+        0,
+        888,
+        118,
         148
       ],
       "durationTicks": 6,
@@ -276,8 +276,8 @@
     {
       "id": "sp_r",
       "spriteRect": [
-        192,
-        1776,
+        0,
+        1036,
         96,
         148
       ],

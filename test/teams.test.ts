@@ -176,12 +176,12 @@ describe("enemy registry", () => {
       "ri-prefect": "#f0d0d0",
       "ri-teacher": "#2f5d3a",
     };
-    // Students and prefects: boy sheet + girl variant (LEVEL-1-1.md "Enemy
-    // sprites as built"). The teacher is still a box.
+    // Students and prefects: boy sheet + girl variant; the teacher one sheet
+    // (LEVEL-1-1.md "Enemy sprites as built").
     const sheets: Record<string, string[]> = {
       "ri-student": ["/sprites/ri-student-row-sheet.png", "/sprites/ri-student-girl-row-sheet.png"],
       "ri-prefect": ["/sprites/ri-prefect-row-sheet.png", "/sprites/ri-prefect-girl-row-sheet.png"],
-      "ri-teacher": [],
+      "ri-teacher": ["/sprites/ri-teacher-row-sheet.png"],
     };
     for (const id of ids) {
       const c = ENEMIES[id];

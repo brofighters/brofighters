@@ -1,11 +1,11 @@
 # RI-ENEMY-ART.md — image prompts for the Story Mode baddies
 
-_Written 2026-12-09 (TASKS.md task S8, first half). Galvin generates the art in
-Nano Banana or ChatGPT; a later session cuts it into the game with
-`scripts/rebuild_sprites.py`, same as the bros._
-
-Until this art exists the game uses the code-drawn sprites from
-`scripts/draw_ri_sprites.py` (LEVEL-1-1.md "Enemy sprites as built").
+_Written 2026-12-09 (TASKS.md task S8). **Done:** Galvin generated all 5
+sheets the same day; `scripts/pack_ri_sprites.py` cuts them into the game
+(LEVEL-1-1.md "Enemy sprites as built"). To redo one sheet, regenerate it with
+the same prompt and grid, save it over the old file, run
+`python scripts/pack_ri_sprites.py --review`, then
+`python scripts/measure_sprites.py ri-student ri-prefect ri-teacher`._
 
 ## What to make: 5 sheets
 

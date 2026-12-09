@@ -46,7 +46,7 @@ const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
 /** Story Mode has one stage so far (LEVEL-1-1.md); it names its own arena. */
 const STORY_STAGE_ID = "level-1-1";
 const KEY_CONFIG_STORAGE = "bro-fighters-key-config-v1";
-const ASSET_VERSION = "ri-uniforms-20261209";
+const ASSET_VERSION = "ri-art-20261209";
 const W = 960;
 const H = 540;
 

@@ -262,10 +262,9 @@ game show all three drawn, at a steady size, feet on the floor.
 - [x] S5 — Enemy brain (done 2026-12-09)
 - [ ] S6 — Play-test and tune
 - [ ] S7 — Online story mode
-- [ ] S8 — Enemy sprites (students + prefects, boys and girls, drawn by code on
-  Galvin's request 2026-12-09: LEVEL-1-1.md "Enemy sprites as built". Teacher
-  still a box. Real art from Galvin would replace them via this task.
-  First half done 2026-12-09: image prompts + save paths in RI-ENEMY-ART.md.)
+- [x] S8 — Enemy sprites (done 2026-12-09: prompts in RI-ENEMY-ART.md, Galvin's
+  art cut in by `scripts/pack_ri_sprites.py`; boy/girl students and prefects,
+  teacher. LEVEL-1-1.md "Enemy sprites as built".)
 
 ---
 

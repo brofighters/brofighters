@@ -3,7 +3,9 @@
   "name": "RI Prefect",
   "portrait": null,
   "spriteSheet": "/sprites/ri-prefect-row-sheet.png",
-  "spriteVariants": ["/sprites/ri-prefect-girl-row-sheet.png"],
+  "spriteVariants": [
+    "/sprites/ri-prefect-girl-row-sheet.png"
+  ],
   "placeholderColor": "#f0d0d0",
   "body": {
     "w": 22,
@@ -49,7 +51,7 @@
       "id": "walk0",
       "spriteRect": [
         0,
-        148,
+        444,
         96,
         148
       ],
@@ -59,7 +61,7 @@
       "id": "walk1",
       "spriteRect": [
         96,
-        148,
+        444,
         96,
         148
       ],
@@ -69,7 +71,7 @@
       "id": "walk2",
       "spriteRect": [
         192,
-        148,
+        444,
         96,
         148
       ],
@@ -79,7 +81,7 @@
       "id": "walk3",
       "spriteRect": [
         288,
-        148,
+        444,
         96,
         148
       ],
@@ -90,7 +92,7 @@
       "durationTicks": 8,
       "spriteRect": [
         384,
-        148,
+        444,
         96,
         148
       ]
@@ -100,7 +102,7 @@
       "durationTicks": 8,
       "spriteRect": [
         480,
-        148,
+        444,
         96,
         148
       ]
@@ -109,7 +111,7 @@
       "id": "block0",
       "spriteRect": [
         0,
-        2072,
+        148,
         96,
         148
       ],
@@ -119,7 +121,7 @@
       "id": "hit0",
       "spriteRect": [
         0,
-        2220,
+        296,
         96,
         148
       ],
@@ -130,7 +132,7 @@
       "durationTicks": 6,
       "spriteRect": [
         96,
-        2220,
+        296,
         96,
         148
       ]
@@ -139,8 +141,8 @@
       "id": "kd0",
       "spriteRect": [
         0,
-        2516,
-        96,
+        1184,
+        102,
         148
       ],
       "durationTicks": 7
@@ -149,9 +151,9 @@
       "id": "kd1",
       "durationTicks": 7,
       "spriteRect": [
-        96,
-        2516,
-        96,
+        102,
+        1184,
+        114,
         148
       ]
     },
@@ -159,9 +161,9 @@
       "id": "kd2",
       "durationTicks": 7,
       "spriteRect": [
-        192,
-        2516,
-        96,
+        216,
+        1184,
+        128,
         148
       ]
     },
@@ -169,9 +171,9 @@
       "id": "kd3",
       "durationTicks": 7,
       "spriteRect": [
-        288,
-        2516,
-        96,
+        344,
+        1184,
+        140,
         148
       ]
     },
@@ -179,9 +181,9 @@
       "id": "kd4",
       "durationTicks": 16,
       "spriteRect": [
-        288,
-        2812,
-        96,
+        484,
+        1184,
+        136,
         148
       ]
     },
@@ -189,7 +191,7 @@
       "id": "run0",
       "spriteRect": [
         0,
-        296,
+        592,
         96,
         148
       ],
@@ -199,7 +201,7 @@
       "id": "run1",
       "spriteRect": [
         96,
-        296,
+        592,
         96,
         148
       ],
@@ -209,7 +211,7 @@
       "id": "run2",
       "spriteRect": [
         192,
-        296,
+        592,
         96,
         148
       ],
@@ -219,7 +221,7 @@
       "id": "run3",
       "spriteRect": [
         288,
-        296,
+        592,
         96,
         148
       ],
@@ -229,7 +231,7 @@
       "id": "run4",
       "spriteRect": [
         384,
-        296,
+        592,
         96,
         148
       ],
@@ -239,7 +241,7 @@
       "id": "run5",
       "spriteRect": [
         480,
-        296,
+        592,
         96,
         148
       ],
@@ -249,8 +251,8 @@
       "id": "run6",
       "durationTicks": 5,
       "spriteRect": [
-        576,
-        296,
+        192,
+        592,
         96,
         148
       ]
@@ -259,8 +261,8 @@
       "id": "run7",
       "durationTicks": 5,
       "spriteRect": [
-        672,
-        296,
+        288,
+        592,
         96,
         148
       ]
@@ -269,7 +271,7 @@
       "id": "p1_0",
       "spriteRect": [
         0,
-        1184,
+        740,
         96,
         148
       ],
@@ -279,8 +281,8 @@
       "id": "p1_1",
       "spriteRect": [
         96,
-        1184,
-        96,
+        740,
+        102,
         148
       ],
       "durationTicks": 4,
@@ -305,8 +307,8 @@
     {
       "id": "p1_2",
       "spriteRect": [
-        192,
-        1184,
+        0,
+        740,
         96,
         148
       ],
@@ -319,7 +321,7 @@
       "id": "p2_0",
       "spriteRect": [
         0,
-        1332,
+        888,
         96,
         148
       ],
@@ -329,7 +331,7 @@
       "id": "p2_1",
       "spriteRect": [
         96,
-        1332,
+        888,
         96,
         148
       ],
@@ -356,7 +358,7 @@
       "id": "p2_2",
       "spriteRect": [
         192,
-        1332,
+        888,
         96,
         148
       ],
@@ -369,7 +371,7 @@
       "id": "p3_0",
       "spriteRect": [
         0,
-        1480,
+        1036,
         96,
         148
       ],
@@ -379,7 +381,7 @@
       "id": "p3_1",
       "spriteRect": [
         96,
-        1480,
+        1036,
         96,
         148
       ],
@@ -389,7 +391,7 @@
       "id": "p3_2",
       "spriteRect": [
         192,
-        1480,
+        1036,
         96,
         148
       ],
@@ -414,7 +416,7 @@
       "durationTicks": 5,
       "spriteRect": [
         288,
-        1480,
+        1036,
         96,
         148
       ]
@@ -424,7 +426,7 @@
       "durationTicks": 6,
       "spriteRect": [
         384,
-        1480,
+        1036,
         96,
         148
       ]
@@ -434,7 +436,7 @@
       "durationTicks": 11,
       "spriteRect": [
         480,
-        1480,
+        1036,
         96,
         148
       ]
