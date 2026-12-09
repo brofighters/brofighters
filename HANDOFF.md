@@ -48,6 +48,12 @@ The baddies fight back. Story Mode is a real level on one PC now.
   an enemy in `punch1`), take the screenshot, then call the held callback.
 - Not deployed.
 
+- **Deployed 2026-12-09** on Galvin's "deploy" (commit d1f8bec, clean tree, 328
+  tests green, `npm run deploy:cf -- game`) to brofighters.galvingames.workers.dev:
+  live JS matches the build byte for byte, `online-smoke.mjs` + `smoke:fight`
+  PASS live. Story Mode is on the live site for couch play only (online story = S7);
+  not checked live by hand.
+
 ## Update 2026-12-09: TASK S4 DONE (then S5)
 
 Story Mode is now playable on one PC (and a phone, solo). **Baddies stand still
