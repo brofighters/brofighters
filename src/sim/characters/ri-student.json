@@ -2,7 +2,8 @@
   "id": "ri-student",
   "name": "RI Student",
   "portrait": null,
-  "spriteSheet": null,
+  "spriteSheet": "/sprites/ri-student-row-sheet.png",
+  "spriteVariants": ["/sprites/ri-student-girl-row-sheet.png"],
   "placeholderColor": "#f0f0f0",
   "body": {
     "w": 22,

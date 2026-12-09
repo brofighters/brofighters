@@ -204,7 +204,7 @@ export class Renderer {
       ctx.globalAlpha = BLINK_ALPHA;
     }
 
-    const sheet = view.spriteSheets?.get(f.characterId);
+    const sheet = view.spriteSheets?.get(sheetKeyFor(f, char));
     const frame = this.currentFrame(f, char);
     if (sheet?.complete && sheet.naturalWidth > 0 && frame && frame.spriteRect[2] > 0) {
       this.drawSpriteFrame(ctx, sheet, frame.spriteRect, sx, feetY, t.facing);
@@ -400,7 +400,7 @@ export class Renderer {
     view: RenderView,
   ): void {
     const { sx, feetY } = this.project(t, cameraX);
-    const sheet = view.spriteSheets?.get(f.characterId);
+    const sheet = view.spriteSheets?.get(sheetKeyFor(f, char));
     const hasSprite = !!(sheet?.complete && sheet.naturalWidth > 0);
     const headY = hasSprite ? feetY - SPRITE_FEET_Y + 6 : feetY - char.body.h * 2;
     const w = Math.round(Math.min(72, Math.max(40, f.maxHealth * 0.4)));
@@ -552,6 +552,20 @@ export class Renderer {
 }
 
 /** Camera for a match: story mode follows the sim's screen position, versus centres on everyone. */
+/**
+ * Key of a sprite sheet in `RenderView.spriteSheets`: the character id for its
+ * main sheet (variant 0), `<id>#<n>` for `spriteVariants[n - 1]`.
+ */
+export function spriteSheetKey(characterId: string, variant: number): string {
+  return variant === 0 ? characterId : `${characterId}#${variant}`;
+}
+
+/** Which sheet a fighter draws with: variants alternate by fighter id. */
+export function sheetKeyFor(f: Fighter, char: CharacterDef): string {
+  const n = 1 + (char.spriteVariants?.length ?? 0);
+  return spriteSheetKey(f.characterId, ((f.id % n) + n) % n);
+}
+
 export function cameraFor(s: GameState): number {
   if (s.stage) return s.stage.scrollX;
   if (s.fighters.length === 0) return 0;

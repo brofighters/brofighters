@@ -2,7 +2,8 @@
   "id": "ri-prefect",
   "name": "RI Prefect",
   "portrait": null,
-  "spriteSheet": null,
+  "spriteSheet": "/sprites/ri-prefect-row-sheet.png",
+  "spriteVariants": ["/sprites/ri-prefect-girl-row-sheet.png"],
   "placeholderColor": "#f0d0d0",
   "body": {
     "w": 22,

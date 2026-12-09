@@ -14,7 +14,7 @@ BALANCING.md (pace rules), ONLINE.md (network model).
 
 A simple LF2-style beat-em-up stage: friends on the same team walk right
 through the Raffles Institution arena and fight four waves of baddies —
-**students in the all-white RI uniform**, a **prefect**, then a **teacher
+**students in the RI uniform (boys and girls)**, a **prefect**, then a **teacher
 mini-boss**. First stage mode in the game; keep it minimal. Menu name:
 **Story Mode**. Versus mode stays as it is.
 
@@ -221,9 +221,31 @@ twice early, then about once every 8 s.
 Enemies have MP and a guard meter like everyone (blocked hits drain their
 guard; breaking it stuns them 45 ticks). No engine change needed for either.
 
-**Art (task S8, later):** teenage students in the all-white Raffles
-Institution uniform (short-sleeve white shirt, white trousers, black shoes,
-school crest on the pocket); prefect adds a tie and badge; teacher is an adult
+**The RI uniform (from Galvin's reference photo, 2026-12-09):**
+
+| | Boys | Girls |
+| --- | --- | --- |
+| Top | short-sleeve white shirt, collar, tucked in, small dark-green crest on the left chest | same shirt |
+| Bottom | white trousers, black belt with a silver buckle | dark-green pleated skirt, knee length |
+| Shoes | white sneakers | white socks, black shoes |
+
+Both kinds of student are baddies, and so are both kinds of prefect. The prefect
+wears the same uniform plus a dark-green tie and a gold badge.
+
+**Enemy sprites as built (2026-12-09, Galvin's request):** drawn by code, not
+by an image model: `scripts/draw_ri_sprites.py` draws the student and the
+prefect, boy and girl, straight into the cells the enemy JSONs already use
+(96x148 grid, feet on row 139, ~104 px tall vs the bros' 112: teenagers).
+Sheets: `public/sprites/ri-student-row-sheet.png` (boy),
+`ri-student-girl-row-sheet.png`, `ri-prefect-row-sheet.png`,
+`ri-prefect-girl-row-sheet.png`. A character's `spriteVariants` lists extra
+sheets with the same layout; the renderer picks one by fighter id
+(`id % (1 + variants)`), so boys and girls alternate as they spawn. It is
+looks only: the sim never reads it, so nothing about the fight changes.
+The teacher is still a coloured box.
+
+**Original art plan (task S8, later):** teenage students in the
+Institution uniform above; teacher is an adult
 in office wear (tucked shirt, lanyard, holding a file). Sheets follow the
 current pipeline, not the old 96x148 grid: original art in `art/<id>/`, a pose
 map in `scripts/sprite_manifests/<id>.json`, packed by

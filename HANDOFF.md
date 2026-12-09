@@ -2,7 +2,27 @@
 
 _Last updated: 2026-12-09_
 
-## Update 2026-12-09 (latest): TASK S6 IN PROGRESS — first pass done, waiting for Galvin to play
+## Update 2026-12-09 (latest): RI UNIFORM SPRITES FOR STUDENTS + PREFECTS
+
+Galvin sent a photo of RI students and asked for male + female uniform enemies.
+- Uniform written into LEVEL-1-1.md "The RI uniform": white short-sleeve shirt
+  with crest; boys white trousers + black belt + white sneakers; girls green
+  pleated skirt, white socks, black shoes. Prefect adds tie + gold badge.
+- `scripts/draw_ri_sprites.py` draws all frames by code (no image model) into
+  the cells the enemy JSONs already had, so no spriteRect changed. 4 sheets in
+  `public/sprites/ri-{student,prefect}[-girl]-row-sheet.png`, preview in
+  `art/review/ri-uniforms-preview.png`. measure_sprites: 0 failing frames on
+  all 4 sheets (girl sheets via `--sheet`).
+- New renderer-only field `spriteVariants` on CharacterDef; the renderer picks
+  sheet `id % (1 + n)` (`sheetKeyFor` in renderer.ts), so boys and girls
+  alternate. `main.ts` now loads ENEMIES sheets; ASSET_VERSION bumped.
+- The S6 tuning numbers in the enemy JSONs were NOT committed: the commit was
+  built in a clean worktree with only the 2 sprite lines per JSON added.
+- Teacher is still a coloured box. Not deployed.
+- Live check (dev server): wave 1 boy + girl students, wave 3 girl/boy students
+  + girl prefect, all drawn, punching, feet on the floor, no console errors.
+
+## Update 2026-12-09: TASK S6 IN PROGRESS — first pass done, waiting for Galvin to play
 
 - First-pass numbers (uncommitted until Galvin approves): student HP 60->80,
   damage 5/6->6/7, ai attackChance 60->75, thinkTicks 24->22, retreatTicks

@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/draw_ri_sprites.py",
+ "note": "Drawn by code, no source art. Only the measure class per frame is used.",
+ "frames": {
+  "idle0": {
+   "class": "upright"
+  },
+  "idle1": {
+   "class": "upright"
+  },
+  "idle2": {
+   "class": "upright"
+  },
+  "walk0": {
+   "class": "upright"
+  },
+  "walk1": {
+   "class": "upright"
+  },
+  "walk2": {
+   "class": "upright"
+  },
+  "walk3": {
+   "class": "upright"
+  },
+  "walk4": {
+   "class": "upright"
+  },
+  "walk5": {
+   "class": "upright"
+  },
+  "block0": {
+   "class": "upright"
+  },
+  "hit0": {
+   "class": "upright"
+  },
+  "hit1": {
+   "class": "upright"
+  },
+  "kd0": {
+   "class": "low"
+  },
+  "kd1": {
+   "class": "low"
+  },
+  "kd2": {
+   "class": "low"
+  },
+  "kd3": {
+   "class": "low"
+  },
+  "kd4": {
+   "class": "low"
+  },
+  "p1_0": {
+   "class": "upright"
+  },
+  "p1_1": {
+   "class": "upright"
+  },
+  "p1_2": {
+   "class": "upright"
+  },
+  "p2_0": {
+   "class": "upright"
+  },
+  "p2_1": {
+   "class": "upright"
+  },
+  "p2_2": {
+   "class": "upright"
+  }
+ }
+}

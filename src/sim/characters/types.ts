@@ -114,6 +114,12 @@ export interface CharacterDef {
   portrait?: string;
   /** sprite sheet path, renderer-only. May be null for placeholder rendering. */
   spriteSheet: string | null;
+  /**
+   * Extra sheets with the same cell layout as `spriteSheet` (e.g. the girls'
+   * RI uniform). Renderer-only: a fighter draws with sheet `id % (1 + n)`,
+   * 0 = `spriteSheet`. The sim never reads it.
+   */
+  spriteVariants?: string[];
   /** fill colour for the whole character while it has no sprite sheet. Renderer-only. */
   placeholderColor?: string;
   /** body half-extents used for the default hurtbox and body collision */

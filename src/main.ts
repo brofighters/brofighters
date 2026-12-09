@@ -6,6 +6,7 @@
 import {
   CHARACTER_LIST,
   CHARACTERS,
+  ENEMIES,
   ENEMY_TEAM,
   PLAYER_TEAM,
   TICK_DT,
@@ -32,6 +33,7 @@ import {
   STAGE_WON_RETURN_TICKS,
   aiPlanLabel,
   cameraFor,
+  spriteSheetKey,
   type RenderTransform,
   type PlayerView,
 } from "./render/renderer";
@@ -44,7 +46,7 @@ const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
 /** Story Mode has one stage so far (LEVEL-1-1.md); it names its own arena. */
 const STORY_STAGE_ID = "level-1-1";
 const KEY_CONFIG_STORAGE = "bro-fighters-key-config-v1";
-const ASSET_VERSION = "arena-art-20261207";
+const ASSET_VERSION = "ri-uniforms-20261209";
 const W = 960;
 const H = 540;
 
@@ -252,6 +254,16 @@ function loadImages(): void {
       sheet.src = assetUrl(character.spriteSheet);
       spriteSheets.set(character.id, sheet);
     }
+  }
+
+  // Story-mode enemies: main sheet plus look-alike variants (spriteSheetKey).
+  for (const enemy of Object.values(ENEMIES)) {
+    if (!enemy.spriteSheet) continue;
+    [enemy.spriteSheet, ...(enemy.spriteVariants ?? [])].forEach((path, i) => {
+      const sheet = new Image();
+      sheet.src = assetUrl(path);
+      spriteSheets.set(spriteSheetKey(enemy.id, i), sheet);
+    });
   }
 }
 

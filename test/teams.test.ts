@@ -3,6 +3,8 @@
  * teams, per-fighter max health, and the three RI enemy data files.
  */
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   ALL_CHARACTERS,
@@ -168,15 +170,25 @@ describe("enemy registry", () => {
     for (const id of ids) expect(ALL_CHARACTERS[id]).toBe(ENEMIES[id]);
   });
 
-  it("each enemy is a placeholder with an ai block", () => {
+  it("each enemy has its look (sheets or placeholder colour) and an ai block", () => {
     const colours: Record<string, string> = {
       "ri-student": "#f0f0f0",
       "ri-prefect": "#f0d0d0",
       "ri-teacher": "#2f5d3a",
     };
+    // Students and prefects: boy sheet + girl variant (LEVEL-1-1.md "Enemy
+    // sprites as built"). The teacher is still a box.
+    const sheets: Record<string, string[]> = {
+      "ri-student": ["/sprites/ri-student-row-sheet.png", "/sprites/ri-student-girl-row-sheet.png"],
+      "ri-prefect": ["/sprites/ri-prefect-row-sheet.png", "/sprites/ri-prefect-girl-row-sheet.png"],
+      "ri-teacher": [],
+    };
     for (const id of ids) {
       const c = ENEMIES[id];
-      expect(c.spriteSheet).toBeNull();
+      const want = sheets[id];
+      expect(c.spriteSheet).toBe(want[0] ?? null);
+      expect(c.spriteVariants ?? []).toEqual(want.slice(1));
+      for (const path of want) expect(existsSync(join("public", path))).toBe(true);
       expect(c.placeholderColor).toBe(colours[id]);
       expect(c.ai).toBeDefined();
     }
