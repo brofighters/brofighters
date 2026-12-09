@@ -32,7 +32,9 @@ Galvin sent a photo of RI students and asked for male + female uniform enemies.
 - **Deployed 6512099** (`npm run deploy:cf -- game` from a clean worktree, on
   Galvin's "yes, deploy fix"): live JS identical to the build, teacher 400
   in the live bundle, `online-smoke.mjs` + `smoke:fight` PASS live.
-  **The RI sprites (bbd1b01, committed after) are NOT live yet.**
+  **Then deployed 5984a2a** (adds bbd1b01's RI sprites; Galvin's "yes,
+  deploy sprites"), clean worktree, 330 tests: live JS + all 4 RI sheets
+  identical to the build, both smoke tests PASS live. Teacher still a box.
 - Notes below were written mid-task; the numbers in them are the final ones.
 
 - First-pass numbers (committed in 6512099): student HP 60->80,
