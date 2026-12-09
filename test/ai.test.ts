@@ -1026,3 +1026,43 @@ describe("enemy brain: whole level", () => {
     console.log(["BOT REPORT (level-1-1)", ...lines].join("\n"));
   });
 });
+
+describe("enemy brain: bugs found in task S6", () => {
+  it("an enemy standing on top of its target doesn't flip sides when the target wobbles 2 px", () => {
+    // S6 found a level that never ended: the teacher stood 1 px from the
+    // player at the screen wall, the bot player wobbled left/right every
+    // tick, and each tick the teacher picked the other side to fight from
+    // (the side it happened to be on), so it walked left, right, left...
+    // forever, never facing the player long enough to swing.
+    const walkKey = (offset: number, facing: 1 | -1) => {
+      // (No attacks or blocks: this is only about where it walks.)
+      const chars = withBrain("ri-teacher", { attackChance: 0, blockChance: 0, reactBlockChance: 0 });
+      const s = scene([dummy(0, 800, 100), foe(1000, "test-enemy", 800 + offset, 100, facing)], 3, chars);
+      const t = think(s, byId(s, 1000));
+      return t.input.left ? "left" : t.input.right ? "right" : "none";
+    };
+    for (const facing of [1, -1] as const) {
+      expect(walkKey(-1, facing), `facing ${facing}`).toBe(walkKey(1, facing));
+    }
+    // A clear gap still means "fight from the side you are on".
+    expect(walkKey(-30, 1)).toBe("left");
+    expect(walkKey(30, -1)).toBe("right");
+  });
+
+  it("back-to-back blocks never merge into one longer than AI_BLOCK_TICKS_MAX, even deciding every tick", () => {
+    for (const thinkTicks of [1, 7, 20, 21]) {
+      const chars = withBrain("ri-student", { attackChance: 0, blockChance: 100, thinkTicks });
+      const s = scene([dummy(0, 300), foe(1000, "test-enemy", 352)], 9, chars);
+      const e = byId(s, 1000);
+      let run = 0;
+      let longest = 0;
+      for (let i = 0; i < 1200; i++) {
+        tick(s);
+        run = e.state === "block" ? run + 1 : 0;
+        longest = Math.max(longest, run);
+      }
+      expect(longest, `thinkTicks ${thinkTicks}`).toBeLessThanOrEqual(AI_BLOCK_TICKS_MAX);
+      expect(longest, `thinkTicks ${thinkTicks}`).toBeGreaterThanOrEqual(AI_BLOCK_TICKS_MIN);
+    }
+  });
+});

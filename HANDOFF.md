@@ -10,14 +10,21 @@ _Last updated: 2026-12-09_
 - Bot report after (seeds 1-6): solo ~104 s, ends ~55% health; 2 bots ~62 s,
   wave 1 costs ~5% each; idle player fails in ~42-49 s. Before: 86 s / 74% /
   48 s / 59-66 s idle.
-- Student thinkTicks must stay >= 22: at 21 or lower the `blockChance 100`
-  test in test/ai.test.ts fails (back-to-back blocks merge into one > 40 ticks).
 - 10 tests pin the old spec numbers (teams, stage scaling, "enemy numbers
   match LEVEL-1-1.md"): update them with LEVEL-1-1.md in the final commit.
-- Engine bug to flag (not fixed, src/sim off limits): at student attackChance
-  80, bot seed 1 deadlocked — teacher and player pinned at the right screen
-  wall, teacher stuck in "approach" forever (its standing spot is past the
-  wall). 1 run in 80. Not seen at 75. Needs an ai.ts fix in its own session.
+- **Two enemy-brain bugs FIXED and committed (Galvin said "fix bugs"),
+  `src/sim/ai.ts` + 2 new tests in test/ai.test.ts:**
+  1. Side flip-flop: an enemy within 16 px (x) of its target re-picked its
+     side every tick, so a wobbling player at the screen wall left the
+     teacher walking left/right forever (level never ended; 1 bot run in 80
+     at student attackChance 80). Now the leader within `AI_SIDE_DEADZONE`
+     fights from the side it faces. 0 stuck runs in 80 at attackChance 75,
+     80 and 90.
+  2. Merged blocks: a block rolled on the tick the last one ended was held
+     straight on (one block > 40 ticks), which made student thinkTicks <= 21
+     fail a test. Now the brain lets go of block for one tick in between;
+     thinkTicks is free again.
+  With the committed (untuned) numbers all 330 tests pass, both tsc green.
 - Bot report scripts: scratchpad report.ts / seeds.ts (esbuild-bundled, import
   test/helpers/bot.ts) — rewrite if the scratchpad is gone.
 

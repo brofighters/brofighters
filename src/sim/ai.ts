@@ -51,6 +51,13 @@ export const AI_HOVER_X = [120, 140, 160];
 export const AI_HOVER_DEPTH = [40, -40, 75, -75, 0];
 /** Depth gap an enemy keeps from its target while walking round to the far side. */
 export const AI_PASS_DEPTH = 40;
+/**
+ * The leader closer than this to its target (in x) keeps fighting from the
+ * side it faces, instead of the side it is on: standing on top of a player
+ * who wobbles 1-2 px, "the side it is on" flips every tick and the enemy
+ * walks left, right, left... forever (found in task S6).
+ */
+export const AI_SIDE_DEADZONE = 16;
 /** Enemies keep this far inside the screen edges (story mode). */
 export const AI_SCREEN_INSET = 24;
 
@@ -275,6 +282,10 @@ export function think(state: GameState, f: Fighter): AiThought {
     mem.plan = "approach";
     mem.planTicks = 0;
     mem.settled = false;
+    // Let go of block for this one tick, so a block rolled right after this
+    // one is a new block, not the old one held on past AI_BLOCK_TICKS_MAX.
+    mem.pending = false;
+    return done();
   }
 
   // --- Backing off after a string.
@@ -304,7 +315,10 @@ export function think(state: GameState, f: Fighter): AiThought {
   // the field), not through them, and don't swing on the way. Otherwise the
   // enemy heading for the far side stops on top of the near-side attacker.
   const spotSide: Facing = base.x >= target.x ? 1 : -1;
-  const onMySide = mem.settled || (f.x >= target.x ? 1 : -1) === spotSide;
+  const onMySide =
+    mem.settled ||
+    (attacker && order.rank === 0 && adx < AI_SIDE_DEADZONE) ||
+    (f.x >= target.x ? 1 : -1) === spotSide;
   if (!onMySide) {
     const up = target.depth - AI_PASS_DEPTH;
     const down = target.depth + AI_PASS_DEPTH;
@@ -448,7 +462,9 @@ function attackOrder(
     if (o.id < f.id) rank++;
     if (o.id < leader.id) leader = o;
   }
-  return { rank, leaderSide: leader.x >= target.x ? 1 : -1 };
+  const ldx = leader.x - target.x;
+  const leaderSide: Facing = Math.abs(ldx) < AI_SIDE_DEADZONE ? leader.facing : ldx >= 0 ? 1 : -1;
+  return { rank, leaderSide };
 }
 
 /**
