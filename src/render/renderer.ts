@@ -11,6 +11,8 @@
 
 import { ARENA, GUARD_MAX, MAX_HEALTH, MP_MAX } from "../sim/constants";
 import type { Box, CharacterDef } from "../sim/characters/types";
+import { ENEMY_TEAM, PLAYER_TEAM, STAGE_RESTART_TICKS } from "../sim/stage";
+import { getStage } from "../sim/stages/index";
 import type { Fighter, GameState } from "../sim/types";
 
 /** HUD MP bar: height and gap below the health bar, in canvas pixels. */
@@ -19,6 +21,13 @@ const MP_BAR_GAP = 3;
 /** Guard bar (Task 5 guard break): same size as the MP bar, drawn under it. */
 const GUARD_BAR_H = 6;
 export const GUARD_BAR_COLOR = "#f2b233";
+
+/** Story mode (LEVEL-1-1.md "Flow"): the couch game returns to the menu this long after "won". */
+export const STAGE_WON_RETURN_TICKS = 300;
+/** Enemy health bar fill (above each enemy's head in story mode). */
+export const ENEMY_BAR_COLOR = "#e8504a";
+/** Enemies that get their name printed above the health bar. */
+const NAMED_ENEMY_IDS = new Set(["ri-teacher"]);
 
 export interface RenderTransform {
   x: number;
@@ -72,11 +81,24 @@ export class Renderer {
     for (const f of order) {
       const t = view.interp.get(f.id) ?? f;
       const char = state.characters[f.characterId];
-      this.drawFighter(ctx, f, char, t, this.colorFor(view, f.id), cameraX, view);
+      this.drawFighter(ctx, f, char, t, this.colorFor(view, f, char), cameraX, view);
       if (view.debug) this.drawBoxes(ctx, f, char, t, cameraX);
     }
 
+    // Story mode: enemy bars go on top of every body so no fighter hides one.
+    if (state.stage) {
+      for (const f of order) {
+        if (f.team === ENEMY_TEAM && f.alive) {
+          this.drawEnemyBar(ctx, f, state.characters[f.characterId], view.interp.get(f.id) ?? f, cameraX, view);
+        }
+      }
+    }
+
     this.drawHud(ctx, state, view);
+    if (state.stage) {
+      this.drawStageOverlay(ctx, state);
+      if (view.debug) this.drawStageDebug(ctx, state);
+    }
     if (state.phase === "roundOver") this.drawRoundOver(ctx, state, view);
   }
 
@@ -281,18 +303,20 @@ export class Renderer {
   }
 
   private drawHud(ctx: CanvasRenderingContext2D, state: GameState, view: RenderView): void {
-    const n = state.fighters.length;
+    // Story mode shows the players only; versus shows every fighter as before.
+    const hudFighters = state.stage ? state.fighters.filter((f) => f.team === PLAYER_TEAM) : state.fighters;
+    const n = hudFighters.length;
     const barW = Math.min(220, (W - 40 - (n - 1) * 16) / n);
     const gap = 16;
     const totalW = n * barW + (n - 1) * gap;
     let x = (W - totalW) / 2;
     const y = 34;
 
-    for (const f of state.fighters) {
+    for (const f of hudFighters) {
       const char = state.characters[f.characterId];
-      const color = this.colorFor(view, f.id);
+      const color = this.colorFor(view, f, char);
       const label = view.players.find((p) => p.id === f.id)?.label ?? `P${f.id}`;
-      const maxHealth = char.maxHealth ?? MAX_HEALTH;
+      const maxHealth = f.maxHealth ?? char.maxHealth ?? MAX_HEALTH;
       const health = Math.max(0, Math.ceil(f.health));
       const pct = Math.max(0, f.health) / maxHealth;
 
@@ -330,10 +354,11 @@ export class Renderer {
       ctx.textBaseline = "top";
       ctx.fillText(`${label} · ${char.name}`, x, y - 18);
 
-      ctx.fillStyle = "#ffffff";
+      // A knocked-out player (story mode) reads "KO" instead of a number.
+      ctx.fillStyle = f.alive ? "#ffffff" : "#ff8a80";
       ctx.font = "bold 11px ui-monospace, monospace";
       ctx.textAlign = "right";
-      ctx.fillText(`${health}`, x + barW - 4, y + 3);
+      ctx.fillText(f.alive ? `${health}` : "KO", x + barW - 4, y + 3);
       ctx.textAlign = "left";
 
       x += barW + gap;
@@ -362,10 +387,143 @@ export class Renderer {
     ctx.textAlign = "left";
   }
 
+
+  // --- story mode ---------------------------------------------------------
+
+  /** Small health bar above an enemy's head; the teacher also shows its name. */
+  private drawEnemyBar(
+    ctx: CanvasRenderingContext2D,
+    f: Fighter,
+    char: CharacterDef,
+    t: RenderTransform,
+    cameraX: number,
+    view: RenderView,
+  ): void {
+    const { sx, feetY } = this.project(t, cameraX);
+    const sheet = view.spriteSheets?.get(f.characterId);
+    const hasSprite = !!(sheet?.complete && sheet.naturalWidth > 0);
+    const headY = hasSprite ? feetY - SPRITE_FEET_Y + 6 : feetY - char.body.h * 2;
+    const w = Math.round(Math.min(72, Math.max(40, f.maxHealth * 0.4)));
+    const h = 5;
+    const x = Math.round(sx - w / 2);
+    const y = Math.round(headY - 12);
+    const pct = Math.max(0, Math.min(1, f.health / f.maxHealth));
+
+    ctx.fillStyle = "#000000aa";
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = "#3a2020";
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = ENEMY_BAR_COLOR;
+    ctx.fillRect(x, y, w * pct, h);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    if (NAMED_ENEMY_IDS.has(f.characterId)) {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.fillText(char.name, sx, y - 5);
+    }
+    if (view.debug) {
+      ctx.fillStyle = "#9fd8ff";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText(aiPlanLabel(f), sx, y - (NAMED_ENEMY_IDS.has(f.characterId) ? 19 : 5));
+    }
+    ctx.textAlign = "left";
+  }
+
+  /** Banners: stage name, wave counter, GO arrow, LEVEL FAILED, LEVEL CLEAR. */
+  private drawStageOverlay(ctx: CanvasRenderingContext2D, state: GameState): void {
+    const stage = state.stage!;
+    const def = getStage(stage.id);
+
+    if (stage.phase === "intro") {
+      const fade = Math.max(0, Math.min(1, (def.introTicks - stage.phaseTicks) / 20));
+      ctx.save();
+      ctx.globalAlpha = fade;
+      this.drawBanner(ctx, def.name, "Get ready!", H / 2 - 40);
+      ctx.restore();
+    }
+
+    if (stage.phase === "fight" || stage.phase === "advance") {
+      ctx.fillStyle = "#c9d2e3";
+      ctx.font = "bold 14px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`Wave ${stage.waveIndex + 1} / ${def.waves.length}`, W / 2, 92);
+      ctx.textAlign = "left";
+    }
+
+    if (stage.phase === "advance" && Math.floor(stage.phaseTicks / 20) % 2 === 0) {
+      ctx.fillStyle = "#ffd84a";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 4;
+      ctx.font = "bold 44px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.strokeText("GO", W - 96, 230);
+      ctx.fillText("GO", W - 96, 230);
+      // Arrow head to the right of the word.
+      ctx.beginPath();
+      ctx.moveTo(W - 84, 208);
+      ctx.lineTo(W - 44, 230);
+      ctx.lineTo(W - 84, 252);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = "left";
+    }
+
+    if (stage.phase === "failed") {
+      ctx.fillStyle = "#00000066";
+      ctx.fillRect(0, 0, W, H);
+      const secs = Math.max(0, Math.ceil((STAGE_RESTART_TICKS - stage.phaseTicks) / 60));
+      this.drawBanner(ctx, "LEVEL FAILED", `again in ${secs}`, H / 2 - 60);
+    }
+
+    if (stage.phase === "won") {
+      const secs = Math.max(0, Math.ceil((STAGE_WON_RETURN_TICKS - stage.phaseTicks) / 60));
+      this.drawBanner(ctx, "LEVEL CLEAR", `back to the menu in ${secs}`, H / 2 - 60);
+    }
+  }
+
+  private drawBanner(ctx: CanvasRenderingContext2D, title: string, sub: string, y: number): void {
+    ctx.fillStyle = "#0009";
+    ctx.fillRect(0, y, W, 120);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 42px ui-monospace, monospace";
+    ctx.fillText(title, W / 2, y + 52);
+    ctx.fillStyle = "#aaa";
+    ctx.font = "14px ui-monospace, monospace";
+    ctx.fillText(sub, W / 2, y + 94);
+    ctx.textAlign = "left";
+  }
+
+  /** F1 overlay for story mode (LEVEL-1-1.md "Debug"). Enemy plans are drawn by drawEnemyBar. */
+  private drawStageDebug(ctx: CanvasRenderingContext2D, state: GameState): void {
+    const stage = state.stage!;
+    const def = getStage(stage.id);
+    const alive = state.fighters.filter((f) => f.team === ENEMY_TEAM && f.alive).length;
+    const lines = [
+      `stage ${stage.id}  phase ${stage.phase} (${stage.phaseTicks})`,
+      `wave ${stage.waveIndex + 1}/${def.waves.length}  scrollX ${Math.round(stage.scrollX)}`,
+      `enemies alive ${alive}  queued ${stage.queue.length}`,
+    ];
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(8, 8, 270, 12 + lines.length * 17);
+    ctx.fillStyle = "#9fd8ff";
+    ctx.font = "12px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    lines.forEach((l, i) => ctx.fillText(l, 16, 14 + i * 17));
+  }
+
   // --- helpers ------------------------------------------------------------
 
-  private colorFor(view: RenderView, id: number): string {
-    return view.players.find((p) => p.id === id)?.color ?? "#9aa";
+  /** Player colour; fighters with no player slot (story enemies) use their character's placeholderColor. */
+  private colorFor(view: RenderView, f: Fighter, char: CharacterDef): string {
+    return view.players.find((p) => p.id === f.id)?.color ?? char.placeholderColor ?? "#9aa";
   }
 
   private currentFrame(f: Fighter, char: CharacterDef) {
@@ -391,6 +549,22 @@ export class Renderer {
     ctx.arcTo(x, y, x + w, y, rr);
     ctx.closePath();
   }
+}
+
+/** Camera for a match: story mode follows the sim's screen position, versus centres on everyone. */
+export function cameraFor(s: GameState): number {
+  if (s.stage) return s.stage.scrollX;
+  if (s.fighters.length === 0) return 0;
+  const xs = s.fighters.map((f) => f.x);
+  const groupCenter = (Math.min(...xs) + Math.max(...xs)) / 2;
+  return Math.max(0, Math.min(ARENA.xMax - W, groupCenter - W / 2));
+}
+
+/** What an enemy's brain is doing, for the F1 overlay. "-" until task S5 gives fighters a brain. */
+export function aiPlanLabel(f: Fighter): string {
+  const ai = (f as unknown as { ai?: { plan?: string; targetId?: number } }).ai;
+  if (!ai?.plan) return "-";
+  return ai.targetId != null ? `${ai.plan} > ${ai.targetId}` : ai.plan;
 }
 
 const STATE_FLASH: Record<string, string> = {

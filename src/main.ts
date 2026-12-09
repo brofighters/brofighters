@@ -4,12 +4,15 @@
  */
 
 import {
-  ARENA,
   CHARACTER_LIST,
   CHARACTERS,
+  ENEMY_TEAM,
+  PLAYER_TEAM,
   TICK_DT,
   centeredVersusSpawns,
   createGameState,
+  createStageState,
+  getStage,
   resetRound,
   step,
   type GameState,
@@ -24,19 +27,36 @@ import {
   type KeyAction,
   type KeyboardConfig,
 } from "./input/keyboard";
-import { Renderer, type RenderTransform, type PlayerView } from "./render/renderer";
+import {
+  Renderer,
+  STAGE_WON_RETURN_TICKS,
+  aiPlanLabel,
+  cameraFor,
+  type RenderTransform,
+  type PlayerView,
+} from "./render/renderer";
 import { OnlineScreens } from "./net/onlineScreens";
 import type { ClientMatch } from "./net/clientMatch";
 import { encodeInput } from "./net/netplay";
 import { MusicPlayer } from "./audio/music";
 
 const PLAYER_COLORS = ["#e85d5d", "#5da9e8"];
+/** Story Mode has one stage so far (LEVEL-1-1.md); it names its own arena. */
+const STORY_STAGE_ID = "level-1-1";
 const KEY_CONFIG_STORAGE = "bro-fighters-key-config-v1";
 const ASSET_VERSION = "arena-art-20261207";
 const W = 960;
 const H = 540;
 
-type Screen = "mainMenu" | "keyConfig" | "characterSelect" | "arenaSelect" | "play" | "moveList" | "online";
+type Screen =
+  | "mainMenu"
+  | "keyConfig"
+  | "characterSelect"
+  | "arenaSelect"
+  | "storySelect"
+  | "play"
+  | "moveList"
+  | "online";
 type UiButton = { id: string; label: string; x: number; y: number; w: number; h: number };
 type ConfigField = { player: "p1" | "p2"; action: KeyAction };
 
@@ -103,6 +123,12 @@ let awaitingKey: ConfigField | null = null;
 let selectedCharacterIndexes = [0, 0];
 let selectedArenaIndex = 0;
 let selectedMoveListIndex = 0;
+/** Story select: is Player 2 (second keyboard layout) in? Phones are always solo. */
+let storyP2Joined = false;
+/** Seed of the story run being played (random per run, shown in the console and __broGame). */
+let storySeed = 0;
+/** Screen left edge one tick ago, so the camera can glide between ticks like the fighters do. */
+let prevScrollX = 0;
 let arenaImage: HTMLImageElement | null = null;
 const characterPortraits = new Map<string, HTMLImageElement>();
 const spriteSheets = new Map<string, HTMLImageElement>();
@@ -158,8 +184,53 @@ function pressKey(code: string, key: string): void {
 (window as unknown as { __broGame: unknown }).__broGame = {
   screen: () => screen,
   fighters: () =>
-    state?.fighters.map((f) => ({ id: f.id, state: f.state, mp: f.mp, hp: f.health, x: Math.round(f.x), facing: f.facing })) ?? [],
+    state?.fighters.map((f) => ({
+      id: f.id,
+      state: f.state,
+      mp: f.mp,
+      hp: f.health,
+      x: Math.round(f.x),
+      depth: Math.round(f.depth),
+      facing: f.facing,
+      team: f.team,
+      plan: aiPlanLabel(f),
+    })) ?? [],
+  /** Story mode: a copy of the stage progress (null in versus), plus the run's seed. */
+  stage: () => (state?.stage ? { ...structuredClone(state.stage), seed: storySeed } : null),
 };
+
+// Dev-server only (stripped from the production build): lets a self-check set up
+// "someone is nearly dead" or "the wave is cleared" without playing for minutes.
+// These edit the running state directly, so they are never shipped.
+if (import.meta.env.DEV) {
+  (window as unknown as { __broDev: unknown }).__broDev = {
+    /** Set a fighter's health (players and enemies alike). */
+    setHealth: (id: number, hp: number) => {
+      const f = state?.fighters.find((x) => x.id === id);
+      if (f) f.health = Math.min(hp, f.maxHealth);
+    },
+    /** Knock out every living enemy the way a finishing blow would. */
+    killEnemies: () => knockOutTeam(ENEMY_TEAM),
+    /** Same for every living player (to see LEVEL FAILED without waiting for baddies that can fight). */
+    killPlayers: () => knockOutTeam(PLAYER_TEAM),
+    /** Knock out one fighter by id (e.g. just Player 2, to see the "KO" bar). */
+    killFighter: (id: number) => knockOutTeam(state?.fighters.find((x) => x.id === id)?.team ?? -9, id),
+  };
+}
+
+/** Dev hook helper: put every living fighter of a team on the floor, KO'd. */
+function knockOutTeam(team: number, onlyId?: number): void {
+  for (const f of state?.fighters ?? []) {
+    if (f.team !== team || !f.alive || (onlyId !== undefined && f.id !== onlyId)) continue;
+    f.health = 0;
+    f.alive = false;
+    f.state = "knockdown";
+    f.frameIndex = 0;
+    f.frameTicks = 1;
+    f.hitstun = 0;
+    f.vx = 0;
+  }
+}
 
 function goOnline(): void {
   online.enter();
@@ -223,6 +294,7 @@ function handleKeyDown(e: KeyboardEvent): void {
 
   if (screen === "mainMenu") {
     if (e.code === "Enter") goToCharacterSelect();
+    if (e.code === "KeyS") goToStorySelect();
     if (e.code === "KeyC") goToKeyConfig();
     if (e.code === "KeyM") goToMoveList();
     if (e.code === "KeyO") goOnline();
@@ -236,6 +308,14 @@ function handleKeyDown(e: KeyboardEvent): void {
     if (e.code === "Enter" || e.code === "KeyF" || e.code === keyConfig.p1.punch) {
       screen = "arenaSelect";
     }
+  } else if (screen === "storySelect") {
+    if (e.code === keyConfig.p1.left) selectCharacter(0, -1);
+    if (e.code === keyConfig.p1.right) selectCharacter(0, 1);
+    if (storyP2Joined && e.code === keyConfig.p2.left) selectCharacter(1, -1);
+    if (storyP2Joined && e.code === keyConfig.p2.right) selectCharacter(1, 1);
+    // Player 2's Attack key joins / leaves (never on a phone: the touch pad is alone).
+    if (!touch && !e.repeat && e.code === keyConfig.p2.punch) storyP2Joined = !storyP2Joined;
+    if (e.code === "Enter" || e.code === "KeyF" || e.code === keyConfig.p1.punch) startStory();
   } else if (screen === "arenaSelect") {
     if (e.code === "ArrowLeft") selectArena(-1);
     if (e.code === "ArrowRight") selectArena(1);
@@ -266,6 +346,9 @@ function handleClick(e: MouseEvent): void {
   }
 
   if (hit.id === "start") goToCharacterSelect();
+  else if (hit.id === "story") goToStorySelect();
+  else if (hit.id === "storyStart") startStory();
+  else if (hit.id === "storyJoin") storyP2Joined = !storyP2Joined;
   else if (hit.id === "online") goOnline();
   else if (hit.id === "keys") goToKeyConfig();
   else if (hit.id === "moves") goToMoveList();
@@ -298,6 +381,11 @@ function goToKeyConfig(): void {
 function goToCharacterSelect(): void {
   ensureDefaultRoster();
   screen = "characterSelect";
+}
+
+function goToStorySelect(): void {
+  storyP2Joined = false;
+  screen = "storySelect";
 }
 
 function goToMoveList(): void {
@@ -363,6 +451,34 @@ function startMatch(): void {
   screen = "play";
 }
 
+/** Players for a story run: the touch pad alone on a phone, else keyboard P1 (+ keyboard P2 if joined). */
+function storySources(): PlayerSource[] {
+  const all = input.listPlayers();
+  const touchSource = all.find((p) => p.id === TOUCH_PLAYER_ID);
+  if (touchSource) return [touchSource];
+  const keyboards = all.filter((p) => p.kind === "keyboard");
+  return storyP2Joined ? keyboards.slice(0, 2) : keyboards.slice(0, 1);
+}
+
+function startStory(): void {
+  roster = storySources().map((source, i) => ({
+    source,
+    characterId: CHARACTER_LIST[selectedCharacterIndexes[i] ?? 0].id,
+    color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+  }));
+  storySeed = Math.floor(Math.random() * 0x7fffffff);
+  state = createStageState(
+    STORY_STAGE_ID,
+    roster.map((r) => ({ id: r.source.id, characterId: r.characterId })),
+    storySeed,
+  );
+  console.debug(`[story] started ${STORY_STAGE_ID}, ${roster.length} player(s), seed ${storySeed}`);
+  prevTransforms = snapshot(state);
+  prevScrollX = state.stage!.scrollX;
+  accumulator = 0;
+  screen = "play";
+}
+
 function backToMainMenu(): void {
   state = null;
   screen = "mainMenu";
@@ -405,6 +521,7 @@ function drawCurrentScreen(): void {
   else if (screen === "keyConfig") drawKeyConfig();
   else if (screen === "characterSelect") drawCharacterSelect();
   else if (screen === "arenaSelect") drawArenaSelect();
+  else if (screen === "storySelect") drawStorySelect();
   else if (screen === "moveList") drawMoveList();
   else if (screen === "online") online.draw();
   drawMusicButton();
@@ -438,11 +555,12 @@ function beginMenu(title: string, subtitle = ""): void {
 
 function drawMainMenu(): void {
   beginMenu("BRO FIGHTERS", "Couch or online brawler prototype");
-  drawButton("start", "Start Game", W / 2 - 140, 175, 280, 54, true);
-  drawButton("online", "Play Online", W / 2 - 140, 241, 280, 54);
-  drawButton("keys", "Configure Keys", W / 2 - 140, 307, 280, 54);
-  drawButton("moves", "Move List", W / 2 - 140, 373, 280, 54);
-  drawSmallHint("Enter: start  |  O: online  |  C: configure keys  |  M: move list", 470);
+  drawButton("start", "Start Game", W / 2 - 140, 152, 280, 52, true);
+  drawButton("story", "Story Mode", W / 2 - 140, 214, 280, 52);
+  drawButton("online", "Play Online", W / 2 - 140, 276, 280, 52);
+  drawButton("keys", "Configure Keys", W / 2 - 140, 338, 280, 52);
+  drawButton("moves", "Move List", W / 2 - 140, 400, 280, 52);
+  drawSmallHint("Enter: start  |  S: story  |  O: online  |  C: configure keys  |  M: move list", 485);
 }
 
 function drawKeyConfig(): void {
@@ -522,9 +640,46 @@ function drawCharacterPanel(
   ctx.fillStyle = "#f4f7ff";
   ctx.font = "bold 18px ui-monospace, monospace";
   ctx.fillText(char.name, x + panelW / 2, 362);
-  ctx.fillStyle = "#9fa9b8";
-  ctx.font = "12px ui-monospace, monospace";
-  ctx.fillText(`${leftKey} / ${rightKey}`, x + panelW / 2, 392);
+  if (leftKey || rightKey) {
+    ctx.fillStyle = "#9fa9b8";
+    ctx.font = "12px ui-monospace, monospace";
+    ctx.fillText(`${leftKey} / ${rightKey}`, x + panelW / 2, 392);
+  }
+}
+
+/** Story Mode: Player 1 picks a bro; Player 2 can join or leave; Start goes straight into the stage. */
+function drawStorySelect(): void {
+  beginMenu("STORY MODE", getStage(STORY_STAGE_ID).name);
+  if (touch) {
+    // Phone: the touch pad is the only player.
+    drawCharacterPanel(0, "Player 1", (W - 370) / 2, "", "");
+  } else {
+    drawCharacterPanel(0, "Player 1", 70, keyLabel(keyConfig.p1.left), keyLabel(keyConfig.p1.right));
+    const joinKey = keyLabel(keyConfig.p2.punch);
+    if (storyP2Joined) {
+      drawCharacterPanel(1, "Player 2", 520, keyLabel(keyConfig.p2.left), keyLabel(keyConfig.p2.right));
+      drawButton("storyJoin", `Leave (${joinKey})`, 520 + 105, 404, 160, 28);
+    } else {
+      ctx.fillStyle = "rgba(12,18,28,0.35)";
+      ctx.strokeStyle = "#3c4a63";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 520, 145, 370, 240, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#9fa9b8";
+      ctx.font = "bold 20px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Player 2", 520 + 185, 174);
+      ctx.font = "15px ui-monospace, monospace";
+      ctx.fillText(`Press ${joinKey} to join`, 520 + 185, 250);
+      drawButton("storyJoin", "Join", 520 + 125, 290, 120, 40);
+    }
+  }
+  drawButton("storyStart", "Start", W / 2 - 80, 434, 160, 42, true);
+  drawSmallHint(
+    touch ? "Pick your bro, then Start  |  Select: back" : "Enter: start  |  Esc: back",
+    492,
+  );
 }
 
 function drawArenaSelect(): void {
@@ -696,16 +851,6 @@ function lerpTransforms(
   return m;
 }
 
-function cameraFor(s: GameState): number {
-  if (s.fighters.length === 0) return 0;
-  const xs = s.fighters.map((f) => f.x);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const groupCenter = (minX + maxX) / 2;
-  const target = groupCenter - W / 2;
-  return Math.max(0, Math.min(ARENA.xMax - W, target));
-}
-
 // --- online fight (ONLINE.md phase 2) ---------------------------------------
 
 const ONLINE_COLORS = ["#e85d5d", "#5da9e8", "#65d65f", "#ffd27a", "#c77dff", "#ff9f5a", "#5ee6d8", "#f47fb5"];
@@ -809,21 +954,31 @@ function frame(now: number): void {
   accumulator += dt;
   while (accumulator >= TICK_DT) {
     prevTransforms = snapshot(s);
+    if (s.stage) prevScrollX = s.stage.scrollX;
     step(s, input.sample(roster.map((r) => r.source)));
     accumulator -= TICK_DT;
 
-    if (s.phase === "roundOver" && s.resetTicks <= 0) {
+    if (s.stage) {
+      // Story mode has no round reset: 5 s after LEVEL CLEAR we go back to the menu.
+      if (s.stage.phase === "won" && s.stage.phaseTicks >= STAGE_WON_RETURN_TICKS) {
+        backToMainMenu();
+        requestAnimationFrame(frame);
+        return;
+      }
+    } else if (s.phase === "roundOver" && s.resetTicks <= 0) {
       resetRound(s, spawns);
       prevTransforms = snapshot(s);
     }
   }
 
+  const alpha = accumulator / TICK_DT;
   renderer.render(s, {
-    interp: lerpTransforms(prevTransforms, s, accumulator / TICK_DT),
+    interp: lerpTransforms(prevTransforms, s, alpha),
     players: joinedView(),
     debug,
-    cameraX: cameraFor(s),
-    arenaImage,
+    // Story: glide the screen between ticks; it scrolls up to 6 per tick.
+    cameraX: s.stage ? prevScrollX + (s.stage.scrollX - prevScrollX) * alpha : cameraFor(s),
+    arenaImage: s.stage ? onlineArenaImage(getStage(s.stage.id).arena) : arenaImage,
     spriteSheets,
   });
 

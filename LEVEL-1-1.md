@@ -1,8 +1,8 @@
 # LEVEL-1-1.md — Stage Mode design: "Level 1-1: Morning Assembly"
 
 **Status: DESIGN APPROVED (Galvin, 2026-07-10), REWRITTEN 2026-12-08 to match
-today's game. BUILD IN PROGRESS: S1-S3 done (engine flow in `src/sim/stage.ts`,
-2026-12-09); nothing on screen until S4.** The build is split into tasks S1-S8 in TASKS.md.
+today's game. BUILD IN PROGRESS: S1-S4 done (engine flow in `src/sim/stage.ts`,
+screen + menus 2026-12-09); baddies stand still until S5.** The build is split into tasks S1-S8 in TASKS.md.
 This file is the implementation spec and the source of truth for stage mode.
 If a later instruction contradicts it, ask which wins, then update this file.
 
@@ -319,7 +319,11 @@ Engine facts the brain must respect (all checked in `src/sim/step.ts`):
 
 ## Menus (`src/main.ts`)
 
-- Main menu: new **Story Mode** button (hotkey S).
+- Main menu: new **Story Mode** button (hotkey S) under Start Game. *Built in S4.*
+  The couch game returns to the menu 300 ticks after `won`
+  (`STAGE_WON_RETURN_TICKS` in `src/render/renderer.ts`; S7 needs the same number
+  on the room server). Each couch run uses a random seed (printed in the console
+  and in `__broGame.stage().seed`).
 - Story select: Player 1 picks a bro. Player 2's panel says "Press
   [P2's Attack key] to join" and toggles in or out. Today's character select
   always creates exactly two fighters, so solo play needs this. Confirm goes
@@ -357,8 +361,13 @@ the free-plan budget in ONLINE.md is unaffected.
 
 - F1 overlay in story mode adds: stage phase, wave n/N, `scrollX`, enemies
   alive / queued, and each enemy's current plan + target above its head.
-- `window.__broGame.stage()` returns the stage object (read-only copy) and
-  `__broGame.fighters()` gains `team` and the AI plan.
+- `window.__broGame.stage()` returns the stage object (read-only copy, plus the
+  run's `seed`) and `__broGame.fighters()` gains `team`, `depth` and the AI plan
+  (shows "-" until S5). *Built in S4.*
+- **Dev-server-only** `window.__broDev` (stripped from the production build):
+  `setHealth(id, hp)`, `killEnemies()`, `killPlayers()`, `killFighter(id)`. They
+  edit the running state directly, so a self-check can reach LEVEL CLEAR / LEVEL
+  FAILED without playing the whole level.
 - A headless bot in the tests plays the stage (walk right, punch what is in
   range) and reports waves cleared, time taken and health lost, so balance
   changes can be checked without a human.

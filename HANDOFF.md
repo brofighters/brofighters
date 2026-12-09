@@ -2,7 +2,42 @@
 
 _Last updated: 2026-12-09_
 
-## Update 2026-12-09 (latest): TASK S3 DONE — NEXT = TASK S4
+## Update 2026-12-09 (latest): TASK S4 DONE — NEXT = TASK S5
+
+Story Mode is now playable on one PC (and a phone, solo). **Baddies stand still
+until S5.** No `src/sim/` file changed.
+- Menu: main menu has a **Story Mode** button (hotkey S). Select screen: Player 1
+  picks a bro; Player 2's Attack key (Numpad 1) or the Join / Leave button adds or
+  removes Player 2; Enter / F / Start goes straight in (stage names its arena).
+  Phone: only the touch pad, no P2 panel.
+- Game loop (`src/main.ts`): no round reset; back to the main menu 300 ticks after
+  `won`; camera = `stage.scrollX`, glided between ticks. `cameraFor` moved into
+  `src/render/renderer.ts` (story = scrollX, versus = old centre-of-all).
+- Renderer: players-only HUD with "KO", enemy health bars (teacher also its name),
+  enemies in `placeholderColor`, banners (stage name, "Wave n / N", blinking GO
+  arrow, LEVEL FAILED + countdown, LEVEL CLEAR + countdown), F1 stage panel +
+  per-enemy plan label ("-" until S5; `aiPlanLabel` reads a future `Fighter.ai.plan`).
+- Debug: `__broGame.stage()`, `__broGame.fighters()` now has team / depth / plan.
+  **Dev-server only** `__broDev` (`setHealth`, `killEnemies`, `killPlayers`,
+  `killFighter`) — checked absent from the production build.
+- Tests: 295 pass (new: 11 in `test/renderer.test.ts` — HUD players-only, KO,
+  enemy bars, placeholder colour, banners per phase, versus has none, F1 overlay,
+  `cameraFor`), both tsc configs green.
+- Live check (dev server, real key presses): menu -> solo story; P2 join + leave;
+  a scripted player punched a student 60 -> 9 HP; GO arrow, screen scrolled 0 -> 240
+  -> 480 -> 720 through all 4 waves; teacher bar + name; LEVEL CLEAR -> menu after
+  ~5 s; 2 players with P2 "KO" then LEVEL FAILED -> wave restarted with both at 500;
+  `?touch=1` at 740x360 = solo touch player (id 200) with buttons; versus untouched
+  (team -1, both HUD bars, KO -> round reset). No console errors.
+- As predicted in S3: a punch3 knockdown threw a 9 HP student past the right wall,
+  out of reach, so a standing-only fight can't always finish a wave until S5.
+- Flagged, not fixed: `index.html` still says "Gamepads auto-join" (false for couch
+  play); Template Guy has no portrait so the select panel is empty for him
+  (pre-existing); `STAGE_WON_RETURN_TICKS` lives in the renderer because `src/sim/`
+  was off limits — S7 may want it in the sim.
+- Not deployed.
+
+## Update 2026-12-09 TASK S3 DONE (then S4)
 
 The stage flow now runs inside `step()`. Still nothing visible in the game.
 - Code: new `src/sim/stage.ts` (`createStageState`, screen walls, wave queue +
