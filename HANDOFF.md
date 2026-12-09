@@ -16,7 +16,10 @@ _Last updated: 2026-12-09_
 - Checks: measure_sprites 0 failing frames on all 5 sheets (girls via
   `--sheet`), 330 tests, both tsc. Live (dev server): wave 1 girl+boy students,
   wave 4 teacher + students drawn, no console errors. ASSET_VERSION bumped.
-- Not deployed.
+- **Deployed 50e2d33** on Galvin's "Deploy it" (`npm run deploy:cf -- game`
+  from a clean worktree, 330 tests + both tsc green there): live JS and all 5
+  RI sheets identical to the build, `online-smoke.mjs` + `smoke:fight` PASS
+  live. Live version fe22f44f.
 
 ## Update 2026-12-09: RI UNIFORM SPRITES FOR STUDENTS + PREFECTS (superseded)
 
