@@ -231,6 +231,50 @@
       ]
     },
     {
+      "id": "air_0",
+      "spriteRect": [
+        0,
+        888,
+        96,
+        148
+      ],
+      "durationTicks": 5
+    },
+    {
+      "id": "air_1",
+      "spriteRect": [
+        96,
+        888,
+        100,
+        148
+      ],
+      "durationTicks": 4,
+      "hitboxes": [
+        {
+          "x": 40,
+          "z": 0,
+          "h": 0,
+          "w": 22,
+          "d": 18,
+          "hh": 64,
+          "damage": 6,
+          "hitstun": 12,
+          "knockbackX": 3,
+          "knockbackH": 0
+        }
+      ]
+    },
+    {
+      "id": "air_2",
+      "spriteRect": [
+        196,
+        888,
+        96,
+        148
+      ],
+      "durationTicks": 8
+    },
+    {
       "id": "p2_0",
       "spriteRect": [
         0,
@@ -1005,6 +1049,15 @@
       "control": "locked",
       "attack": true,
       "next": "idle"
+    },
+    "airAttack": {
+      "frames": [
+        "air_0",
+        "air_1",
+        "air_2"
+      ],
+      "control": "locked",
+      "attack": true
     }
   },
   "combos": {

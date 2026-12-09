@@ -39,6 +39,7 @@ import {
   REGULAR_JUMP_FORWARD_SPEED_X,
   RUN_DOUBLE_TAP_TICKS,
   ROUND_RESET_TICKS,
+  SPECIAL_FX_TICKS,
 } from "./constants";
 import { think } from "./ai";
 import type { Box, CharacterDef, Frame, HitBox } from "./characters/types";
@@ -120,6 +121,7 @@ function updateFighter(state: GameState, f: Fighter, input: InputState): void {
   const char = state.characters[f.characterId];
 
   if (f.invulnTicks > 0) f.invulnTicks--;
+  if (f.specialFxTicks > 0) f.specialFxTicks--;
 
   // No auto-facing: facing only changes from the player's own left/right input
   // (handleFreeControl / jump starts). "forward" means the way you face.
@@ -181,10 +183,23 @@ function handleFreeControl(
   // buttons that would otherwise trigger jump/attack.
   if (grounded && tryStartSpecial(f, char)) return;
 
-  // Attacks (grounded only — there is no air punch; the button is ignored in
-  // the air). Kick removed for now — punch + the 3-hit combo + the specials.
+  // Attacks. Grounded: punch starts the combo chain. Airborne in a regular
+  // jump: punch commits to the character's `airAttack` state (reverses the
+  // old TASKS.md A2 "no air punch" rule). Characters without an `airAttack`
+  // state — the RI enemies — keep the old ignore-in-air behaviour. Kick is
+  // removed for now: punch + the 3-hit combo + the specials.
   if (grounded && edge(f.prevInput, input, "punch")) {
     startCombo(f, char, "punch", "punch1");
+    return;
+  }
+  if (
+    !grounded &&
+    f.state === "jump" &&
+    edge(f.prevInput, input, "punch") &&
+    char.states.airAttack
+  ) {
+    resetSwing(f);
+    enterState(f, char, "airAttack");
     return;
   }
 
@@ -372,6 +387,10 @@ function tryStartSpecial(f: Fighter, char: CharacterDef): boolean {
     resetSwing(f);
     stopMomentum(f);
     enterState(f, char, sp.state);
+    // Special-move feedback: the renderer reads these two fields to draw the
+    // activation ring, the move-name banner and the screen shake.
+    f.specialFxTicks = SPECIAL_FX_TICKS;
+    f.specialFxName = sp.name;
     return true;
   }
   if (matchedUnaffordable) f.commandBuffer = [];
@@ -551,11 +570,13 @@ function applyPhysics(state: GameState, f: Fighter, grounded: boolean): void {
     landed = !f.wasGrounded && f.vheight <= 0;
     f.height = GROUND_HEIGHT;
     if (f.vheight < 0) f.vheight = 0;
-    // Landing from a jump returns to idle (unless mid-reaction / attack on ground).
+    // Landing from a jump (or an air attack) returns to idle (unless
+    // mid-reaction / attack on ground).
     if (
       f.state === "jump" ||
       f.state === "doubleJumpDash" ||
-      f.state === "doubleJumpAttack"
+      f.state === "doubleJumpAttack" ||
+      f.state === "airAttack"
     ) {
       enterState(f, state.characters[f.characterId], "idle");
     }

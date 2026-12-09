@@ -106,6 +106,15 @@ export interface Fighter {
    * returns. Plain JSON, part of the match state.
    */
   ai?: AiMemory;
+
+  /**
+   * Special-move feedback, stamped by the sim when a special activates and
+   * read only by the renderer: ticks left on the activation burst (counts
+   * down from SPECIAL_FX_TICKS, frozen during hitstop) and the move's
+   * display name for the banner. Plain JSON, part of the match state.
+   */
+  specialFxTicks: number;
+  specialFxName: string;
 }
 
 /** What an AI fighter is doing right now (also the F1 label above its head). */
