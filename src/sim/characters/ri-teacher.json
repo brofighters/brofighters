@@ -9,7 +9,7 @@
     "d": 16,
     "h": 58
   },
-  "maxHealth": 320,
+  "maxHealth": 400,
   "walkSpeedX": 1.9,
   "walkSpeedDepth": 1.4,
   "runSpeedX": 1.9,

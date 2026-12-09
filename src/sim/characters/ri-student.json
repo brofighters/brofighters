@@ -9,7 +9,7 @@
     "d": 16,
     "h": 58
   },
-  "maxHealth": 60,
+  "maxHealth": 80,
   "walkSpeedX": 2.2,
   "walkSpeedDepth": 1.6,
   "runSpeedX": 2.2,
@@ -211,7 +211,7 @@
           "w": 20,
           "d": 18,
           "hh": 16,
-          "damage": 5,
+          "damage": 6,
           "hitstun": 12,
           "knockbackX": 3,
           "knockbackH": 0
@@ -261,7 +261,7 @@
           "w": 20,
           "d": 18,
           "hh": 16,
-          "damage": 6,
+          "damage": 7,
           "hitstun": 13,
           "knockbackX": 4,
           "knockbackH": 0
@@ -356,13 +356,13 @@
   },
   "specials": [],
   "ai": {
-    "thinkTicks": 24,
+    "thinkTicks": 22,
     "attackRangeX": 70,
     "attackRangeDepth": 22,
-    "attackChance": 60,
+    "attackChance": 75,
     "blockChance": 20,
     "comboHits": 2,
-    "retreatTicks": 30,
+    "retreatTicks": 24,
     "runRangeX": 0,
     "reactBlockChance": 0
   }

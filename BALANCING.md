@@ -187,6 +187,33 @@ Frame timing also affects balance:
 | `cancelInto` | Combo timing window for chaining attacks. |
 | `impulse` | Movement added when that frame starts, useful for lunges or rising attacks. |
 
+## Story mode (Level 1-1, tuned in TASKS.md task S6, 2026-12-09)
+
+Full spec and history: LEVEL-1-1.md. Enemy numbers live in
+`src/sim/characters/ri-*.json`; the waves in `src/sim/stages/level-1-1.json`.
+
+| | Student | Prefect | Teacher |
+| --- | --- | --- | --- |
+| Health | 80 | 160 | 400 (+50% per extra player) |
+| Punch damage | 6, 7 | 6, 7, 12 | 14 heavy; Detention Slip 18 (40 MP) |
+| Wind-up | 10 ticks | 7 ticks | 16 ticks (slip 20) |
+| Decides every | 22 ticks | 18 ticks | 20 ticks |
+| Attack chance per decision | 75% | 65% | 70% |
+| Backs off after a string | 24 ticks | 20 ticks | 0 |
+
+Targets S6 aimed at, and where the bot report landed:
+
+| Target | Bot result |
+| --- | --- |
+| Solo clear 2-4 min | bot 98-110 s; a human aims worse, about 2-3 min |
+| Careful solo player ends with 30-60% health | bot ends with ~60% |
+| Idle player fails wave 1 in ~40 s | 41-49 s |
+| Two players not swamped in wave 1 | wave 1 costs each ~5% |
+
+Re-run the numbers: `npx vitest run test/ai.test.ts -t "bot clears|idle player"`
+prints the bot report. Student `thinkTicks` can go lower now that blocks no
+longer merge (fixed in `ai.ts`, 2026-12-09).
+
 ## Other Useful Balance Knobs
 
 These are not all separate fields yet, but they are worth tracking as characters grow:

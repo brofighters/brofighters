@@ -190,11 +190,11 @@ Files: `src/sim/characters/ri-student.json`, `ri-prefect.json`,
 | | ri-student | ri-prefect | ri-teacher |
 | --- | --- | --- | --- |
 | Role | grunt | elite grunt | mini-boss |
-| maxHealth | 60 | 120 | 320 (+50% per extra player) |
+| maxHealth | 80 | 160 | 400 (+50% per extra player) |
 | Walk x / depth | 2.2 / 1.6 | 2.6 / 1.8 | 1.9 / 1.4 |
 | Run | none | 4.2 | none |
 | Moves | punch1, punch2 | punch1, punch2, punch3 | heavy punch + one special |
-| Damage | 5, 6 | 6, 7, 12 | heavy punch 14 (knockdown); special 18 |
+| Damage | 6, 7 | 6, 7, 12 | heavy punch 14 (knockdown); special 18 |
 | Punch wind-up | 10 ticks | 7 ticks | 16 ticks |
 | Recovery after last hit | 14 ticks | bro timings | 30 ticks |
 | Special | none | none | "Detention Slip" |
@@ -236,16 +236,16 @@ also load enemy sheets.
 
 One brain, driven by an `ai` block in the enemy's JSON (new optional field on
 `CharacterDef`; a fighter spawned from a character that has it is
-AI-controlled). First-pass parameters:
+AI-controlled). Parameters (tuned in task S6, 2026-12-09):
 
 | Parameter | student | prefect | teacher | Meaning |
 | --- | --- | --- | --- | --- |
-| `thinkTicks` | 24 | 18 | 20 | re-decide every N ticks (offset by id so they don't all think on the same tick) |
+| `thinkTicks` | 22 | 18 | 20 | re-decide every N ticks (offset by id so they don't all think on the same tick) |
 | `attackRangeX` / `attackRangeDepth` | 70 / 22 | 70 / 22 | 75 / 24 | close enough to punch |
-| `attackChance` | 60 | 65 | 70 | % per decision when in range |
+| `attackChance` | 75 | 65 | 70 | % per decision when in range |
 | `blockChance` | 20 | 15 | 10 | % per decision when in range (holds block 20-40 ticks) |
 | `comboHits` | 2 | 3 | 1 | how many punches of its chain it presses |
-| `retreatTicks` | 30 | 20 | 0 | backs off this long after finishing a string |
+| `retreatTicks` | 24 | 20 | 0 | backs off this long after finishing a string |
 | `runRangeX` | 0 | 220 | 0 | runs when further than this (0 = never) |
 | `reactBlockChance` | 0 | 35 | 50 | % to block when its target starts an attack within 100 |
 | `specialRangeX` | none | none | [150, 260] | fires its special in this band when MP allows |
@@ -330,8 +330,31 @@ Tuning constants that are not in the JSON live at the top of `src/sim/ai.ts`.
 First bot numbers (untuned, `test/helpers/bot.ts`, seeds 1-3): one plain bot
 clears in 83-92 s losing 234-289 health; two bots clear in 45-52 s losing
 50-160 each; an idle player is knocked out after about 63 s. S6's targets
-(2-4 minute solo clear, idle player fails within about 40 s) are NOT met yet:
-that is S6's job.
+(2-4 minute solo clear, idle player fails within about 40 s) were not met:
+S6 tuned them (below).
+
+### Tuning (task S6, 2026-12-09) — final numbers
+
+Changed from the first pass (data only): student health 60 -> 80, student
+damage 5/6 -> 6/7, student `attackChance` 60 -> 75, `thinkTicks` 24 -> 22,
+`retreatTicks` 30 -> 24; prefect health 120 -> 160; teacher health
+320 -> 400 (so 600 with 2 players, 1800 with 8). The stage script
+(`level-1-1.json`) is unchanged.
+
+Bot report after (seeds 1-6, `test/helpers/bot.ts`): one plain bot clears in
+98-110 s and ends with about 60% health (lost ~385 over the level, healing
+included); a blocking bot takes 109-131 s; two bots clear in 56-68 s and wave
+1 costs each about 5% health (not swamped); an idle player is knocked out in
+41-49 s. 0 stuck runs in 80 (1 and 2 bots, seeds 1-40). A human aims worse
+than the bot, so a solo clear lands around 2-3 minutes.
+
+Two enemy-brain bugs found while tuning were fixed in `ai.ts` (commit
+b2e8a95): an enemy on top of a wobbling player no longer flips sides every
+tick (`AI_SIDE_DEADZONE`), and a new block never merges with the last one.
+
+**Galvin's play-test verdict (2026-12-09):** "overall it kind of works". The
+level is short next to Little Fighters 2, accepted for v1. His other wants
+are engine features, not level problems; enemy sprites are task S8.
 
 ## Flow
 

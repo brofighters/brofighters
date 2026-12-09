@@ -126,7 +126,7 @@ describe("teams: who can hit whom", () => {
     ]);
     punchOnce(s);
     expect(healthLost(s, 1)).toBe(0);
-    expect(healthLost(s, 2)).toBe(5);
+    expect(healthLost(s, 2)).toBe(6);
   });
 });
 
@@ -137,16 +137,16 @@ describe("maxHealth on the fighter", () => {
     ]);
     expect(s.fighters[0].maxHealth).toBe(MAX_HEALTH);
     expect(s.fighters[0].health).toBe(MAX_HEALTH);
-    expect(s.fighters[1].maxHealth).toBe(320);
-    expect(s.fighters[1].health).toBe(320);
+    expect(s.fighters[1].maxHealth).toBe(400);
+    expect(s.fighters[1].health).toBe(400);
   });
 
-  it("healthScale multiplies it (teacher with 2 players = 480)", () => {
+  it("healthScale multiplies it (teacher with 2 players = 600)", () => {
     const s = scene({ id: 0, characterId: "brawler", x: 400, depth: 100 }, [
       { id: 1000, characterId: "ri-teacher", x: 600, depth: 100, healthScale: 1.5 },
     ]);
-    expect(s.fighters[1].maxHealth).toBe(480);
-    expect(s.fighters[1].health).toBe(480);
+    expect(s.fighters[1].maxHealth).toBe(600);
+    expect(s.fighters[1].health).toBe(600);
   });
 });
 
@@ -206,9 +206,9 @@ const ROSTER: Record<
   string,
   { health: number; walk: [number, number]; run: number | null; damage: number[]; windUp: number }
 > = {
-  "ri-student": { health: 60, walk: [2.2, 1.6], run: null, damage: [5, 6], windUp: 10 },
-  "ri-prefect": { health: 120, walk: [2.6, 1.8], run: 4.2, damage: [6, 7, 12], windUp: 7 },
-  "ri-teacher": { health: 320, walk: [1.9, 1.4], run: null, damage: [14], windUp: 16 },
+  "ri-student": { health: 80, walk: [2.2, 1.6], run: null, damage: [6, 7], windUp: 10 },
+  "ri-prefect": { health: 160, walk: [2.6, 1.8], run: 4.2, damage: [6, 7, 12], windUp: 7 },
+  "ri-teacher": { health: 400, walk: [1.9, 1.4], run: null, damage: [14], windUp: 16 },
 };
 
 /** Sum of frame durations before the state's first hitbox frame. */

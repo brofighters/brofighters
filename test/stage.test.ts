@@ -266,7 +266,7 @@ describe("stage: intro and wave 1", () => {
       expect(e.x).toBe(s.stage!.scrollX + VIEW - 60); // just inside the right edge
       expect(e.facing).toBe(-1); // facing the screen centre
       expect(e.invulnTicks).toBe(30); // blinking, can't be hit
-      expect(e.health).toBe(60);
+      expect(e.health).toBe(80);
     }
     expect(s.stage!.nextEnemyId).toBe(1002);
   });
@@ -335,9 +335,9 @@ describe("stage: alive cap and queue", () => {
 
 describe("stage: scaling by player count", () => {
   const expected: Record<number, { counts: number[]; teacher: number }> = {
-    1: { counts: [2, 3, 3, 3], teacher: 320 },
-    2: { counts: [3, 4, 4, 4], teacher: 480 },
-    8: { counts: [9, 10, 10, 10], teacher: 1440 },
+    1: { counts: [2, 3, 3, 3], teacher: 400 },
+    2: { counts: [3, 4, 4, 4], teacher: 600 },
+    8: { counts: [9, 10, 10, 10], teacher: 1800 },
   };
   for (const [n, want] of Object.entries(expected)) {
     it(`${n} player(s): enemies per wave ${want.counts.join("/")}, teacher health ${want.teacher}`, () => {
