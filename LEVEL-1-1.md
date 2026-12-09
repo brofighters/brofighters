@@ -1,7 +1,8 @@
 # LEVEL-1-1.md — Stage Mode design: "Level 1-1: Morning Assembly"
 
 **Status: DESIGN APPROVED (Galvin, 2026-07-10), REWRITTEN 2026-12-08 to match
-today's game. NOT YET BUILT.** The build is split into tasks S1-S8 in TASKS.md.
+today's game. BUILD IN PROGRESS: S1-S3 done (engine flow in `src/sim/stage.ts`,
+2026-12-09); nothing on screen until S4.** The build is split into tasks S1-S8 in TASKS.md.
 This file is the implementation spec and the source of truth for stage mode.
 If a later instruction contradicts it, ask which wins, then update this file.
 
@@ -109,16 +110,24 @@ File references are to the code as of 2026-12-08.
    in `src/main.ts` (centre of ALL fighters) stays for versus.
 7. **Wave spawning.** When a wave starts, its enemy list (plus scaling) goes
    into `stage.queue`. Each tick, while fewer enemies are alive than the cap,
-   the next queued enemy spawns: at the named screen side, just off-screen
-   where the arena allows (`scrollX - 60` or `scrollX + viewWidth + 60`,
-   clamped to the arena), facing the screen centre, with `invulnTicks = 30`
-   so it blinks in and can't be hit for half a second (the renderer already
-   blinks on `invulnTicks`). Enemy ids come from `stage.nextEnemyId`, starting
+   the next queued enemy spawns: at the named screen side, **just inside the
+   screen edge** (`scrollX + 60` or `scrollX + viewWidth - 60`, clamped to the
+   arena), facing the screen centre, with `invulnTicks = 30` so it blinks in
+   and can't be hit for half a second (the renderer already blinks on
+   `invulnTicks`). *Changed in S3 (2026-12-09):* the July/December spec said
+   60 **outside** the edge. A player's screen wall is 40 inside the edge and
+   the longest punch reaches 94, so an enemy standing 60 outside could never
+   be hit until it walks in, and enemies have no brain until S5 (S4's
+   "standing students can be beaten up" would have been impossible).
+   Spawn order: the wave's listed enemies first, then the extra per-player
+   students, alternating right / left, at depths cycling 50, 150, 100, 75,
+   125. Several enemies can spawn on the same tick (as many as the cap allows). Enemy ids come from `stage.nextEnemyId`, starting
    at 1000 and never reused (players: couch 0-1, gamepads 100+, touch 200,
    online seats 1-8).
 8. **KO handling.** New `Fighter.koTicks` counts once a dead fighter is on the
-   floor. A dead enemy is removed from `state.fighters` at 90 ticks (in its
-   own pass, not while iterating). A dead player stays in the list, lying
+   floor (1 on the landing tick; stays 0 in versus). A dead enemy is removed
+   from `state.fighters` once it has lain there 90 ticks after landing, i.e.
+   when `koTicks` passes 90 (in its own pass, not while iterating). A dead player stays in the list, lying
    where they fell, until the level ends or the wave restarts.
 9. **AI brain** (`src/sim/ai.ts`) and `Fighter.ai` memory. See "Enemy brain".
 10. **Renderer.** Story HUD, enemy health bars, banners, "GO" arrow,
@@ -273,6 +282,10 @@ Engine facts the brain must respect (all checked in `src/sim/step.ts`):
 - `intro` (`introTicks`): players can move; title banner; then wave 1 starts.
 - `fight`: screen locked at the wave's `lockX`. The wave is cleared when its
   queue is empty and no enemy is alive.
+- `phaseTicks` is 0 when a phase begins and 1 after its first tick; the intro
+  ends on the tick `phaseTicks` reaches `introTicks` (wave 1 spawns on tick 90).
+- If the last player and the last enemy go down on the same tick, the level
+  counts as **failed** (the knock-out check runs before the wave-clear check).
 - Wave cleared, more waves left: living players get `healBetweenWaves` (capped
   at max health), phase `advance`, "GO" arrow, screen scrolls with the players
   until the next `lockX`.

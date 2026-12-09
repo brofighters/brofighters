@@ -60,6 +60,11 @@ export interface Fighter {
   hitstun: number;
   /** ticks a knocked-down fighter still lies on the floor (counts down only once grounded) */
   getUpTicks: number;
+  /**
+   * Story mode: ticks a dead fighter has lain on the floor (1 on the landing
+   * tick). A dead enemy is removed once this passes 90. Stays 0 in versus.
+   */
+  koTicks: number;
   /** ticks of post-get-up invulnerability remaining; resolveHits skips this fighter as a victim */
   invulnTicks: number;
   /** ticks after landing where jump triggers a short dash hop */
@@ -98,6 +103,44 @@ export interface Fighter {
 
 export type RoundPhase = "fighting" | "roundOver";
 
+/** Story-mode stage phase (LEVEL-1-1.md "Flow"). */
+export type StagePhase = "intro" | "fight" | "advance" | "failed" | "won";
+
+/** A player taking part in a stage: enough to respawn them on a wave restart. */
+export interface StagePlayer {
+  id: number;
+  characterId: string;
+}
+
+/** An enemy waiting in the wave queue for a free slot. */
+export interface QueuedEnemy {
+  characterId: string;
+  side: "left" | "right";
+  depth: number;
+  /** multiplies the character's max health (teacher scaling) */
+  healthScale: number;
+}
+
+/**
+ * Story-mode progress (LEVEL-1-1.md "Engine additions" 5). Plain JSON; the
+ * stage script itself is looked up by `id` and never stored here.
+ */
+export interface StageState {
+  id: string;
+  /** wave being fought, or (in "advance") the wave the screen is scrolling to */
+  waveIndex: number;
+  phase: StagePhase;
+  /** ticks since the current phase began (1 on its first full tick) */
+  phaseTicks: number;
+  /** left edge of the screen in world x; never decreases */
+  scrollX: number;
+  /** enemies of the current wave not spawned yet, in spawn order */
+  queue: QueuedEnemy[];
+  /** next enemy fighter id (starts at 1000, never reused) */
+  nextEnemyId: number;
+  players: StagePlayer[];
+}
+
 export interface GameState {
   tick: number;
   rng: RngState;
@@ -109,4 +152,6 @@ export interface GameState {
   winnerId: number | null;
   /** countdown to auto-reset after a round ends */
   resetTicks: number;
+  /** present only in story mode; versus never has it */
+  stage?: StageState;
 }

@@ -21,3 +21,26 @@ export {
   getCharacter,
 } from "./characters/index";
 export type { AiParams, CharacterDef } from "./characters/types";
+export {
+  createStageState,
+  stagePlayerSpawns,
+  buildWaveQueue,
+  maxAliveEnemies,
+  PLAYER_TEAM,
+  ENEMY_TEAM,
+  SCREEN_WALL_MARGIN,
+  SCROLL_LEAD,
+  SCROLL_MAX_SPEED,
+  ENEMY_SPAWN_INSET,
+  ENEMY_SPAWN_INVULN_TICKS,
+  ENEMY_REMOVE_KO_TICKS,
+  STAGE_RESTART_TICKS,
+  FIRST_ENEMY_ID,
+} from "./stage";
+export {
+  STAGES,
+  getStage,
+  type StageDef,
+  type StageEnemyDef,
+  type StageWaveDef,
+} from "./stages/index";

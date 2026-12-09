@@ -49,7 +49,7 @@ edits the enemy JSON files, so not while S5 or S6 is running.
 - Numbers in the spec are first-pass. If a number can't work, change it,
   say so, and update LEVEL-1-1.md in the same commit.
 - Don't deploy to Cloudflare unless Galvin says so in that session.
-- There are 262 tests today (240 before S2, 230 before S1) (`npm test`). Two type checks: `npx tsc --noEmit`
+- There are 286 tests today (262 before S3, 240 before S2, 230 before S1) (`npm test`). Two type checks: `npx tsc --noEmit`
   and `npx tsc -p tsconfig.worker.json` (the server build; it includes
   `src/sim`, so new sim files must pass it too).
 
@@ -257,7 +257,7 @@ game show all three drawn, at a steady size, feet on the floor.
 
 - [x] S1 — Crowd hits (done 2026-12-08)
 - [x] S2 — Teams + enemy data (done 2026-12-09)
-- [ ] S3 — Stage flow in the engine
+- [x] S3 — Stage flow in the engine (done 2026-12-09)
 - [ ] S4 — Story Mode on screen
 - [ ] S5 — Enemy brain
 - [ ] S6 — Play-test and tune

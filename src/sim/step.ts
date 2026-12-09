@@ -48,6 +48,7 @@ import {
   type InputMap,
   type InputState,
 } from "./input";
+import { applyScreenWalls, updateStage } from "./stage";
 import type { Facing, Fighter, GameState } from "./types";
 
 export function step(state: GameState, inputs: InputMap): GameState {
@@ -65,6 +66,8 @@ export function step(state: GameState, inputs: InputMap): GameState {
   }
 
   // 1. Per-fighter logic (input -> state machine -> physics).
+  // An AI-controlled fighter with no input-map entry gets empty input for now:
+  // it stands still until the enemy brain (task S5) is called here.
   for (const f of state.fighters) {
     const input = inputs[f.id] ?? emptyInput();
     regenMp(f);
@@ -72,11 +75,16 @@ export function step(state: GameState, inputs: InputMap): GameState {
     updateFighter(state, f, input);
   }
 
+  // Story mode: living players can't leave the screen.
+  if (state.stage) applyScreenWalls(state);
+
   // 2. Collision / hit resolution (after everyone has moved this tick).
   resolveHits(state);
 
-  // 3. Round flow.
-  updateRoundFlow(state);
+  // 3. Round flow (versus) or stage flow (story mode: waves, scrolling,
+  // fail / win; the versus round never ends here).
+  if (state.stage) updateStage(state);
+  else updateRoundFlow(state);
 
   return state;
 }

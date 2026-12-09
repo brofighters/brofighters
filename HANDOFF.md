@@ -2,7 +2,37 @@
 
 _Last updated: 2026-12-09_
 
-## Update 2026-12-09 (latest): TASK S2 DONE — NEXT = TASK S3
+## Update 2026-12-09 (latest): TASK S3 DONE — NEXT = TASK S4
+
+The stage flow now runs inside `step()`. Still nothing visible in the game.
+- Code: new `src/sim/stage.ts` (`createStageState`, screen walls, wave queue +
+  spawn + alive cap + scaling, heal on clear, scrolling, KO removal, failed ->
+  wave restart, won), `src/sim/stages/level-1-1.json` + `stages/index.ts`
+  (`STAGES`, `getStage`, `StageDef`). `GameState.stage?` (`StageState`) and
+  `Fighter.koTicks` in `types.ts`. `step()` calls `applyScreenWalls` after
+  movement and `updateStage` instead of `updateRoundFlow` when `state.stage`
+  exists; versus path unchanged. Brainless enemies get empty input (comment
+  marks where S5's brain goes).
+- **Spec number changed (LEVEL-1-1.md "Engine additions" 7):** enemies spawn
+  60 INSIDE the screen edge, not 60 outside. Outside, a standing enemy is out
+  of reach of every punch (wall 920 + reach 94 < 1020), so S4 could never beat
+  a standing student. Other choices recorded there: extras spawn after the
+  listed enemies, alternating sides, depths 50/150/100/75/125; a same-tick
+  last-player/last-enemy KO counts as failed.
+- Tests: new `test/stage.test.ts` (24), covers every TASKS.md S3 check plus a
+  headless bot that beats all 11 enemies with real punches and reaches `won`
+  (~5,400 ticks). "Hold right, tap punch" alone can't do it (enemies stand at
+  other depths and some appear behind), so the bot also steps up/down and
+  turns. 286 pass, both tsc configs green, no earlier test edited.
+- Flagged, not fixed (S7's files): `WireState` / `toWire` / `fromWire` in
+  `src/net/netplay.ts` drop `state.stage`, so `stateFingerprint` ignores stage
+  progress (the S3 determinism test fingerprints the whole state instead).
+- Known for S4: with no brain, a punch3 knockdown can throw a standing
+  student past the right wall, out of reach, until S5. S4 should use a debug
+  hook to finish waves when checking LEVEL CLEAR.
+- Not deployed.
+
+## Update 2026-12-09: TASK S2 DONE — NEXT = TASK S3
 
 Teams, per-fighter max health and the three enemy data files. Nothing
 visible changes in the game.

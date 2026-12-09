@@ -1,0 +1,44 @@
+{
+  "id": "level-1-1",
+  "name": "Level 1-1: Morning Assembly",
+  "arena": "raffles-institution",
+  "viewWidth": 960,
+  "introTicks": 90,
+  "healBetweenWaves": 80,
+  "maxAlive": { "base": 3, "perPlayer": 1, "cap": 8 },
+  "maxAttackersPerPlayer": 2,
+  "extraPerPlayer": { "characterId": "ri-student", "count": 1 },
+  "waves": [
+    {
+      "lockX": 0,
+      "enemies": [
+        { "characterId": "ri-student", "side": "right", "depth": 60 },
+        { "characterId": "ri-student", "side": "right", "depth": 140 }
+      ]
+    },
+    {
+      "lockX": 240,
+      "enemies": [
+        { "characterId": "ri-student", "side": "right", "depth": 60 },
+        { "characterId": "ri-student", "side": "right", "depth": 120 },
+        { "characterId": "ri-student", "side": "left", "depth": 170 }
+      ]
+    },
+    {
+      "lockX": 480,
+      "enemies": [
+        { "characterId": "ri-student", "side": "left", "depth": 70 },
+        { "characterId": "ri-student", "side": "right", "depth": 150 },
+        { "characterId": "ri-prefect", "side": "right", "depth": 110 }
+      ]
+    },
+    {
+      "lockX": 720,
+      "enemies": [
+        { "characterId": "ri-teacher", "side": "right", "depth": 100, "healthPerExtraPlayer": 0.5 },
+        { "characterId": "ri-student", "side": "left", "depth": 50 },
+        { "characterId": "ri-student", "side": "left", "depth": 160 }
+      ]
+    }
+  ]
+}
