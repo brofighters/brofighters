@@ -99,6 +99,47 @@ export interface Fighter {
   commandBuffer: BufferedCommand[];
   /** previous tick's raw input, for rising-edge detection */
   prevInput: InputState;
+
+  /**
+   * Enemy brain memory (src/sim/ai.ts). Present only on fighters whose
+   * character has an `ai` block. Written only by step(), from what the brain
+   * returns. Plain JSON, part of the match state.
+   */
+  ai?: AiMemory;
+}
+
+/** What an AI fighter is doing right now (also the F1 label above its head). */
+export type AiPlan =
+  | "idle" // nobody to fight
+  | "enter" // blinking in: only walks
+  | "approach" // walking to its attack spot
+  | "wait" // in range, chose not to act this decision
+  | "hover" // keeping its distance (no attack slot, or target is down / blinking)
+  | "attack" // pressing a punch string
+  | "special" // firing its special
+  | "block" // holding block
+  | "retreat" // backing off after a string
+  | "stunned" // in hitstun or knocked down
+  | "ko";
+
+export interface AiMemory {
+  plan: AiPlan;
+  /** ticks left on a timed plan (block, retreat); 1 = special about to be pressed */
+  planTicks: number;
+  /** fighter it is going for, or null */
+  targetId: number | null;
+  /** slot around the target: below maxAttackersPerPlayer = may attack, above = hovers; -1 = none */
+  slot: number;
+  /** punches pressed so far in the current string */
+  comboStep: number;
+  /** standing on its spot (walks again only once the spot has moved well away) */
+  settled: boolean;
+  /** depth offset from its spot, used when another enemy is already standing there */
+  nudge: number;
+  /** a decision is due as soon as it faces its target */
+  pending: boolean;
+  /** the target's state at the last think, to notice the moment it starts an attack */
+  seenTargetState: string;
 }
 
 export type RoundPhase = "fighting" | "roundOver";

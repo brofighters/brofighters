@@ -239,13 +239,17 @@ describe("renderer: story mode", () => {
     expect(calls.fillRects.filter((f) => f.color === GUARD_BAR_COLOR)).toHaveLength(2);
   });
 
-  it("F1 overlay lists the stage numbers and shows '-' for an enemy with no brain yet", () => {
+  // Changed in S5: enemies have a brain now, so the label above a freshly
+  // spawned enemy is its plan and target ("enter > 0") instead of "-".
+  it("F1 overlay lists the stage numbers and shows each enemy's plan and target", () => {
     const state = storyWithEnemies();
     const texts = drawAndRecord(state, true).texts;
     expect(texts.some((t) => t.startsWith("stage level-1-1  phase fight"))).toBe(true);
     expect(texts.some((t) => t.startsWith("wave 1/4"))).toBe(true);
     expect(texts.some((t) => t.startsWith("enemies alive"))).toBe(true);
-    expect(texts).toContain("-");
+    expect(texts.filter((t) => t === "enter > 0")).toHaveLength(2);
+    expect(aiPlanLabel(state.fighters[1])).toBe("enter > 0");
+    // A player has no brain: no label.
     expect(aiPlanLabel(state.fighters[0])).toBe("-");
   });
 });

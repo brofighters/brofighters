@@ -1,7 +1,7 @@
 /**
  * Task S3 (TASKS.md; LEVEL-1-1.md "Engine additions" 5-8, "Stage script",
- * "Flow"): the stage flow inside step(). Enemies have no brain yet, so they
- * stand still unless a test scripts them through the input map.
+ * "Flow"): the stage flow inside step(). Enemies are held still (see `tick`)
+ * unless a test scripts them through the input map.
  */
 
 import { describe, it, expect } from "vitest";
@@ -48,9 +48,18 @@ function newStage(n = 1, seed = 1): GameState {
   return createStageState(STAGE, players(n), seed);
 }
 
-/** One tick; every listed id gets its pad, everyone else presses nothing. */
+/**
+ * One tick; every listed id gets its pad, everyone else presses nothing.
+ *
+ * Changed in S5: enemies have a brain now. This file tests the stage FLOW
+ * (waves, walls, scrolling, fail / win), so every enemy gets an explicit empty
+ * pad here: an input-map entry wins over the brain, which keeps them standing
+ * still exactly as they did when these tests were written. The brain itself
+ * is tested in test/ai.test.ts.
+ */
 function tick(s: GameState, pads: Record<number, Pad> = {}): void {
   const map: InputMap = {};
+  for (const f of s.fighters) if (f.team === ENEMY_TEAM) map[f.id] = emptyIn();
   for (const [id, pad] of Object.entries(pads)) map[Number(id)] = { ...emptyIn(), ...pad };
   step(s, map);
 }
@@ -269,7 +278,7 @@ describe("stage: intro and wave 1", () => {
     expect(s.fighters[0].x).toBeGreaterThan(x0);
   });
 
-  it("enemies with no brain stand still", () => {
+  it("enemies given an explicit empty pad stand still (the pad wins over the brain)", () => {
     const s = newStage(1);
     toWave1(s);
     const before = enemies(s).map((e) => [e.x, e.depth, e.state]);
@@ -559,7 +568,7 @@ describe("stage: failed and wave restart", () => {
     expect(es.slice(0, 3).map((e) => e.depth)).toEqual(def.waves[1].enemies.map((w) => w.depth));
   });
 
-  it("an idle player is never failed by standing enemies (they have no brain yet)", () => {
+  it("an idle player is never failed by enemies that are held still", () => {
     const s = newStage(1);
     run(s, 1000);
     expect(s.stage!.phase).toBe("fight");

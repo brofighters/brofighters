@@ -3,6 +3,7 @@
  * round. Pure data — safe to run headless. Determinism comes from the seed.
  */
 
+import { createAiMemory } from "./ai";
 import { ARENA, GROUND_HEIGHT, GUARD_MAX, MAX_HEALTH, MP_ROUND_START } from "./constants";
 import type { CharacterDef } from "./characters/types";
 import { emptyInput } from "./input";
@@ -63,6 +64,8 @@ export function createFighter(cfg: SpawnConfig, character?: CharacterDef): Fight
     swingEarnedMp: false,
     commandBuffer: [],
     prevInput: emptyInput(),
+    // Only AI-controlled fighters carry brain memory; bros have no `ai` field.
+    ...(character?.ai ? { ai: createAiMemory() } : {}),
   };
 }
 

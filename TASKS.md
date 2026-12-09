@@ -259,7 +259,7 @@ game show all three drawn, at a steady size, feet on the floor.
 - [x] S2 — Teams + enemy data (done 2026-12-09)
 - [x] S3 — Stage flow in the engine (done 2026-12-09)
 - [x] S4 — Story Mode on screen (done 2026-12-09)
-- [ ] S5 — Enemy brain
+- [x] S5 — Enemy brain (done 2026-12-09)
 - [ ] S6 — Play-test and tune
 - [ ] S7 — Online story mode
 - [ ] S8 — Enemy sprites

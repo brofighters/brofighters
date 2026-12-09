@@ -1,8 +1,9 @@
 # LEVEL-1-1.md — Stage Mode design: "Level 1-1: Morning Assembly"
 
 **Status: DESIGN APPROVED (Galvin, 2026-07-10), REWRITTEN 2026-12-08 to match
-today's game. BUILD IN PROGRESS: S1-S4 done (engine flow in `src/sim/stage.ts`,
-screen + menus 2026-12-09); baddies stand still until S5.** The build is split into tasks S1-S8 in TASKS.md.
+today's game. BUILD IN PROGRESS: S1-S5 done (engine flow in `src/sim/stage.ts`,
+screen + menus, enemy brain in `src/sim/ai.ts`, all 2026-12-09). Playable on one
+PC with baddies that fight back; numbers untuned until S6.** The build is split into tasks S1-S8 in TASKS.md.
 This file is the implementation spec and the source of truth for stage mode.
 If a later instruction contradicts it, ask which wins, then update this file.
 
@@ -277,6 +278,61 @@ Engine facts the brain must respect (all checked in `src/sim/step.ts`):
   hit: hover, don't swing.
 - While the enemy's own spawn blink runs, it only walks in.
 
+### As built (task S5, 2026-12-09)
+
+`think(state, fighter)` returns `{ input, memory, rngSeed }`. It rolls dice on a
+private copy of the seed and `step()` stores the new seed, so the function
+itself changes nothing. `step()` has one call site; brains think in fighter-list
+order, each seeing the memories already stored that tick (so two enemies never
+claim the same slot). Choices the spec above left open:
+
+- **Sides.** Of the enemies holding an attack slot on one player, the one with
+  the lowest id (the "leader") fights from whichever side it is already on; the
+  next takes the opposite side. An enemy whose spot is on the far side walks
+  ROUND the player (40 up or down the field), never through, and does not swing
+  on the way. Found in the live game: without this the second attacker stopped
+  on top of the first.
+- **Decisions** happen on ticks where `(tick + id x 5) % thinkTicks == 0`. In
+  range and facing: one roll, attack / block / wait. In range but not facing:
+  the roll waits while it taps to turn.
+- **Combo presses** go in on the recovery frame of the previous hit (never on
+  its active frame), and stop if the target has become unhittable.
+- **Detention Slip** is rolled against `attackChance` at a decision inside the
+  band, with depth within `attackRangeDepth`, facing the player, MP >= cost. One
+  tick with the buttons up, then block + forward + attack together; if the
+  player has left the band by then it is called off. Only an attack-slot holder
+  fires it.
+- **Reactive block** also needs the target within 40 in depth.
+- **Target stickiness.** It only switches target when another player is nearer
+  by more than 40 (x distance + 2 x depth distance); otherwise two players
+  standing together made it flip back and forth.
+- **Target down or blinking:** attackers step back to 110 away, then come in
+  again.
+- **Hover spots:** 120 / 140 / 160 away, alternating sides, depth offsets
+  +40 / -40 / +75 / -75 / 0. If another enemy is already standing on a spot,
+  the higher id stands 14-36 up or down the field from it.
+- **Stays on screen.** In story mode an enemy never chooses to walk further
+  than 24 inside the screen edges, so one knocked off-screen walks back in. A
+  spot with no room (player against a wall) moves to the player's other side.
+- **Accidental special guard.** It will not press a plain Attack on a tick
+  where its own recent taps would turn that into the special.
+- **Memory** (`Fighter.ai`, plain JSON): `plan`, `planTicks`, `targetId`,
+  `slot`, `comboStep`, plus `settled` (standing on its spot), `nudge` (depth
+  offset when its spot is taken), `pending` (a decision is waiting for it to
+  face the player), `seenTargetState` (to notice the moment an attack starts).
+  **S7 must add `ai` to `WireState` / `toWire` / `fromWire`**, or a late joiner's
+  enemies forget what they were doing.
+- **F1 labels** (plan > target id): `enter`, `approach`, `wait`, `hover`,
+  `attack`, `special`, `block`, `retreat`, `stunned`, `idle`, `ko`.
+
+Tuning constants that are not in the JSON live at the top of `src/sim/ai.ts`.
+
+First bot numbers (untuned, `test/helpers/bot.ts`, seeds 1-3): one plain bot
+clears in 83-92 s losing 234-289 health; two bots clear in 45-52 s losing
+50-160 each; an idle player is knocked out after about 63 s. S6's targets
+(2-4 minute solo clear, idle player fails within about 40 s) are NOT met yet:
+that is S6's job.
+
 ## Flow
 
 - `intro` (`introTicks`): players can move; title banner; then wave 1 starts.
@@ -370,7 +426,9 @@ the free-plan budget in ONLINE.md is unaffected.
   FAILED without playing the whole level.
 - A headless bot in the tests plays the stage (walk right, punch what is in
   range) and reports waves cleared, time taken and health lost, so balance
-  changes can be checked without a human.
+  changes can be checked without a human. *Built in S5:* `test/helpers/bot.ts`
+  (`runBots(players, seed, { blocks })`, `formatReport`). `npm test` prints the
+  report for 1 and 2 bots under "BOT REPORT".
 
 ## Acceptance criteria
 

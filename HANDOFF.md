@@ -2,7 +2,53 @@
 
 _Last updated: 2026-12-09_
 
-## Update 2026-12-09 (latest): TASK S4 DONE — NEXT = TASK S5
+## Update 2026-12-09 (latest): TASK S5 DONE — NEXT = TASK S6 (Galvin plays)
+
+The baddies fight back. Story Mode is a real level on one PC now.
+- Code: new `src/sim/ai.ts` (`think(state, fighter) -> { input, memory, rngSeed }`,
+  pure), one call site in `step()` (fighter has no input-map entry + its character
+  has an `ai` block), `Fighter.ai` memory (`AiMemory` / `AiPlan` in `types.ts`, set
+  in `createFighter` only for AI characters, so bros have no `ai` field). No enemy
+  JSON number changed. `src/main.ts` / renderer untouched: S4's F1 label already
+  read `Fighter.ai`.
+- Behaviour and every choice the spec left open: **LEVEL-1-1.md "As built (task
+  S5)"**. Short version: walk to a spot beside the nearest player, turn with a tap,
+  roll attack / block / wait each decision; at most 2 attack one player (from
+  opposite sides, the second walks round), the rest hover 120-160 away; nobody
+  swings at a downed or blinking player; prefect runs and presses all 3 hits;
+  teacher throws Detention Slip from 150-260 away when it has 40 MP.
+- Tests: new `test/ai.test.ts` (33) + `test/helpers/bot.ts`. **328 pass**, both
+  tsc configs green. The brain was broken on purpose 21 different ways; a test
+  failed for 18. The 3 not caught are doubled-up safety checks, where a second
+  check still enforces the rule (attacker flag vs standing spot, MP checked at
+  the decision and again at the press, a spare "don't hold Attack" guard).
+- **Two older tests were edited, on purpose:** `test/stage.test.ts`'s `tick` helper
+  now gives every enemy an explicit empty pad (which wins over the brain), so the
+  S3 stage-flow tests still run against enemies that stand still; two titles that
+  said "no brain yet" were reworded. `test/renderer.test.ts`: the F1 label test
+  expected "-" for an enemy and now expects "enter > 0".
+- Bot report (untuned numbers, seeds 1/2/3): 1 bot clears 4/4 in 84 / 91.5 / 83.4 s
+  losing 234 / 289 / 284 health; 2 bots clear in 50.3 / 45 / 51.7 s losing
+  160+149 / 50+50 / 80+58. Idle player: LEVEL FAILED after ~63 s, wave restarts.
+  S6's targets (2-4 min solo clear, idle fails within ~40 s) are not met: S6 tunes.
+- Live check (dev server, real key events, F1 on): students walk in, one punches
+  from the right ("attack > 0") while the other walks round behind ("approach >
+  0") and then punches from the left; my F presses took them 60 -> 33 and 60 -> 21;
+  wave 4 (reached with `__broDev.killEnemies`): teacher "special > 0", MP 100 -> 61,
+  slip hit from 229 away, third enemy "hover > 0". No console errors.
+- Found only in the live game, fixed: the second attacker used to stop on top of
+  the first and punch from there. Now covered by a test.
+- Flagged, not fixed: **S7 must add `ai` to `WireState` / `toWire` / `fromWire`**
+  (`src/net/netplay.ts`). The careful (blocking) test bot does worse solo than the
+  plain one (104 s, 351 lost): facing one student means the other hits its back.
+  With 4-8 bots the level is over in ~37 s (S6). `aiPlanLabel` in the renderer
+  still reads `Fighter.ai` through a cast and its comment says "until task S5".
+- Test harness tip: to screenshot a moment, replace `requestAnimationFrame` in the
+  page with one that stops calling back when `__broGame.fighters()` matches (e.g.
+  an enemy in `punch1`), take the screenshot, then call the held callback.
+- Not deployed.
+
+## Update 2026-12-09: TASK S4 DONE (then S5)
 
 Story Mode is now playable on one PC (and a phone, solo). **Baddies stand still
 until S5.** No `src/sim/` file changed.

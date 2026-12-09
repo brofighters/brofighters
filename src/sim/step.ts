@@ -40,6 +40,7 @@ import {
   RUN_DOUBLE_TAP_TICKS,
   ROUND_RESET_TICKS,
 } from "./constants";
+import { think } from "./ai";
 import type { Box, CharacterDef, Frame, HitBox } from "./characters/types";
 import {
   emptyInput,
@@ -66,10 +67,23 @@ export function step(state: GameState, inputs: InputMap): GameState {
   }
 
   // 1. Per-fighter logic (input -> state machine -> physics).
-  // An AI-controlled fighter with no input-map entry gets empty input for now:
-  // it stands still until the enemy brain (task S5) is called here.
+  // A fighter with no input-map entry presses nothing, unless its character
+  // is AI-controlled: then the enemy brain supplies this tick's buttons. This
+  // is the brain's ONLY call site. The brain is pure; its memory and the RNG
+  // seed it used are stored here, so later brains this tick see them. An
+  // explicit input-map entry always wins over the brain (tests script enemies).
   for (const f of state.fighters) {
-    const input = inputs[f.id] ?? emptyInput();
+    let input = inputs[f.id];
+    if (!input) {
+      if (state.characters[f.characterId]?.ai) {
+        const thought = think(state, f);
+        f.ai = thought.memory;
+        state.rng.seed = thought.rngSeed;
+        input = thought.input;
+      } else {
+        input = emptyInput();
+      }
+    }
     regenMp(f);
     regenGuard(f);
     updateFighter(state, f, input);

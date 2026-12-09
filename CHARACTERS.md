@@ -156,9 +156,10 @@ slot; story mode's renderer (task S4) reads this field. A frame-level
 ### ai (added 2026-12-09, task S2)
 
 Optional. Only enemies have it, and a fighter spawned from a character with an
-`ai` block is AI-controlled (the brain is task S5, `src/sim/ai.ts`; until then
-the engine ignores this block). One brain reads these numbers; there is no
-per-enemy code. Meanings (LEVEL-1-1.md "Enemy brain"):
+`ai` block is AI-controlled: `step()` asks the brain (`src/sim/ai.ts`, built in
+task S5) for its buttons every tick, and the fighter carries brain memory in
+`Fighter.ai`. One brain reads these numbers; there is no per-enemy code.
+Meanings (LEVEL-1-1.md "Enemy brain"):
 
 | Field | Meaning |
 | --- | --- |
