@@ -662,8 +662,9 @@ documented in CHARACTERS.md, values in SPECIALS.md and BALANCING.md):
   75 HP, capped at max health. Both fire once at frame 1 of 3; both dropped
   their jab/damage hitboxes.
 - Sim changes are confined to `src/sim/step.ts`, two type files and `world.ts`
-  fighter init — renderer untouched, same placeholder c1 frames, no new art
-  needed. New test file `test/counter-heal.test.ts` (7 tests).
+  fighter init — renderer untouched. The `c1_*` frames now carry the real poses
+  main mapped in `c08e809`; this PR changes behaviour only, not frames. New
+  test file `test/counter-heal.test.ts` (7 tests).
 - Rebased onto main's Task 1 engine fixes and the strict-tap special matcher:
   the counter intercept sits at the top of `applyHit(...)` and takes
   precedence over blocking and guard break; get-up invulnerability still
@@ -674,6 +675,16 @@ documented in CHARACTERS.md, values in SPECIALS.md and BALANCING.md):
   through real `step()` calls. Suite: 233/233 green (this branch's 7 counter/
   heal tests adapted to the 50-tick special commitment — waits extended to
   match main's own specials tests).
+- Rebased a third time onto `b7c57bf` (story mode S1–S8, teams, the multi-hit
+  crowd rule, real special-3 art, and the kick-token matcher fix). The heal cap
+  now reads the fighter's runtime `maxHealth` (character max × spawn
+  healthScale, set in `createFighter`) instead of the static constant, so
+  heals behave correctly under story-mode health scaling. Suite 334/334 green
+  (main's ai/crowd-hits/stage/teams tests + this branch's 7). Heads-up:
+  `npm run build`'s `tsc --noEmit` gate is red **on main itself** —
+  `stage.test.ts` uses `.at` under `lib: ES2020` and `teams.test.ts` imports
+  `node:fs`/`node:path` without `@types/node`. Pre-existing, untouched by this
+  branch; `vite build` on its own is clean.
 
 ## Update 2026-12-07: TASKS.md Task 1 DONE (engine bugs + no auto-facing)
 

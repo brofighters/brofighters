@@ -124,7 +124,7 @@ marked *(needs art)*.
 | --- | --- | --- |
 | Verdict Dealer | block + forward + attack | Gavel slam — heavy overhead, knockdown (row 12 art). |
 | Subpoena | block + forward + jump | Fast paper-serve dash: low damage but very long hitstun ("you've been served") (row 11 art). |
-| Objection! | block + up + attack | Counter stance: absorbs any hit in its first 14 ticks and punishes the attacker for 20 (placeholder art). |
+| Objection! | block + up + attack | Counter stance: absorbs any hit in its first 14 ticks and punishes the attacker for 20 (real pose art, `c08e809`). |
 
 ### Lossy — finance bro
 | Move | Input | What it does |
@@ -138,14 +138,14 @@ marked *(needs art)*.
 | --- | --- | --- |
 | Vibe Deploy | block + forward + attack | Ships a buggy-code projectile that floats forward slowly (row 12 art). |
 | Force Push | block + forward + jump | `git push --force`: shove with huge knockback, low damage (row 11 art). |
-| Hotfix | block + down + attack | Self-heal: restores 50 HP mid-animation, deals no damage (placeholder art). |
+| Hotfix | block + down + attack | Self-heal: restores 50 HP mid-animation, deals no damage (real pose art, `c08e809`). |
 
 ### Pope Benedict Max — holy doctor
 | Move | Input | What it does |
 | --- | --- | --- |
 | Divine Diagnosis | block + up + attack | Pillar of light above him — anti-air knockdown (row 12 art). |
 | Excommunicate | block + forward + attack | Banishing palm: modest damage, enormous horizontal knockback (row 11 art). |
-| Miracle Cure | block + down + jump | Self-heal: restores 75 HP, capped at max health, deals no damage (placeholder art). |
+| Miracle Cure | block + down + jump | Self-heal: restores 75 HP, capped at max health, deals no damage (real pose art, `c08e809`). |
 
 ### Dentist Ivan — dentist
 | Move | Input | What it does |
