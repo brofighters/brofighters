@@ -82,3 +82,14 @@ export const GUARD_MAX = 40;
 export const GUARD_REGEN_INTERVAL_TICKS = 3;
 /** Minimum hitstun after a guard break (45 ticks = 0.75 s). */
 export const GUARD_BREAK_STUN_TICKS = 45;
+
+/**
+ * Special-move feedback. When a special activates, the sim stamps this
+ * countdown plus the move's display name onto the fighter; the renderer
+ * turns them into the activation ring, name banner and screen shake.
+ * Pure data — the sim never reads it back, and it counts down with the
+ * fighter (frozen during hitstop, so the burst reads as impact).
+ */
+export const SPECIAL_FX_TICKS = 45;
+/** First N ticks of the FX countdown drive the screen shake (0.17 s). */
+export const SPECIAL_FX_SHAKE_TICKS = 10;

@@ -167,17 +167,20 @@ describe("A1: momentum stops", () => {
   });
 });
 
-describe("A2: no attack in mid-air", () => {
-  it("the attack button is ignored while airborne in the jump state", () => {
+describe("A2 (reverted by the air-attack PR): punch in the air", () => {
+  it("airborne punch commits to airAttack; holding it adds nothing", () => {
     const s = duel(400, 1200);
     tick(s, { jump: true });
     run(s, 5);
     expect(s.fighters[0].state).toBe("jump");
     expect(s.fighters[0].height).toBeGreaterThan(0);
     tick(s, { punch: true });
-    expect(s.fighters[0].state).toBe("jump");
-    run(s, 5, { punch: true }); // holding it doesn't do anything either
-    expect(s.fighters[0].state).toBe("jump");
+    // Old A2 rule ignored this button; now a character with an `airAttack`
+    // state commits to it. The ignore-fallback is covered by
+    // test/air-attack.test.ts ("characters without an airAttack state").
+    expect(s.fighters[0].state).toBe("airAttack");
+    run(s, 5, { punch: true }); // the state is locked — holding does nothing
+    expect(s.fighters[0].state).toBe("airAttack");
   });
 });
 
