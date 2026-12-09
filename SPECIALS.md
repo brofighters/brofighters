@@ -211,3 +211,27 @@ to match what they actually do now:
 If you want the real counter/heal versions later, that's a small, contained sim
 change (a "punish window" flag on a state, and a health-restore field on a hitbox
 or state) — flag it and it can be scoped separately.
+
+---
+
+## Air attacks (2026-12-10)
+
+Punch during a regular jump commits to the character's optional `airAttack`
+state (reverses TASKS.md A2 "no air punch"). Every bro + Template Guy has
+one: `air_0..air_2` reuse the punch-row spriteRects (no new art), one
+downward-reach hitbox on `air_1` (6 dmg, 12 hitstun, kb 3×0 — same numbers
+as a ground punch; the reach is the point: hh:64 hits grounded opponents
+across the whole jump arc). Control-locked, no `next` — the last frame
+holds until landing returns to idle. One hit per swing (crowd-hit rule).
+RI enemies have no `airAttack` (and no jump state), so they keep ignoring
+the button; the dash-jump attack (`doubleJumpAttack`) is unchanged and
+takes precedence during a dash.
+
+## Special-move feedback (2026-12-10)
+
+Activating any special makes it unmissable: the sim stamps a 45-tick
+countdown + the move's name on the fighter; the renderer draws an expanding
+ring, an inner flash, the move name in a banner above the head, a pulsing
+aura at the feet while the special state lasts, and a short screen shake on
+activation (HUD stays steady). Pure presentation — the sim never reads the
+fields back, so determinism and online replay are untouched.
