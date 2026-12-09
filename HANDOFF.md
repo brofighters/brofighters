@@ -5,6 +5,12 @@ _Last updated: 2026-12-09_
 ## Update 2026-12-09 (latest): TASK S5 DONE — NEXT = TASK S6 (Galvin plays)
 
 The baddies fight back. Story Mode is a real level on one PC now.
+- **Deployed 2026-12-09** on Galvin's "commit, push to repo, deploy" (commit
+  d1f8bec = S2-S5, `npm run deploy:cf -- game`, clean working folder, 328
+  tests + both tsc green) to brofighters.galvingames.workers.dev: live JS
+  matches the build byte for byte, `online-smoke.mjs` + `smoke:fight` PASS
+  live. Story Mode is on the live site's menu, one PC only (online = S7),
+  numbers untuned (S6).
 - Code: new `src/sim/ai.ts` (`think(state, fighter) -> { input, memory, rngSeed }`,
   pure), one call site in `step()` (fighter has no input-map entry + its character
   has an `ai` block), `Fighter.ai` memory (`AiMemory` / `AiPlan` in `types.ts`, set
