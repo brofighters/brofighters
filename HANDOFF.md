@@ -1,6 +1,40 @@
 # HANDOFF.md — session state
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-10_
+
+## Update 2026-12-10 (latest): AIR ATTACKS + SPECIAL-MOVE FX (branch feat/air-attacks-special-fx)
+
+Alex's ask: jump-attack moves, and making specials *read* as specials.
+
+- **Air attacks reverse TASKS.md Task 1 A2** ("Do not add a new air
+  attack"): punch during a regular jump now commits to a new optional
+  `airAttack` state. 11 character JSONs (10 bros + brawler) gain
+  `air_0..air_2` frames cloned from the punch row (same spriteRects —
+  no new art) with one downward-reach hitbox on `air_1` (h:0, hh:64 —
+  reaches grounded hurtboxes across the whole jump arc; 6 dmg / 12
+  hitstun / kb 3×0, first-pass). Control locked, no `next` — holds the
+  last frame until the landing handler returns to idle. RI enemies keep
+  the old ignore-in-air behaviour (no `airAttack` state; they have no
+  jump state at all). Dash-jump still does `doubleJumpAttack`, which
+  takes precedence. **Galvin: A2 was your call — this PR reverses it;
+  backing out = delete the airAttack states + the one engine branch.**
+- **Special-move FX:** activating any special stamps `specialFxTicks`
+  (SPECIAL_FX_TICKS=45, counts down, frozen during hitstop) +
+  `specialFxName` on the Fighter. The renderer turns them into an
+  expanding ring, inner flash, move-name banner above the head, a
+  pulsing aura while in a special state, and a 10-tick world-layer
+  screen shake (HUD steady). The sim never reads it back — deterministic
+  in state.tick, so replays and online views match. STATE_FLASH gained
+  special1/2/3 + airAttack + doubleJumpAttack tints (placeholder path).
+- Files: step/types/world/constants, renderer.ts, 11 character JSONs,
+  test/air-attack.test.ts (8 tests), engine-fixes A2 test rewritten to
+  the new contract, renderer.test.ts FX test.
+- Checks: 339/339 tests; vite build ✓; live dev-server pass — Rising
+  Fist shows banner + ring + aura + hit spark, jump+punch shows the
+  mid-air attack pose (screenshots in the agent's scratch, not committed).
+- Note: `npm run build`'s tsc gate is red on main itself (stage.test.ts
+  `.at` under lib ES2020; teams.test.ts node:fs without @types/node) —
+  pre-existing, not from this branch.
 
 ## Update 2026-12-09 (latest): GALVIN'S RI ENEMY ART IS IN (TASK S8 DONE)
 

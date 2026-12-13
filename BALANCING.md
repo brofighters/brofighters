@@ -237,3 +237,15 @@ Template Guy is the baseline fighter. When adding a new bro, copy Template Guy's
 - Longer hitboxes but slower startup/recovery = ranged melee.
 - Higher damage but shorter range = risky brawler.
 - Strong dash-jump but longer recovery = burst movement.
+
+## Air attacks & special FX (2026-12-10, first-pass)
+
+- **Air attack (`airAttack` state):** 6 dmg / 12 hitstun / kb 3×0 — same
+  numbers as a ground punch on purpose; the value is the reach, not the
+  damage. The `air_1` hitbox uses h:0, hh:64 so the downward-sweeping box
+  connects across the whole jump arc (apex ≈110 at jumpVelocity 11.5 /
+  gravity 0.6). Retune per character if air punches feel like free damage
+  once people learn to jump in.
+- **Special FX:** SPECIAL_FX_TICKS 45 (0.75 s of banner/ring), shake window
+  10 ticks at 0.45 px/tick amplitude. Presentation only — no gameplay
+  effect, nothing to balance.

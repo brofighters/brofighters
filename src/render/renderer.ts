@@ -9,7 +9,7 @@
  * Until real sprite sheets exist, fighters are coloured placeholder rectangles.
  */
 
-import { ARENA, GUARD_MAX, MAX_HEALTH, MP_MAX } from "../sim/constants";
+import { ARENA, GUARD_MAX, MAX_HEALTH, MP_MAX, SPECIAL_FX_SHAKE_TICKS, SPECIAL_FX_TICKS } from "../sim/constants";
 import type { Box, CharacterDef } from "../sim/characters/types";
 import { ENEMY_TEAM, PLAYER_TEAM, STAGE_RESTART_TICKS } from "../sim/stage";
 import { getStage } from "../sim/stages/index";
@@ -74,6 +74,21 @@ export class Renderer {
   render(state: GameState, view: RenderView): void {
     const ctx = this.ctx;
     const cameraX = view.cameraX ?? 0;
+
+    // Special-activation screen shake: world-layer jitter driven by the
+    // sim-stamped FX countdown; the HUD stays steady. Deterministic in
+    // state.tick, so replays and online views shake identically.
+    let shakeTicks = 0;
+    for (const f of state.fighters) {
+      const left = f.specialFxTicks - (SPECIAL_FX_TICKS - SPECIAL_FX_SHAKE_TICKS);
+      if (left > 0) shakeTicks = Math.max(shakeTicks, Math.min(left, SPECIAL_FX_SHAKE_TICKS));
+    }
+    if (shakeTicks > 0) {
+      const amp = shakeTicks * 0.45;
+      ctx.save();
+      ctx.translate(Math.sin(state.tick * 2.7) * amp, Math.cos(state.tick * 3.1) * amp * 0.6);
+    }
+
     this.drawBackground(ctx, view.arenaImage ?? null, cameraX);
 
     // Sort by depth ascending: far (small depth) drawn first/behind.
@@ -82,6 +97,7 @@ export class Renderer {
       const t = view.interp.get(f.id) ?? f;
       const char = state.characters[f.characterId];
       this.drawFighter(ctx, f, char, t, this.colorFor(view, f, char), cameraX, view);
+      this.drawSpecialFx(ctx, f, char, t, cameraX, state.tick);
       if (view.debug) this.drawBoxes(ctx, f, char, t, cameraX);
     }
 
@@ -93,6 +109,8 @@ export class Renderer {
         }
       }
     }
+
+    if (shakeTicks > 0) ctx.restore();
 
     this.drawHud(ctx, state, view);
     if (state.stage) {
@@ -238,6 +256,78 @@ export class Renderer {
       ctx.beginPath();
       ctx.arc(sx + t.facing * headR * 0.45, top + headR, headR * 0.22, 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Special-move feedback: activation ring, inner flash, move-name banner
+   * above the head, and a pulsing aura while the fighter is inside one of
+   * the character's special states. Everything is driven by the sim-stamped
+   * `specialFx*` fields and `state.tick`, so replays and online views render
+   * identically; the sim never reads any of it back.
+   */
+  private drawSpecialFx(
+    ctx: CanvasRenderingContext2D,
+    f: Fighter,
+    char: CharacterDef,
+    t: RenderTransform,
+    cameraX: number,
+    tick: number,
+  ): void {
+    if (!f.alive) return;
+    const { sx, feetY } = this.project(t, cameraX);
+    const bodyH = char.body.h * 2;
+    const cx = sx;
+    const cy = feetY - bodyH / 2;
+
+    // Aura: pulsing glow at the feet while a special state is active.
+    if (char.specials.some((sp) => sp.state === f.state)) {
+      const pulse = 0.3 + 0.14 * Math.sin(tick * 0.3);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = "#ffd25a";
+      ctx.beginPath();
+      ctx.ellipse(cx, feetY - 3, bodyH * 0.7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (f.specialFxTicks <= 0) return;
+    const p = 1 - f.specialFxTicks / SPECIAL_FX_TICKS; // 0 → 1 over the burst
+
+    ctx.save();
+    // Expanding ring.
+    ctx.globalAlpha = Math.max(0, 1 - p) * 0.9;
+    ctx.strokeStyle = "#ffe9a0";
+    ctx.lineWidth = 7 * (1 - p) + 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16 + p * 88, 0, Math.PI * 2);
+    ctx.stroke();
+    // Inner flash for the first quarter of the burst.
+    if (p < 0.25) {
+      const q = 1 - p / 0.25;
+      ctx.globalAlpha = q * 0.55;
+      ctx.fillStyle = "#fff6d8";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10 + 26 * q, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Move-name banner: pops in, drifts up, fades out with the burst.
+    if (f.specialFxName) {
+      const fadeIn = Math.min(1, p / 0.12);
+      const fadeOut = f.specialFxTicks < 12 ? f.specialFxTicks / 12 : 1;
+      ctx.globalAlpha = fadeIn * fadeOut;
+      ctx.font = "bold 20px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      const by = feetY - bodyH - 24 - p * 16;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#000c";
+      ctx.strokeText(f.specialFxName, cx, by);
+      ctx.fillStyle = "#ffd25a";
+      ctx.fillText(f.specialFxName, cx, by);
+      ctx.textAlign = "left";
     }
     ctx.restore();
   }
@@ -586,6 +676,11 @@ const STATE_FLASH: Record<string, string> = {
   punch2: "rgba(255,255,255,0.22)",
   punch3: "rgba(255,230,120,0.30)",
   special: "rgba(120,200,255,0.40)",
+  special1: "rgba(255,210,90,0.35)",
+  special2: "rgba(255,210,90,0.35)",
+  special3: "rgba(190,120,255,0.40)",
+  airAttack: "rgba(255,255,255,0.25)",
+  doubleJumpAttack: "rgba(255,160,60,0.35)",
   hit: "rgba(255,60,60,0.45)",
   block: "rgba(80,160,255,0.35)",
 };

@@ -199,3 +199,15 @@ is stored on the fighter as `maxHealth`.
 3. Import and register it in `src/sim/characters/index.ts`.
 
 That's it — no changes to `step()` or the renderer.
+
+## Air attacks + special FX (2026-12-10)
+
+- `states.airAttack` (optional): frames `air_0..air_2` — clone the punch
+  row's spriteRects (same art, no new sheets needed), `control: "locked"`,
+  `attack: true`, no `next`. The active frame (`air_1`) carries one
+  hitbox; keep its `h:0, hh:64` downward reach or grounded opponents won't
+  get touched from the air. Characters without the state ignore the punch
+  button in the air (old A2 behaviour — the RI enemies).
+- `Fighter.specialFxTicks` / `specialFxName` are sim-stamped,
+  renderer-only feedback fields set when a special activates — never write
+  them from character data.

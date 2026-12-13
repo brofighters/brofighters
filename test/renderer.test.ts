@@ -14,6 +14,8 @@ import {
   ENEMY_TEAM,
   GUARD_MAX,
   PLAYER_TEAM,
+  SPECIAL_FX_SHAKE_TICKS,
+  SPECIAL_FX_TICKS,
   STAGE_RESTART_TICKS,
   centeredVersusSpawns,
   createGameState,
@@ -104,6 +106,54 @@ describe("renderer", () => {
     const guard = fills.filter((f) => f.color === GUARD_BAR_COLOR).map((f) => f.w);
     expect(guard).toHaveLength(2);
     expect(guard[1] / guard[0]).toBeCloseTo(0.25, 5);
+  });
+
+  it("draws the move-name banner, burst ring and shake only while specialFx is stamped", () => {
+    const texts: string[] = [];
+    const arcs: number[] = [];
+    const translates: number[][] = [];
+    const ctx: Record<string, unknown> = {
+      fillText: (t: string) => { texts.push(t); },
+      arc: (_x: number, _y: number, r: number) => { arcs.push(r); },
+      // The only translate in the placeholder path is the shake wrapper
+      // (sprite mirroring translates only when a sheet is loaded).
+      translate: (x: number, y: number) => { translates.push([x, y]); },
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+    };
+    const proxy = new Proxy(ctx, {
+      get: (target, key: string) => (key in target ? target[key] : () => {}),
+      set: (target, key: string, value) => ((target[key] = value), true),
+    });
+    const canvas = { getContext: () => proxy } as unknown as HTMLCanvasElement;
+    const state = createGameState(
+      CHARACTERS,
+      centeredVersusSpawns([{ id: 1, characterId: "brawler" }]),
+      1,
+    );
+    const view = { interp: new Map(), players: [], debug: false, spriteSheets: new Map() };
+
+    // No stamp: no banner, no burst, no shake. (HUD chrome draws a couple
+    // of arcs of its own, so the burst check is a delta, not an absolute.)
+    new Renderer(canvas).render(state, view);
+    expect(texts).not.toContain("Rising Fist");
+    const baseArcs = arcs.length;
+    expect(translates).toHaveLength(0);
+
+    // Stamped (first 10 ticks = shake window): banner + ring + shake.
+    const f = state.fighters[0];
+    f.specialFxTicks = SPECIAL_FX_TICKS;
+    f.specialFxName = "Rising Fist";
+    new Renderer(canvas).render(state, view);
+    expect(texts).toContain("Rising Fist");
+    expect(arcs.length).toBeGreaterThanOrEqual(baseArcs + 2); // ring + inner flash
+    expect(translates).toHaveLength(1);
+
+    // Past the shake window: banner and ring continue, shake stops.
+    f.specialFxTicks = SPECIAL_FX_TICKS - SPECIAL_FX_SHAKE_TICKS - 5;
+    translates.length = 0;
+    new Renderer(canvas).render(state, view);
+    expect(texts).toContain("Rising Fist");
+    expect(translates).toHaveLength(0);
   });
 
 });
